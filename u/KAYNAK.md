@@ -1,0 +1,19 @@
+# Uçak modelleri
+
+Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve GNU GPL sürüm 2 ile lisanslıdır (`LICENSE-GPL2.txt`). Değişiklikler (20 Aralık 2026): glTF 2.0'a çevrildi, iç mekân ve silah parçaları çıkarıldı, gerçek havayolu işaretleri silindi, iniş takımları eklendi, gölge ve boya bölgeleri işlendi. Çeviri betikleri `araclar/` klasöründedir.
+
+| Dosya | Kaynak |
+| --- | --- |
+| dargovde | Flightradar24/fr24-3d-models (a320), FGMEMBERS/A320-family |
+| genisgovde | Flightradar24/fr24-3d-models (a333), FGMEMBERS/A330-300 |
+| dev | Flightradar24/fr24-3d-models (a380), FGMEMBERS/A380-omega |
+| supersonik | FGMEMBERS/Concorde |
+| isjeti | Flightradar24/fr24-3d-models (citation), FGMEMBERS/Citation |
+| turboprop | Flightradar24/fr24-3d-models (atr42), FGMEMBERS/ATR-42-500 |
+| kargo | FGMEMBERS/C-17 |
+| savas | NikolaiVChr/f16 |
+| egitim | c172p-team/c172p |
+| akrobasi | FGMEMBERS/pittss1c |
+| deniz | FGMEMBERS/dhc6 |
+| planor | Flightradar24/fr24-3d-models (ask21) |
+| helikopter | Flightradar24/fr24-3d-models (heli), FGMEMBERS/ec135 |
