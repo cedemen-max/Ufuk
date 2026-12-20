@@ -7,6 +7,8 @@ Ticari olmayan kişisel bir projedir.
 ## Kaynaklar
 
 - Havaalanları ve pistler: [OurAirports](https://ourairports.com/data/) (kamu malı)
+- Pist, taksi yolu ve park yeri çizimleri: © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanları (ODbL), [OpenFreeMap](https://openfreemap.org) üzerinden
+- Gece şehir ışıkları: NASA Black Marble, EOX üzerinden
 - Bulutsuz uydu görüntüsü: [EOxCloudless 2025](https://cloudless.eox.at), EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0
 - Yakın plan görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS User Community)
 - Arazi yüksekliği: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
