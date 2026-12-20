@@ -205,9 +205,9 @@ void main(){
     c=v_c.rgb; vec3 r=reflect(-V,n); float ry=dot(r,up), fr=pow(1.-clamp(dot(n,V),0.,1.),4.); vec3 gok=mix(vec3(.42,.45,.46),mix(vec3(.74,.82,.9),vec3(.36,.53,.76),smoothstep(0.,.6,ry)),smoothstep(-.12,.05,ry)); float golge=(.61+.06*yz)+.48*gun*(1.-ge*.6);
     float ao=mix(.62,1.,smoothstep(-1.,9.,v_w.y));
     if(t<1.5){ vec2 q=v_w/vec2(2.5+v_s*1.5,3.15); vec2 o=orten(q,vec2(.24,.3),vec2(.74,.8)); float cam=o.x*o.y*step(.4,v_w.y); c*=golge*ao; c=mix(c,mix(vec3(.15,.19,.23),gok*.75,.22+.6*fr),cam*.86); c*=1.-.07*(1.-orten(q,vec2(0.,.05),vec2(1.,.97)).y);
-      vec2 id=floor(q); float y=hs(id+floor(v_s*997.)), uz=smoothstep(.3,1.,max(fwidth(q.x),fwidth(q.y))); isik=cam*mix(step(.66,y),.3,uz); em=mix(vec3(1.,.72,.38),vec3(.95,.93,.86),step(.9,hs(id.yx+3.)))*(.55+.45*y); }
+      vec2 id=floor(q); float y=hs(id+floor(v_s*997.)), uz=smoothstep(.3,1.,max(fwidth(q.x),fwidth(q.y))); isik=cam*mix(step(.66,y),.27,uz); em=mix(vec3(1.,.72,.38),vec3(.95,.93,.86),step(.9,hs(id.yx+3.)))*(.55+.45*y); }
     else if(t<2.5){ vec2 q=v_w/vec2(1.6+v_s*.8,3.7); vec2 o=orten(q,vec2(.07,.2),vec2(.95,.98)); float cam=o.x*o.y; vec3 g=mix(c*.72,gok,.42+.5*fr); c=mix(c*golge,g*(.74+.36*gun)*mix(.86,1.06,smoothstep(0.,140.,v_w.y)),cam)*ao; c+=pow(max(dot(r,L),0.),90.)*.5*cam*(1.-ge);
-      vec2 id=floor(q/vec2(2.,1.)); float y=hs(id+floor(v_s*997.)), uz=smoothstep(.3,1.,max(fwidth(q.x),fwidth(q.y))); isik=cam*mix(step(.6,y),.34,uz); em=mix(vec3(1.,.82,.56),vec3(.86,.93,1.),step(.6,v_s))*(.45+.4*y); }
+      vec2 id=floor(q/vec2(2.,1.)); float y=hs(id+floor(v_s*997.)), uz=smoothstep(.3,1.,max(fwidth(q.x),fwidth(q.y))); isik=cam*mix(step(.6,y),.25,uz); em=mix(vec3(1.,.8,.5),vec3(.9,.94,1.),step(.78,v_s))*(.5+.4*y); }
     else if(t<3.5){ float q=v_w.x/1.1, w=fwidth(q); c*=golge*ao*(1.-.07*(1.-smoothstep(.2,.8,w))*step(.5,fract(q))); }
     else c*=golge*ao;
   }
