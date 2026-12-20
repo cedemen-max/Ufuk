@@ -15,6 +15,7 @@ function mvtLayer(buf, want){
       const geom=[]; let X=0,Y=0,cur=null; for (let i=0;i<ge.length;) { const c0=ge[i++], id=c0&7, n=c0>>>3; if (id===7) { if (cur) cur.push(cur[0].slice()); continue; } for (let k=0;k<n;k++) { const u=ge[i++], v=ge[i++]; X+=u%2?-(u+1)/2:u/2; Y+=v%2?-(v+1)/2:v/2; if (id===1) { cur=[]; geom.push(cur); } cur.push([X,Y]); } } return {type,props,geom}; })}; });
   return out;
 }
+
 /* ---------- havaalanı geometrisi: pist, taksi yolu, park yeri (OpenStreetMap, OpenFreeMap karoları) ----------
    Hesaplar havaalanı merkezine göre metre (x doğu, y kuzey) ile yapılır. */
 const toM=(o,p)=>[wrap(p.lon-o.lon)*Math.cos(o.lat)*RE,(p.lat-o.lat)*RE], frM=(o,m)=>({lat:o.lat+m[1]/RE,lon:o.lon+m[0]/(RE*Math.cos(o.lat))});
@@ -111,6 +112,13 @@ function taxiIn(I,r,sgn,al,v,R){
   const ex=N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)).map(i=>[pos(i),i]).filter(x=>x[0]>min).sort((x,y)=>x[0]-y[0]).slice(0,6); const sk=new Map(I.stands.map(s=>[s.n,s])); let best=null;
   for (const [p,n] of ex) { const g=(b,c,e)=>e.r<0&&sk.has(b)&&sk.get(b).k<1.6; g.max=7; let d=taxiPath(I.G,n,g,dir,-9); if (!d.length) { const g2=(b,c,e)=>e.r<0&&sk.has(b); d=taxiPath(I.G,n,g2,dir,-9); } for (const q of d) { const c=q.cost+(p-min)*.8+(q.cost<260?400:0)+sk.get(q.end).k*150; if (!best||c<best.c) best={c,n,p,q,st:sk.get(q.end)}; } }
   if (!best) return null; const at=V2.add(r.A,r.u,sgn>0?al:r.len-al); return {exit:best.p,stand:best.st,make:from=>smoothPath([from,...best.q.path.map(i=>N[i].p)],R,11,0)};
+}
+/* bütün çıkışlar geride kaldıysa: pistte dönüp en yakın çıkışa git */
+function taxiBack(I,r,sgn,al,R){
+  if (!I.G||!I.stands.length) return null; const ri=I.rws.indexOf(r), {N,E}=I.G, f=sgn>0?r.u:[-r.u[0],-r.u[1]], o=sgn>0?r.A:r.B, pos=n=>V2.dot(V2.sub(N[n].p,o),f), sk=new Map(I.stands.map(s=>[s.n,s]));
+  const ex=N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)).sort((x,y)=>Math.abs(pos(x)-al)-Math.abs(pos(y)-al)).slice(0,5); let best=null;
+  for (const n of ex) { const p=pos(n), d=p<al?[-f[0],-f[1]]:f, g=(b,c,e)=>e.r<0&&sk.has(b); g.max=4; for (const q of taxiPath(I.G,n,g,d,-9)) { const c=q.cost+Math.abs(p-al); if (!best||c<best.c) best={c,p,q,st:sk.get(q.end)}; } }
+  if (!best) return null; return {exit:al,stand:best.st,make:from=>smoothPath([from,...(best.p<al?[V2.add(from,f,6)]:[]),...best.q.path.map(i=>N[i].p)],R,11,0)};
 }
 /* kalkışta: park yerinden pist başına */
 function taxiOut(I,r,sgn,R,from){
