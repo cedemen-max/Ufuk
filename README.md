@@ -1,6 +1,6 @@
-# Ufuk Dünya Uçuşu
+# CinAir Dünya Uçuşu
 
-Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yaklaşık 72.800 havaalanı, 13 uçak tipi. Tek sayfa, kurulum gerekmez.
+Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yaklaşık 72.800 havaalanı, 13 uçak tipi. Oyuncu kendi havayolunu da kurabilir: ad, simge ya da yüklediği logo uçaklara boyanır. Tek sayfa, kurulum gerekmez.
 
 Ticari olmayan kişisel bir projedir.
 
@@ -8,7 +8,7 @@ Ticari olmayan kişisel bir projedir.
 
 - Havaalanları ve pistler: [OurAirports](https://ourairports.com/data/) (kamu malı)
 - Pist, taksi yolu ve park yeri çizimleri: © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanları (ODbL), [OpenFreeMap](https://openfreemap.org) üzerinden
-- Gece şehir ışıkları: NASA Black Marble, EOX üzerinden
+- Gece şehir ışıkları: NASA Black Marble uydu verisi (EOX üzerinden) ve OpenStreetMap yol ağı. Işıkların şehirlere dağılımı gerçek, tek tek lambalar temsilidir.
 - Uçak modelleri: [FlightGear](https://www.flightgear.org), [FGMEMBERS](https://github.com/FGMEMBERS) ve [Flightradar24 fr24-3d-models](https://github.com/Flightradar24/fr24-3d-models), GPLv2. Ayrıntı: [u/KAYNAK.md](u/KAYNAK.md)
 - Bulutsuz uydu görüntüsü: [EOxCloudless 2025](https://cloudless.eox.at), EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0
 - Yakın plan görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS User Community)
