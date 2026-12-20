@@ -44,10 +44,11 @@ function mkRunway(a,A,B,ref,w,hard){              // A→B, metre
 }
 function runwaysFrom(a,raw){
   const segs=[]; for (const f of raw) if (f.c==='runway') { if (f.t===2) segs.push({p:[f.p[0],f.p[f.p.length-1]],all:f.p,ref:f.ref}); else if (f.t===3&&f.p.length>3) { let m=[0,0]; f.p.forEach(q=>m=V2.add(m,q,1/f.p.length)); let xx=0,yy=0,xy=0; for (const q of f.p) { const d=V2.sub(q,m); xx+=d[0]*d[0]; yy+=d[1]*d[1]; xy+=d[0]*d[1]; } const th=.5*Math.atan2(2*xy,xx-yy), u=[Math.cos(th),Math.sin(th)], pr=f.p.map(q=>V2.dot(V2.sub(q,m),u)), w=f.p.map(q=>Math.abs(V2.cr(u,V2.sub(q,m)))); const lo=Math.min(...pr),hi=Math.max(...pr); if (hi-lo>200) segs.push({p:[V2.add(m,u,lo),V2.add(m,u,hi)],all:[V2.add(m,u,lo),V2.add(m,u,hi)],ref:f.ref,poly:1,w:Math.max(...w)*2}); } }
-  segs.sort((x,y)=>(x.poly||0)-(y.poly||0)||V2.dist(...y.p)-V2.dist(...x.p)); const gr=[];
-  for (const s of segs) { const us=V2.unit(V2.sub(s.p[1],s.p[0])); if (V2.dist(...s.p)<15) continue; let hit=null;
+  let gr=[], src=segs; for (let pass=0;pass<6;pass++) { const before=src.length; gr=[]; src.sort((x,y)=>(x.poly||0)-(y.poly||0)||V2.dist(...y.p)-V2.dist(...x.p));
+  for (const s of src) { const us=V2.unit(V2.sub(s.p[1],s.p[0])); if (V2.dist(...s.p)<15) continue; let hit=null;
     for (const g of gr) { const u=V2.unit(V2.sub(g.B,g.A)), L=V2.dist(g.A,g.B), c=s.p.map(q=>{const d=V2.sub(q,g.A);return [V2.dot(d,u),V2.cr(u,d)];}); const lat=Math.max(Math.abs(c[0][1]),Math.abs(c[1][1])), lo=Math.min(c[0][0],c[1][0]), hi=Math.max(c[0][0],c[1][0]); if (Math.abs(V2.cr(u,us))<.06&&lat<(s.poly?40:18+Math.max(0,-lo,hi-L)*.02)&&lo<L+260&&hi>-260) { hit=[g,u,lo,hi,L,c]; break; } }
-    if (hit) { const [g,u,lo,hi,L]=hit; if (s.poly) { g.w=g.w||clamp(s.w,12,75); continue; } if (lo<0) g.A=s.p[0][0]===undefined?g.A:(V2.dot(V2.sub(s.p[0],g.A),u)<V2.dot(V2.sub(s.p[1],g.A),u)?s.p[0]:s.p[1]); if (hi>L) g.B=V2.dot(V2.sub(s.p[0],g.B),u)>V2.dot(V2.sub(s.p[1],g.B),u)?s.p[0]:s.p[1]; g.ref=g.ref||s.ref; } else gr.push({A:s.p[0],B:s.p[1],ref:s.ref,w:s.poly?clamp(s.w,12,75):0}); }
+    if (hit) { const [g,u,lo,hi,L]=hit; if (s.poly) { g.w=g.w||clamp(s.w,12,75); continue; } g.w=g.w||s.w||0; if (lo<0) g.A=s.p[0][0]===undefined?g.A:(V2.dot(V2.sub(s.p[0],g.A),u)<V2.dot(V2.sub(s.p[1],g.A),u)?s.p[0]:s.p[1]); if (hi>L) g.B=V2.dot(V2.sub(s.p[0],g.B),u)>V2.dot(V2.sub(s.p[1],g.B),u)?s.p[0]:s.p[1]; g.ref=g.ref||s.ref; } else gr.push({A:s.p[0],B:s.p[1],ref:s.ref,w:s.poly?clamp(s.w,12,75):s.w||0}); }
+  if (gr.length===before) break; src=gr.map(g=>({p:[g.A,g.B],ref:g.ref,w:g.w})); }   // aradaki parça sonradan eklenince kalanları da birleştir
   return gr.map(g=>mkRunway(a,g.A,g.B,g.ref,g.w,true)).filter(r=>r.len>250).sort((x,y)=>y.len-x.len);
 }
 /* taksi ağı: parçaları kesişimlerden böl, 2,5 m içindeki uçları birleştir */
