@@ -155,7 +155,7 @@ function binaKur(ab,o,mvtLayer,earcut){
   const tugla=lat>49.4&&lat<57&&lon>-6.5&&lon<12.5, kuzey=Math.abs(lat)>36;
   const PAL=[[226,218,204],[214,203,184],[233,229,221],[203,186,163],[192,196,198],[219,207,196],[222,196,166],[208,212,210]], TUG=[[178,136,118],[190,152,132],[160,122,108],[204,180,158],[216,206,190],[182,146,128],[198,168,146]], CAM=[[126,148,168],[112,136,154],[150,166,178],[104,124,142],[142,156,160],[170,180,186]];
   /* 2. yükseklik, tür, renk */
-  const S=[]; for (const b of B) { if (o.sil&&Math.hypot(b.c[0]-o.sil[0],b.c[1]-o.sil[1])<o.sil[2]) continue; const u=hash(b.r[0][0]*7+b.b[2],b.r[0][1]*5+b.b[3]), u2=hash(b.b[0]+91,b.b[1]+17), y=yog(b.c); let h=b.h, kest=h===5&&!b.mn;
+  const S=[]; for (const b of B) { if (o.sil&&o.sil.some(q=>Math.hypot(b.c[0]-q[0],b.c[1]-q[1])<q[2])) continue; const u=hash(b.r[0][0]*7+b.b[2],b.r[0][1]*5+b.b[3]), u2=hash(b.b[0]+91,b.b[1]+17), y=yog(b.c); let h=b.h, kest=h===5&&!b.mn;
     if (o.bos&&o.bos.length) { let cak=false; for (const p of o.bos) if (p[0]>=b.b[0]&&p[0]<=b.b[2]&&p[1]>=b.b[1]&&p[1]<=b.b[3]&&(b.a<p[2])&&ic(p,b.r)) { cak=true; break; } if (cak) continue; }
     if (kest) { const a=b.a; if (a<22) h=2.6; else if (a>4500) h=y>.3?15+u*5:o.hava?16+u*4:10+u*3; else if (a>1200) h=y>.3?12+u*8:8+u*3; else if (y<.1) h=5.6+u*2.6; else if (y<.24) h=6.4+u*4.4; else if (y<.36) h=9+u*6; else h=12.5+u*7.5; if (a<60&&h>8) h=3+u*5; if (orta&&a>60) h=h*.55+orta*(.8+u*.4)*.45; }
     if (h-b.mn<1.6&&!b.mn) continue; if (h<=b.mn) continue; b.h=h; b.u=u;
@@ -187,14 +187,14 @@ function binaKur(ab,o,mvtLayer,earcut){
 /* ---------- simge yapılar: asma köprüler ve Eyfel Kulesi ----------
    Yer ve doğrultu uydu görüntüsünden ve OpenStreetMap'ten ölçüldü. m: kule orta noktası (doğu, kuzey metre; merkeze göre) */
 const KOPRU=[
- {ad:'15 Temmuz',o:[41.0455,29.034],u:[.6188,-.7856],a:-14,l:12,L:1074,T:165,d:64,w:33,s:[240,225],c:[206,210,212],k:[92,120,255],ask:0},
- {ad:'Fatih Sultan Mehmet',o:[41.0911,29.0613],u:[.9981,.061],a:10,l:27,L:1090,T:169,d:64,w:36,s:[200,200],c:[198,204,208],k:[120,150,255],ask:0},
+ {ad:'15 Temmuz',o:[41.0455,29.034],u:[.6188,-.7856],a:1,l:26,L:1074,T:165,d:64,w:33,s:[240,225],c:[206,210,212],k:[92,120,255],ask:0},
+ {ad:'Fatih Sultan Mehmet',o:[41.0911,29.0613],u:[.9981,.061],a:10,l:21.5,L:1090,T:169,d:64,w:36,s:[200,200],c:[198,204,208],k:[120,150,255],ask:0},
  {ad:'Yavuz Sultan Selim',o:[41.2028,29.1117],u:[.8553,-.5181],a:-100,l:30,L:1408,T:322,d:74,w:58,s:[378,378],c:[216,216,210],k:[255,236,200],ask:1,egik:1},
- {ad:'Golden Gate',o:[37.8199,-122.4783],u:[.0922,-.9957],a:23,l:-36,L:1280,T:227,d:70,w:27,s:[343,343],c:[190,72,54],k:[255,190,120],ask:1},
- {ad:'1915 Çanakkale',o:[40.341,26.636],u:[.8347,-.5508],a:123,l:-92,L:2023,T:318,d:74,w:45,s:[600,600],c:[200,62,56],k:[255,170,150],ask:1},
- {ad:'Osmangazi',o:[40.7557,29.515],u:[.1226,.9925],a:-100,l:-72,L:1550,T:252,d:66,w:36,s:[560,560],c:[214,216,214],k:[200,220,255],ask:1},
- {ad:'25 de Abril',o:[38.6896,-9.1771],u:[.1704,-.9854],a:30,l:12,L:1013,T:190,d:71,w:24,s:[480,480],c:[184,74,60],k:[255,190,130],ask:1},
- {ad:'Akashi Kaikyō',o:[34.6169,135.0217],u:[.5775,.8164],a:-45,l:60,L:1991,T:298,d:70,w:36,s:[600,600],c:[170,188,182],k:[190,230,220],ask:1}];
+ {ad:'Golden Gate',o:[37.8199,-122.4783],u:[.0922,-.9957],a:14,l:-24.5,L:1280,T:227,d:70,w:27,s:[343,343],c:[190,72,54],k:[255,190,120],ask:1},
+ {ad:'1915 Çanakkale',o:[40.341,26.636],u:[.8347,-.5508],a:138,l:-85.5,L:2023,T:318,d:74,w:45,s:[600,600],c:[200,62,56],k:[255,170,150],ask:1},
+ {ad:'Osmangazi',o:[40.7557,29.515],u:[.1226,.9925],a:-95,l:-81,L:1550,T:252,d:66,w:36,s:[560,560],c:[214,216,214],k:[200,220,255],ask:1},
+ {ad:'25 de Abril',o:[38.6896,-9.1771],u:[.1704,-.9854],a:10,l:3,L:1013,T:190,d:71,w:24,s:[480,480],c:[184,74,60],k:[255,190,130],ask:1},
+ {ad:'Akashi Kaikyō',o:[34.6169,135.0217],u:[.5775,.8164],a:-55,l:38,L:1991,T:298,d:70,w:36,s:[600,600],c:[170,188,182],k:[190,230,220],ask:1}];
 for (const k of KOPRU) { const e=k.a*k.u[0]-k.l*k.u[1], n=k.a*k.u[1]+k.l*k.u[0], la=k.o[0]*D2R; k.la=la+n/6367000; k.lo=k.o[1]*D2R+e/(6378137*Math.cos(la)); }
 const EYFEL={la:48.85826*D2R,lo:2.2945*D2R};
 function orgu(){ const v=[], I=[]; let n=0; const K=(p,u,h,c,t,q)=>{ v.push([p[0]*20,p[1]*20,p[2]*10,u*10,h*10,9000,c,t,q]); return n++; };
@@ -295,7 +295,7 @@ function binaBos(x,y){                           // taksi yolu ve pist üstünde
 async function binaYukle(t){
   const U=await omt(), r=await fetch(U.replace('{z}',14).replace('{x}',t.x).replace('{y}',t.y)); if (!r.ok&&r.status!==404) throw new Error('bina '+r.status); const ab=r.ok&&r.status!==204?await r.arrayBuffer():null; if (!ab||ab.byteLength<60) { t.s=3; return; }
   const [H,c]=await Promise.all([binaZemin(t.x,t.y),uyduKaro(t.x,t.y,t.kat)]), k=document.createElement('canvas'); k.width=k.height=256; const g=k.getContext('2d',{willReadFrequently:true}); g.drawImage(c,0,0,256,256); let rgb=null; try { rgb=g.getImageData(0,0,256,256).data; } catch {}
-  const b=binaBos(t.x,t.y), R=await binaYap(ab,{z:14,x:t.x,y:t.y,H,n:33,rgb,bos:b.bos,hava:b.hava,sil:eyfelSil(t.x,t.y),kose:DOKUNMA?110000:200000}); if (t.sil) return; if (!R) { t.s=3; return; } await nefes(); if (t.sil||!scene) return;
+  const b=binaBos(t.x,t.y), R=await binaYap(ab,{z:14,x:t.x,y:t.y,H,n:33,rgb,bos:b.bos,hava:b.hava,sil:yapiSil(t.x,t.y),kose:DOKUNMA?110000:200000}); if (t.sil) return; if (!R) { t.s=3; return; } await nefes(); if (t.sil||!scene) return;
   binaGpu(t,R,c); t.s=2;
 }
 function binaDoku(cx,c){ const T=new C.Texture({context:cx,source:c,pixelFormat:C.PixelFormat.RGBA,sampler:new C.Sampler({minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,magnificationFilter:C.TextureMagnificationFilter.LINEAR,maximumAnisotropy:4})}); T.generateMipmap(); return T; }
@@ -320,7 +320,7 @@ function binaTick(dt){
   if (hiz>900) return; for (const [d,x,y] of L) { if (BINA.yuk>=3) break; const k0=x+'/'+y; if (BINA.T.has(k0)) continue; const l1=mercLat(y/n), l0=mercLat((y+1)/n), lo=wrap(((x+.5)/n*2-1)*Math.PI), t={x,y,k0,s:1,k:0,kat:d<R*.5?2:1,la:mercLat((y+.5)/n),lo,l0,l1,fl:binaFlat(l1,l0,lo,Math.PI/n)}; BINA.T.set(k0,t); BINA.yuk++; binaYukle(t).then(()=>{ BINA.hata=0; },e=>{ BINA.hata++; t.s=4; setTimeout(()=>{ if (BINA.T.get(k0)===t) BINA.T.delete(k0); },12000); }).finally(()=>BINA.yuk--); }
 }
 
-function eyfelSil(x,y){ const n=2**14, X=((EYFEL.lo/(2*Math.PI)+.5)*n-x)*4096, Y=(mercY(EYFEL.la)*n-y)*4096; return X>-400&&Y>-400&&X<4500&&Y<4500?[X,Y,90/(2*Math.PI*RE*Math.cos(EYFEL.la)/n/4096)]:null; }
+function yapiSil(x,y){ const n=2**14, o=[]; const ek=(la,lo,r)=>{ const X=((lo/(2*Math.PI)+.5)*n-x)*4096, Y=(mercY(la)*n-y)*4096; if (X>-400&&Y>-400&&X<4500&&Y<4500) o.push([X,Y,r/(2*Math.PI*RE*Math.cos(la)/n/4096)]); }; ek(EYFEL.la,EYFEL.lo,90); for (const k of KOPRU) for (const s of [-k.L/2,k.L/2]) ek(k.la+s*k.u[1]/6367000,k.lo+s*k.u[0]/(6378137*Math.cos(k.la)),48); return o.length?o:null; }
 function yapiTick(dt,ac,agl){                    // köprüler ve kule: 16 km içindeyken
   const e=layers.esri, ny=layers.koyu&&layers.koyu.show?layers.koyu.alpha:0, say=(YAPI.t-=dt)<0; if (say) YAPI.t=1; for (const y of YAPI.L) { if (say) { const d=F&&ac&&agl<7000?dist({lat:y.la,lon:y.lo},F):1e9; y.gor=d<16000; if (d<24000&&!y.s) { y.s=1; yapiYukle(y).then(R=>{ binaGpu(y,R,null); y.g.z=1e8; y.g.w=2e8; y.s=2; }).catch(()=>{ y.s=0; }); } else if (d>60000&&y.s===2) { y.va.destroy(); y.va=y.cmd=null; y.s=0; } }
     if (y.cmd) { y.b.x=1; y.b.y=e.brightness; y.b.z=e.saturation; y.b.w=ny; } } }
@@ -331,7 +331,7 @@ const fr=x=>x-Math.floor(x), ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(
 async function sahne(cv,P){ // P: la,lo,alt,hdg,pit,fov,R,gece
   const W=cv.width,Hh=cv.height,n=2**14, la=P.la*Math.PI/180, lo=P.lo*Math.PI/180, w=2*Math.PI*6371008*Math.cos(la)/n, fx=(lo/(2*Math.PI)+.5)*n, fy=mercY(la)*n, fw=Math.min(P.R,P.R), h0=P.hdg*Math.PI/180; const m=Math.ceil(P.R/w), L=[];
   for (let j=-m;j<=m;j++) for (let i=-m;i<=m;i++) { const x=Math.floor(fx)+i,y=Math.floor(fy)+j, dx=(x+.5-fx)*w, dy=-(y+.5-fy)*w, d=Math.hypot(dx,dy), f=dx*Math.sin(h0)+dy*Math.cos(h0); if (d<P.R+w*.4&&f>-w) L.push({x,y,d}); } L.sort((a,b)=>a.d-b.d);
-  const U=await omt(), T=[]; let nv=0, ms=0, nb=0; await Promise.all(L.map(async t=>{ const [ab,H,c]=await Promise.all([fetch(U.replace('{z}',14).replace('{x}',t.x).replace('{y}',t.y)).then(r=>r.ok?r.arrayBuffer():null),binaZemin(t.x,t.y),uyduKaro(t.x,t.y,t.d<2600?2:1)]); const k=document.createElement('canvas'); k.width=k.height=256; k.getContext('2d').drawImage(c,0,0,256,256); const rgb=k.getContext('2d').getImageData(0,0,256,256).data, t0=performance.now(); let R=null; if (ab) try { R=binaKur(ab,{z:14,x:t.x,y:t.y,H,n:33,rgb,bos:[],sil:eyfelSil(t.x,t.y),hava:!!P.hava,kose:170000},mvtLayer,ear); } catch (e) { console.log(e); document.body.append(' HATA '+e.stack); } ms+=performance.now()-t0; T.push({t,R,H,tx:c.getContext('2d').getImageData(0,0,c.width,c.height)}); if (R) { nv+=R.nv; nb+=R.bina; } }));
+  const U=await omt(), T=[]; let nv=0, ms=0, nb=0; await Promise.all(L.map(async t=>{ const [ab,H,c]=await Promise.all([fetch(U.replace('{z}',14).replace('{x}',t.x).replace('{y}',t.y)).then(r=>r.ok?r.arrayBuffer():null),binaZemin(t.x,t.y),uyduKaro(t.x,t.y,t.d<2600?2:1)]); const k=document.createElement('canvas'); k.width=k.height=256; k.getContext('2d').drawImage(c,0,0,256,256); const rgb=k.getContext('2d').getImageData(0,0,256,256).data, t0=performance.now(); let R=null; if (ab) try { R=binaKur(ab,{z:14,x:t.x,y:t.y,H,n:33,rgb,bos:[],sil:yapiSil(t.x,t.y),hava:!!P.hava,kose:170000},mvtLayer,ear); } catch (e) { console.log(e); document.body.append(' HATA '+e.stack); } ms+=performance.now()-t0; T.push({t,R,H,tx:c.getContext('2d').getImageData(0,0,c.width,c.height)}); if (R) { nv+=R.nv; nb+=R.bina; } }));
   const z0=elevAtG(T,fx,fy), cz=z0+P.alt, cp=Math.cos(P.pit*Math.PI/180), sp=Math.sin(P.pit*Math.PI/180), sh=Math.sin(h0), ch=Math.cos(h0), F=[sh*cp,ch*cp,sp], Rr=[ch,-sh,0], Up=[-sh*sp,-ch*sp,cp], f=W/2/Math.tan((P.fov||62)*Math.PI/360);
   const zb=new Float32Array(W*Hh).fill(1e9), G=new Float32Array(W*Hh*6), KI=new Int32Array(W*Hh).fill(-1), M=[]; 
   const tri=(A,B,C,mi)=>{ // her köşe: x,y,z(kamera), a..f öznitelik
