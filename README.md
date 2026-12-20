@@ -8,6 +8,7 @@ Ticari olmayan kişisel bir projedir.
 
 - Havaalanları ve pistler: [OurAirports](https://ourairports.com/data/) (kamu malı)
 - Pist, taksi yolu ve park yeri çizimleri: © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanları (ODbL), [OpenFreeMap](https://openfreemap.org) üzerinden
+- 3B şehirler: © OpenStreetMap bina planları ve yükseklikleri, OpenFreeMap üzerinden. Yüksekliği yazılmamış binalar çevresine göre tahmin edilir, duvar renkleri ve pencereler temsilidir, çatı görüntüsü uydu fotoğrafıdır. Üçgenleme: [earcut](https://github.com/mapbox/earcut) (ISC)
 - Gece şehir ışıkları: NASA Black Marble uydu verisi (EOX üzerinden) ve OpenStreetMap yol ağı. Işıkların şehirlere dağılımı gerçek, tek tek lambalar temsilidir.
 - Uçak modelleri: [FlightGear](https://www.flightgear.org), [FGMEMBERS](https://github.com/FGMEMBERS) ve [Flightradar24 fr24-3d-models](https://github.com/Flightradar24/fr24-3d-models), GPLv2. Ayrıntı: [u/KAYNAK.md](u/KAYNAK.md)
 - Bulutsuz uydu görüntüsü: [EOxCloudless 2025](https://cloudless.eox.at), EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0
