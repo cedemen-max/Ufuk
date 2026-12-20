@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>deneme</title><style>body{margin:0;background:#222;color:#fff;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:6px}figure{margin:0}canvas{display:block}</style><script src="lib.js?v=1"></script><script>
+const q=new URLSearchParams(location.search), M=(q.get('m')||'eski,yeni').split(','), Z=+q.get('z')||12, la=+(q.get('lat')||41.03), lo=+(q.get('lon')||28.99), W=+(q.get('w')||620), H=+(q.get('h')||620), dk=+(q.get('dk')||.8), br=+(q.get('br')||.5);
+const n=2**Z, cx=(lo+180)/360*n, cy=(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n;
+const SRC={s2:(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`,esri:(z,x,y)=>`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`,bm:(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/blackmarble_3857/default/g/${z}/${y}/${x}.jpg`};
+const im=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+const grid=async(g,fn)=>{const j=[];for(let x=Math.floor(cx-W/512);x<=cx+W/512;x++)for(let y=Math.floor(cy-H/512);y<=cy+H/512;y++)j.push((async()=>{const t=await fn(((x%n)+n)%n,y);if(t)g.drawImage(t,Math.round((x-cx)*256+W/2),Math.round((y-cy)*256+H/2),256,256)})());await Promise.all(j)};
+const src=(k,max=19)=>(x,y)=>{const z=Math.min(Z,max),s=2**(Z-z);if(s===1)return im(SRC[k](z,x,y));return im(SRC[k](z,Math.floor(x/s),Math.floor(y/s))).then(i=>{if(!i)return null;const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(i,(x%s)*256/s,(y%s)*256/s,256/s,256/s,0,0,256,256);return c})};
+(async()=>{for(const m of M){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=W;c.height=H;f.append(m,c);document.body.append(f);const g=c.getContext('2d'),t0=performance.now();
+ const b0=q.get('b')||(Z>=13?'esri':'s2');
+ if(SRC[m]){g.filter=q.get('f_'+m)||'none';await grid(g,src(m,m==='bm'?8:m==='s2'?14:19))}
+ if(m==='eski'){g.filter='brightness(.27) saturate(.5)';await grid(g,src(b0));g.filter='none';g.globalAlpha=Z>11?.34:.7;await grid(g,src('bm',8))}
+ if(m==='yeni'||m==='isik'){if(m==='yeni'){g.filter=`brightness(${br}) saturate(.55)`;await grid(g,src(b0))}else{g.fillStyle='#000';g.fillRect(0,0,W,H)}g.filter='none';if(m==='yeni'){g.fillStyle=`rgba(4,9,24,${dk})`;g.fillRect(0,0,W,H)}await grid(g,(x,y)=>geceKaro(x,y,Z))}
+ f.append(' '+(performance.now()-t0|0)+'ms')}
+ document.body.append('BITTI')})();</script>
