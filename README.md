@@ -1,1 +1,14 @@
-# Ufuk
+# Ufuk Dünya Uçuşu
+
+Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yaklaşık 72.800 havaalanı, 13 uçak tipi. Tek sayfa, kurulum gerekmez.
+
+Ticari olmayan kişisel bir projedir.
+
+## Kaynaklar
+
+- Havaalanları ve pistler: [OurAirports](https://ourairports.com/data/) (kamu malı)
+- Bulutsuz uydu görüntüsü: [EOxCloudless 2025](https://cloudless.eox.at), EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0
+- Yakın plan görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS User Community)
+- Arazi yüksekliği: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+- Yedek harita: NASA Blue Marble
+- 3B motor: [CesiumJS](https://cesium.com/platform/cesiumjs/) (Apache 2.0)
