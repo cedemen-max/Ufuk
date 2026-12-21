@@ -2,6 +2,8 @@
 
 Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yaklaşık 72.800 havaalanı, 13 uçak tipi. Oyuncu kendi havayolunu da kurabilir: ad, simge ya da yüklediği logo uçaklara boyanır. Tek sayfa, kurulum gerekmez.
 
+Elle uçarken iniş takımı oyuncudadır: inmeden önce Teker düğmesiyle tekerlekleri aç, kalkıştan sonra kapat (klavyede G). Tekerlekler kapalı inen uçak gövdesinin üstünde kayar. Otopilot açıkken tekerlekleri o yönetir.
+
 Ticari olmayan kişisel bir projedir.
 
 ## Kaynaklar
