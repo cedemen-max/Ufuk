@@ -4,6 +4,8 @@ Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yakla
 
 Elle uçarken iniş takımı oyuncudadır: inmeden önce Teker düğmesiyle tekerlekleri aç, kalkıştan sonra kapat (klavyede G). Tekerlekler kapalı inen uçak gövdesinin üstünde kayar. Otopilot açıkken tekerlekleri o yönetir.
 
+Görünüm düğmesinden kokpit (her uçak tipine ayrı panel ve canlı göstergeler), teker kamerası, pencere ve kuşbakışı seçilir. Uçak sesleri cihazda anında üretilir; ayarlardan kapatılabilir. Telefonda Kumanda ayarından ya da kolun yanındaki düğmeden eğimle uçulur.
+
 Ticari olmayan kişisel bir projedir.
 
 ## Kaynaklar
