@@ -4,7 +4,7 @@ Gerçek uydu görüntüsü üzerinde uçulan basit bir uçuş uygulaması. Yakla
 
 Elle uçarken iniş takımı oyuncudadır: inmeden önce Teker düğmesiyle tekerlekleri aç, kalkıştan sonra kapat (klavyede G). Tekerlekler kapalı inen uçak gövdesinin üstünde kayar. Otopilot açıkken tekerlekleri o yönetir.
 
-Görünüm düğmesinden kokpit (her uçak tipine ayrı panel ve canlı göstergeler), teker kamerası, pencere ve kuşbakışı seçilir. Uçak sesleri cihazda anında üretilir; ayarlardan kapatılabilir. Telefonda Kumanda ayarından ya da kolun yanındaki düğmeden eğimle uçulur.
+Görünüm düğmesinden kokpit (her uçak tipine Blender ile yaptığımız ayrı 3B kokpit ve canlı göstergeler), teker kamerası, pencere ve kuşbakışı seçilir. Uçak sesleri cihazda anında üretilir; ayarlardan kapatılabilir. Telefonda Kumanda ayarından ya da kolun yanındaki düğmeden eğimle uçulur.
 
 Ticari olmayan kişisel bir projedir.
 
@@ -20,3 +20,5 @@ Ticari olmayan kişisel bir projedir.
 - Arazi yüksekliği: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - Yedek harita: NASA Blue Marble
 - 3B motor: [CesiumJS](https://cesium.com/platform/cesiumjs/) (Apache 2.0)
+
+Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.

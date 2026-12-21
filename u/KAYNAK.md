@@ -17,3 +17,7 @@ Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve 
 | deniz | FGMEMBERS/dhc6 |
 | planor | Flightradar24/fr24-3d-models (ask21) |
 | helikopter | Flightradar24/fr24-3d-models (heli), FGMEMBERS/ec135 |
+
+## Kokpit modelleri
+
+`k_*.glb` kokpitleri bu proje için Blender ile basit parçalardan sıfırdan yapıldı; tasarım CinAir’in kendisine aittir. Gölgeler Blender Cycles ile dokuya pişirildi. Üretim betikleri `araclar/kokpit/` klasöründedir.
