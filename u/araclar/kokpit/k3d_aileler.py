@@ -5,13 +5,15 @@ def koyu(h,k):
 
 # ---------------- yolcu jeti, turboprop, iş jeti, süpersonik ----------------
 import k3d_doku as KD
-def koltuk(X, post='#c9c4bb', govde='#2d3238'):
-    META.setdefault('engel',[]).append([X,-.16,-.39,.25,.46,.12])
-    kutu([X,-.6,-.12],[1,0,0],[0,1,0],.48,.1,.46,post,bevel=.05,seg=4,desen='post')
-    kutu([X,-.2,-.38],[1,0,0],list(nv([0,1,-.15])),.48,.7,.12,post,bevel=.055,seg=4,desen='post')
-    kutu([X,.22,-.44],[1,0,0],[0,1,0],.27,.15,.12,post,bevel=.05,seg=4,desen='post')
-    kutu([X,-.72,-.16],[1,0,0],[0,1,0],.44,.14,.42,govde,bevel=.02)
-    for s in (-1,1): kutu([X+s*.27,-.47,-.15],[1,0,0],[0,1,0],.05,.05,.32,govde,bevel=.02); boru([X+s*.27,-.5,-.03],[X+s*.27,-.68,-.05],.012,govde)
+def koltuk(X, post='#c9c4bb', govde='#2d3238', taban=None, g=.48):
+    k=g/.48
+    if taban is not None and taban<-.82: kutu([X,(-.79+taban)/2,-.16],[1,0,0],[0,1,0],.32*k,-.79-taban,.34,koyu(govde,.85),bevel=.015)   # koltuk ayağı
+    META.setdefault('engel',[]).append([X,-.16,-.39,.25*k,.46,.12])
+    kutu([X,-.6,-.12],[1,0,0],[0,1,0],g,.1,.46,post,bevel=.05,seg=4,desen='post')
+    kutu([X,-.2,-.38],[1,0,0],list(nv([0,1,-.15])),g,.7,.12,post,bevel=.055,seg=4,desen='post')
+    kutu([X,.22,-.44],[1,0,0],[0,1,0],.27*k,.15,.12,post,bevel=.05,seg=4,desen='post')
+    kutu([X,-.72,-.16],[1,0,0],[0,1,0],.44*k,.14,.42,govde,bevel=.02)
+    for s in (-1,1): kutu([X+s*.27*k,-.47,-.15],[1,0,0],[0,1,0],.05,.05,.32,govde,bevel=.02); boru([X+s*.27*k,-.5,-.03],[X+s*.27*k,-.68,-.05],.012,govde)
 
 def yolcu(t):
     cl=t['cl']; W=t['W']; xo=cl-W; xr=cl+W; ys=-.12; zs=t['on']; zm=zs-.2; an=t['aile']=='analog'; is_=t['aile']=='is'; yk=t.get('yankol')
@@ -143,15 +145,25 @@ def yolcu(t):
     for x0 in (cl-.35,cl+.35): kutu([x0,yt-.005,zt-.04],[1,0,0],list(nv([0,-.2,1])),.3,.16,.008,'#3a4046',bevel=.004)
     for s2 in (-1,1):
         X=xo-.04 if s2<0 else xr+.04; za=zs-.05; zb=zs-1.05
-        kutu([X,(ys-.03-.85)/2,(za+zb)/2],[0,0,1],[0,1,0],za-zb,.82,.04,DUVAR,bevel=.01)
-        kutu([X,yt+.02,(za+zb)/2],[0,0,1],[0,1,0],za-zb,.14,.04,TAVAN,bevel=.01)
-        direk([X,ys,zs-.5],[X,yt+.04,zs-.5],.08,.05,'#3a4147'); direk([X,ys-.01,zs-.88],[X,ys-.01,zs-.06],.06,.045,'#353c42')
+        direk([X,ys,zs-.5],[X,yt+.04,zs-.5],.08,.05,'#3a4147'); direk([X,ys-.01,zs-.96],[X,ys-.01,zs-.06],.06,.045,'#353c42')
         cx=X-s2*.12; kutu([cx,-.47,zs-.55],[0,0,1],[0,1,0],.6,.08,.2,koyu(DUVAR,.8),bevel=.02)
         dekal(KD.panel_serit(.18,.3,'yan%d'%s2,koyu(DUVAR,.8),[('modul',.008,.012,.164,.13,'AUDIO'),('dugme',.04,.06,.009),('dugme',.09,.06,.009),('dugme',.14,.06,.009),('tus',.02,.1,.03,.012,'INT'),('tus',.06,.1,.03,.012,'CAB'),('modul',.008,.17,.164,.11,'OXY'),('salter',.05,.22),('buton',.12,.22,'','TEST')]),[cx-.09,-.4295,zs-.3],[1,0,0],[0,0,-1],.18,.3)
         silindir([cx,-.42,zs-.68],[0,1,0],.04,.025,'#1a1d20',n=20,bevel=.006)   # yön tekerleği
         kutu([cx-s2*-.0,-.52,zs-.85],[0,0,1],[0,1,0],.25,.02,.16,'#24282c',bevel=.006)   # katlanır masa
-    for x0,sg in [(xo+.5,1),(xr-.5,-1)]: kutu([x0-sg*.15,ys+.03,zs+.04],list(nv([-sg*.985,.06,.16])),[0,0,1],.32,.014,.01,'#1c1f22',bevel=.003)
-    kutu([cl,-1.06,zs-.7],[1,0,0],[0,0,1],xr-xo,1.4,.04,'#2b2f33',bevel=.01,desen='hali')
+    for x0,sg in [(xo+.5,1),(xr-.5,-1)]: kutu([x0-sg*.15,ys+.03,zs+.078],list(nv([-sg*.985,.06,.16])),[0,0,1],.32,.014,.01,'#1c1f22',bevel=.003)
+    # kapalı kabuk: dışarısı yalnız camlardan görünür
+    YF=-1.06; YT=yt+.33; ZB=-1.45; X0=xo-.03; X1=xr+.03; ya,za,yu,zu=ys-.01,zs+.04,yt+.04,zt+.02
+    zl=lambda y: za+(zu-za)*(y-ya)/(yu-ya); y1=ys+.035; y2=yt-.035
+    yan=[[(y1,zl(y1)-.075),(y2,zl(y2)-.075),(y2,zs-.46),(y1,zs-.46)],[(y1,zs-.54),(yt-.06,zs-.54),(yt-.11,zs-.93),(y1,zs-.93)]]
+    kabuk(X0,X1,YF,YT,ZB,(ya,za,yu,zu),[(xo+.09,cl-.035,xo+.22,cl-.035,.03,.93),(cl+.035,xr-.09,cl+.035,xr-.22,.03,.93)],yan,DUVAR,TAVAN,'#2b2f33')
+    for s2,X in ((-1,X0),(1,X1)):          # arka yan duvarlarda sigorta panelleri, oksijen maskesi kutusu
+        kutu([X-s2*.012,.04,-1.0],[0,0,1],[0,1,0],.8,.5,.024,'#353b40',bevel=.006)
+        if s2<0: dekal(KD.sigorta(.76,.46,'sgL','#353b40',6,14),[X+.026,.27,-1.38],[0,0,1],[0,-1,0],.76,.46)
+        else: dekal(KD.sigorta(.76,.46,'sgR','#353b40',6,14,'CIRCUIT BREAKERS  ESS'),[X-.026,.27,-.62],[0,0,-1],[0,-1,0],.76,.46)
+        kutu([X-s2*.05,-.34,-.75],[0,0,1],[0,1,0],.22,.12,.09,'#3b4046',bevel=.012); kutu([X-s2*.096,-.34,-.75],[0,0,1],[0,1,0],.06,.03,.004,'#c8b23a',bevel=0)
+        kutu([X-s2*.03,-.62,-.55],[0,0,1],[0,1,0],.9,.12,.05,koyu(DUVAR,.75),bevel=.012)   # kol dayama rafı
+    silindir([cl,YT-.012,-.75],[0,-1,0],.07,.012,'#d9dcdc',n=24,bevel=.004); silindir([cl,YT-.012,-1.25],[0,-1,0],.05,.012,'#d9dcdc',n=24,bevel=.004)
+    kutu([cl,YT-.02,-1.0],[1,0,0],[0,0,1],.5,.12,.03,koyu(TAVAN,.8),bevel=.008)   # tavan ızgarası
     # kumanda: yan çubuk ya da lövye
     META.setdefault('dugum',{})
     if yk:
@@ -163,7 +175,7 @@ def yolcu(t):
             boru(piv,add(piv,[0,1,-.25],.07),.01,'#2a2e33',node=nd)
             kutu(add(piv,[0,1,-.3],.11),[1,0,0],list(nv([0,1,-.3])),.035,.09,.045,'#15181b',bevel=.014,node=nd)
             kutu(add(piv,[0,1,-.2],.15),[1,0,0],[0,1,0],.02,.012,.02,'#b0261c',bevel=.004,node=nd)
-            koltuk(0 if hk else 2*cl)
+            koltuk(0 if hk else 2*cl,taban=-1.06)
     else:
         for X,hk in ((0,True),(2*cl,False)):
             nd='lovye' if hk else None; nk='kolon' if hk else None
@@ -176,12 +188,28 @@ def yolcu(t):
                 boru(add(piv,[s2,.15,0],.13),add(piv,[s2,1.3,0],.13*.95),.018,'#1f2327',node=nd)
                 kutu(add(piv,[s2,.0,0],.135),[1,0,0],[0,1,0],.03,.1,.034,'#1b1e21',bevel=.012,node=nd)
             kutu(add(piv,[0,1,-.9],.05),[1,0,0],[0,1,0],.07,.028,.006,'#d0d4d8',bevel=.002,node=nd)
-            koltuk(X)
+            koltuk(X,taban=-1.06)
     META['bp']=-.3; META['genis']=[cl,.22,-1.05]
 # ---------------- savaş uçağı ----------------
+def firlatma(X):
+    """fırlatma koltuğu: kendi tasarımımız"""
+    G1='#2f342e'; G2='#1e2122'; SR='#d4a017'
+    kutu([X,-.63,-.1],[1,0,0],[0,0,1],.44,.42,.1,G2,bevel=.03,seg=3,desen='kumas')
+    kutu([X,-.27,-.4],[1,0,0],list(nv([0,1,-.22])),.42,.72,.1,G2,bevel=.03,seg=3,desen='kumas')
+    kutu([X,-.3,-.47],[1,0,0],list(nv([0,1,-.22])),.5,.85,.06,G1,bevel=.012)
+    kutu([X,.17,-.53],[1,0,0],[0,1,0],.34,.3,.18,G1,bevel=.03,seg=3)
+    kutu([X,.17,-.437],[1,0,0],[0,1,0],.28,.22,.006,'#3c4239',bevel=.01)
+    for k in range(5): kutu([X-.12+k*.06,.29,-.436],[1,0,0],[0,1,0],.03,.02,.004,SR if k%2==0 else '#111',bevel=0)
+    for s in (-1,1):
+        boru([X+s*.24,-.66,-.25],[X+s*.24,.02,-.52],.022,G1)
+        kutu([X+s*.22,-.55,.05],[0,0,1],[0,1,0],.3,.06,.04,G1,bevel=.01)
+        kutu([X+s*.19,-.2,-.33],[1,0,0],list(nv([0,1,-.22])),.07,.5,.01,'#4a5232',bevel=.004,desen='kumas')   # omuz kemeri
+    for k in range(3): boru([X-.04+k*.04,-.58,.1],[X-.04+(k+1)*.04,-.58,.1],.009,SR if k!=1 else '#111')
+    boru([X-.04,-.58,.1],[X-.04,-.64,.05],.009,SR); boru([X+.08,-.58,.1],[X+.08,-.64,.05],.009,SR)
+
 def savas(t):
-    R=t['renk']; SIYAH='#141719'
-    dortgen([[-.38,-.13,.67],[.38,-.13,.67],[.3,-.17,.55],[-.3,-.17,.55]],.03,SIYAH,bevel=.01,rough=.95)
+    R=t['renk']; SIYAH='#141719'; DESEN[0]='boya'
+    dortgen([[-.38,-.13,.67],[.38,-.13,.67],[.3,-.17,.55],[-.3,-.17,.55]],.03,SIYAH,bevel=.01,rough=.95,desen='kumas')
     panel=yuzey([-.34,-.17,.55],[1,0,0],rx(.15),.68,.34,.03,R,bevel=.008); b=rx(.15); n=list(Vector((1,0,0)).cross(Vector(b)))
     def pp(x,s0,dz=0): return add([x,-.17-math.cos(.15)*s0,.55-math.sin(.15)*s0],n,dz)
     for cx,s0,w,f,hz in [(-.19,.04,.135,'gND',6),(.19,.04,.135,'gMotor',5),(0,.1,.11,'gPFD',10)]:
@@ -190,6 +218,8 @@ def savas(t):
         for k in range(4):
             for sd in (-1,1): kutu(pp(cx+sd*(w/2+.008),s0+.02+k*w/4,.014),[1,0,0],b,.01,.012,.006,'#3a4148',bevel=.002)
         ins(f,pp(cx-w/2,s0,.002),[1,0,0],b,w,w,280,hz)
+    dekal(KD.panel_serit(.12,.12,'fsol',R,[('modul',.006,.012,.108,.1,'MASTER ARM'),('kor',.035,.06),('buton',.08,.06,'','ARM'),('yazi',.06,.112,'JETT',.006)]),pp(-.33,.19,.0),[1,0,0],b,.12,.12)
+    dekal(KD.panel_serit(.12,.12,'fsag',R,[('modul',.006,.012,.108,.1,'CAUTION'),('buton',.03,.045,'FUEL',''),('buton',.06,.045,'HYD',''),('buton',.09,.045,'ENG',''),('buton',.03,.075,'GEN',''),('buton',.06,.075,'OXY',''),('buton',.09,.075,'CAB','')]),pp(.21,.19,.0),[1,0,0],b,.12,.12)
     kutu([0,-.19,.53],[1,0,0],[0,1,0],.13,.07,.05,'#2a3036',bevel=.006)
     for i in range(3):
         for j in range(4): kutu([-.045+j*.03,-.205+i*.015,.502],[1,0,0],[0,1,0],.022,.011,.008,'#454c53',bevel=.002)
@@ -199,24 +229,41 @@ def savas(t):
     for s in (-1,1): direk([s*.1,hy0-.01,hz+.01],[s*.1,hy0+hh+.01,hz+.01],.014,.02,'#202428',bevel=.004)
     kutu([0,hy0+hh+.012,hz+.01],[1,0,0],[0,0,1],.21,.012,.02,'#202428',bevel=.004); kutu([0,-.115,.6],[1,0,0],[0,1,0],.17,.03,.06,'#1c2024',bevel=.006)
     ins('gHUD',[-.1,hy0+hh,hz-.003],[1,0,0],[0,-1,0],.2,hh,360,24,None,'kseffaf')
-    yay=[[-math.cos(math.pi*i/14)*.5,-.16+math.sin(math.pi*i/14)*.46,.62-math.sin(math.pi*i/14)*.08] for i in range(15)]
-    for i in range(14): direk(yay[i],yay[i+1],.03,.035,'#3a4046',bevel=.008)
+    def kemer(z,dz,r=.5,yy=.46,y0=-.16):
+        yay=[[-math.cos(math.pi*i/14)*r,y0+math.sin(math.pi*i/14)*yy,z-math.sin(math.pi*i/14)*dz] for i in range(15)]
+        for i in range(14): direk(yay[i],yay[i+1],.03,.035,'#3a4046',bevel=.008)
+    kemer(.62,.08); kemer(-.86,-.04,.5,.42,-.18)
+    # kapalı gövde teknesi: kanopi rayının altı tamamen kapalı
+    ic=[0,-.35,0]; Xw=.535; YF=-.75; ZF=.72; ZB=-.88; TK='#2a2f33'
     for s in (-1,1):
-        kutu([s*.5,-.2,0],[0,0,1],[0,1,0],1.25,.08,.07,'#2a3035',bevel=.02)
+        cokgen([[s*Xw,YF,ZF],[s*Xw,-.17,ZF],[s*Xw,-.17,ZB],[s*Xw,YF,ZB]],.03,TK,ic=ic)
+        kutu([s*.5,-.2,-.12],[0,0,1],[0,1,0],1.62,.08,.07,'#2a3035',bevel=.02)
         kutu([s*.38,-.33,.05],[0,0,1],list(nv([-s*.15,1,0])),.75,.14,.13,R,bevel=.015)
         dekal(KD.panel_serit(.12,.6,'fyan%d'%s,koyu(R,.9),[('modul',.006,.012,.108,.17,['FUEL','LIGHTS'][s>0]),('salter',.03,.08),('salter',.06,.08),('salter',.09,.08),('modul',.006,.21,.108,.17,['ENGINE','RADAR'][s>0]),('dugme',.035,.29,.01,['OFF','ON']),('buton',.08,.29,'','TEST'),('modul',.006,.41,.108,.17,['GEAR','AUDIO'][s>0]),('kor',.04,.49),('dugme',.08,.49,.009)]),[s*.38-.06,-.258,.4],[1,0,0],[0,0,-1],.12,.6)
+        kutu([s*.43,-.27,-.45],[0,0,1],[0,1,0],.6,.1,.16,koyu(R,.85),bevel=.012)   # arka konsol
+        dekal(KD.sigorta(.14,.5,'fcb%d'%s,koyu(R,.85),8,3,'CB'),[s*.43-.07,-.219,-.18],[1,0,0],[0,0,-1],.14,.5)
+    cokgen([[-Xw,YF,ZF],[Xw,YF,ZF],[Xw,-.13,ZF],[-Xw,-.13,ZF]],.03,TK,ic=ic)
+    cokgen([[-Xw,YF,ZF],[Xw,YF,ZF],[Xw,YF,ZB],[-Xw,YF,ZB]],.03,'#24282c',ic=ic,desen='hali')
+    cokgen([[-Xw,YF,ZB],[Xw,YF,ZB],[Xw,-.02,ZB],[-Xw,-.02,ZB]],.03,TK,ic=ic)
     piv=[0,-.48,.3]; META.setdefault('dugum',{})['lovye']={'piv':piv,'tip':'kol'}
     boru(piv,add(piv,[0,1,0],.2),.014,'#2e3338',node='lovye'); kutu(add(piv,[0,1,0],.24),[1,0,0],[0,1,0],.045,.1,.05,'#16191c',bevel=.015,node='lovye')
+    kutu(add(piv,[0,1,.2],.29),[1,0,0],[0,1,0],.012,.01,.012,'#b0261c',bevel=.003,node='lovye'); kutu(add(piv,[-.3,1,0],.27),[1,0,0],[0,1,0],.014,.014,.014,'#3a3f44',bevel=.004,node='lovye')
     piv=[-.36,-.33,.2]; META['dugum']['gaz0']={'piv':piv,'tip':'gaz'}; boru(piv,add(piv,[0,1,0],.1),.012,'#30353a',node='gaz0'); kutu(add(piv,[0,1,0],.12),[1,0,0],[0,1,0],.05,.06,.07,'#1a1d20',bevel=.015,node='gaz0')
-    kutu([0,-.7,.1],[1,0,0],[0,0,1],1,1.2,.04,'#24282c',bevel=.01)
-    META['bp']=-.27; META['genis']=[0,.1,-.42]
+    for k in range(3): kutu(add(piv,[.2,1,.3*(k-1)],.14),[1,0,0],[0,1,0],.012,.012,.012,['#3a3f44','#b0261c','#3a3f44'][k],bevel=.003,node='gaz0')
+    for dx in (-.09,.09): kutu([dx,-.7,.55],[1,0,0],list(nv([0,1,.3])),.08,.16,.025,'#2c3034',bevel=.008)
+    firlatma(0)
+    META['bp']=-.27; META['genis']=[0,.3,-.22]; META['genisBp']=-.32
 
 # ---------------- hafif uçak ----------------
+def pedal(X,y,z,renk='#2c3034'):
+    for dx in (-.09,.09): kutu([X+dx,y,z],[1,0,0],list(nv([0,1,.35])),.07,.12,.02,renk,bevel=.008); boru([X+dx,y+.03,z+.03],[X+dx,y+.1,z+.12],.008,'#3a3f44')
+
 def ga(t):
     cl=t['cl']; R=t['renk']; IC=t['ic']; xo=-.55; xr=2*cl+.55; ys=-.12; zs=.72; yt=.26; zt=.42; pz=.6; pt=ys-.04; b=rx(.1); n=list(Vector((1,0,0)).cross(Vector(b)))
     def pp(x,s0,dz=0): return add([x,pt-math.cos(.1)*s0,pz-math.sin(.1)*s0],n,dz)
-    dortgen([[xo+.02,ys,zs],[xr-.02,ys,zs],[xr-.06,ys-.03,pz+.01],[xo+.06,ys-.03,pz+.01]],.03,'#1d1f21',bevel=.012,rough=.95)
-    boru([xo+.07,ys-.04,pz+.01],[xr-.07,ys-.04,pz+.01],.022,'#1d1f21',rough=.95)
+    DESEN[0]='boya'
+    dortgen([[xo+.02,ys,zs],[xr-.02,ys,zs],[xr-.06,ys-.03,pz+.01],[xo+.06,ys-.03,pz+.01]],.03,'#1d1f21',bevel=.012,rough=.95,desen='kumas')
+    boru([xo+.07,ys-.04,pz+.01],[xr-.07,ys-.04,pz+.01],.022,'#1d1f21',rough=.95,desen='kumas')
     pw=xr-xo-.08; panel=yuzey(pp(xo+.04,0,-.002),[1,0,0],b,pw,.36,.03,R,bevel=.008)
     s=.078; f=['gASI','gAI','gALT','gTC','gHI','gVSI']
     for i in range(6):
@@ -226,35 +273,65 @@ def ga(t):
     for i in range(2 if t.get('cift') else 1):
         cx=cl+.155+i*.075; delik(panel,pp(cx,.035+.0325),[1,0,0],b,.069,.069,.08,True); silindir(pp(cx,.0675,.005),n,.04,.012,'#191b1d',n=28,bevel=.003,r2=.037)
         ins('gRPM',pp(cx-.0325,.035,.004),[1,0,0],b,.065,.065,140,5,'50%')
+    # küçük motor göstergeleri: yakıt, yağ, amper (kendi çizimimiz, durağan)
+    for k,ad in enumerate(['FUEL L','FUEL R','OIL T','OIL P','AMPS']):
+        cx=cl+.15+(k%3)*.06; s0=.115+(k//3)*.06
+        if cx>xr-.1: continue
+        silindir(pp(cx,s0+.022,.004),n,.026,.01,'#191b1d',n=24,bevel=.002)
+        dekal(KD.panel_serit(.044,.044,'mg%d'%k,'#0e0f10',[('yazi',.022,.034,ad,.0052),('yazi',.012,.014,'E' if k<2 else 'L',.005),('yazi',.032,.014,'F' if k<2 else 'H',.005)]),pp(cx-.022,s0,.0105),[1,0,0],b,.044,.044)
     delik(panel,pp(cl,.03+.085),[1,0,0],b,.15,.17,.08)
     for k in range(4):
         kutu(pp(cl,.04+k*.043+.018,.0),[1,0,0],b,.15,.04,.04,'#202326',bevel=.004); dugmeler(pp(cl+.055,.04+k*.043+.02,.02),[1,0,0],b,2,.022,.007,'#111',boy=.012)
         ins('radyo',pp(cl-.068,.045+k*.043,.021),[1,0,0],b,.1,.026,200,0)
     dekal(KD.panel_serit(.26,.07,'gasalter',R,[('yazi',.13,.01,'ELECTRIC',.0065)]+[('salter',.02+i*.044,.04) for i in range(6)]+[('yazi',.02+i*.044,.062,t,.0048) for i,t in enumerate(['MSTR','AVN','BCN','LAND','TAXI','NAV'])]),pp(-.27,.24,.0),[1,0,0],b,.26,.07)
-    silindir(pp(cl+.12,.17,.01),n,.012,.02,'#111',n=18); silindir(pp(cl+.17,.17,.01),n,.012,.02,'#7a1c14',n=18)
+    dekal(KD.panel_serit(.12,.1,'magneto',R,[('dugme',.06,.05,.014,['OFF','R','L','BOTH','START']),('yazi',.06,.092,'MAGNETOS',.0058)]),pp(-.45,.2,.0),[1,0,0],b,.12,.1)
+    silindir(pp(-.39,.25,.006),n,.016,.02,'#2a2c2e',n=18,bevel=.003); kutu(pp(-.39,.25,.022),[1,0,0],b,.006,.022,.01,'#c9ced3',bevel=.001,rough=.3,metal=.8)
+    cbx=cl+.23; cbw=min(.36,xr-.08-cbx)
+    if cbw>.15: dekal(KD.sigorta(cbw,.1,'gacb',R,2,int(cbw/.03),'CIRCUIT BREAKERS'),pp(cbx,.25,.0),[1,0,0],b,cbw,.1)
+    dekal(KD.panel_serit(.1,.09,'flaps',R,[('yazi',.05,.01,'FLAPS',.006),('yazi',.08,.03,'UP',.005),('yazi',.08,.05,'10',.005),('yazi',.08,.07,'FULL',.005)]),pp(cl+.08,.225,.0),[1,0,0],b,.1,.09)
+    kutu(pp(cl+.105,.27,.012),[1,0,0],b,.008,.06,.006,'#050607',bevel=0); kutu(pp(cl+.105,.255,.02),[1,0,0],b,.03,.014,.018,'#e7e9eb',bevel=.004)
     kutu([cl,ys+.05,zs-.08],[1,0,0],[0,1,0],.1,.06,.06,'#18191b',bevel=.012); ins('gKomp',[cl-.04,ys+.075,zs-.111],[1,0,0],[0,-1,0],.08,.05,120,6)
     META.setdefault('dugum',{})
-    for X,hk in ((0,True),(2*cl,False)) if t.get('cift') else ((0,True),):
+    for X,hk in ((0,True),(2*cl,False)) if t.get('cift') else ((0,True),(2*cl,False)):
         piv=[X,pt-.2,.42]; nd='lovye' if hk else None
         if hk: META['dugum']['lovye']={'piv':piv,'tip':'lovye'}; META['dugum']['kolon']={'piv':piv,'tip':'kolon'}
         boru(piv,[X,pt-.2,pz],.014,'#b9bec3',node='kolon' if hk else None,rough=.3,metal=.9)
         silindir(piv,[0,0,1],.03,.04,'#1e2023',n=20,bevel=.006,node=nd); kutu(add(piv,[0,1,0],.0),[1,0,0],[0,1,0],.22,.03,.025,'#1e2023',bevel=.01,node=nd)
         for s2 in (-1,1): kutu(add(piv,[s2,.25,0],.11),[0,1,0],[1,0,0],.09,.03,.03,'#141618',bevel=.012,node=nd)
+        kutu(add(piv,[0,1,-.1],.02),[1,0,0],[0,1,0],.05,.014,.006,'#c9ced3',bevel=.002,node=nd)
+        pedal(X,-.82,.46)
+    # gaz (siyah, hareketli), karışım (kırmızı), karbüratör ısıtma (gri)
     piv=pp(cl,.31,.02); META['dugum']['gaz0']={'piv':piv,'tip':'itcek'}
     boru(piv,add(piv,n,.05),.004,'#c2c7cb',node='gaz0',metal=.9,rough=.3); silindir(add(piv,n,.058),n,.013,.016,'#111214',n=18,bevel=.004,node='gaz0')
+    for dx,rk in ((.055,'#9b1d16'),(-.055,'#8d9296')):
+        q=pp(cl+dx,.31,.02); boru(q,add(q,n,.035),.004,'#c2c7cb',metal=.9,rough=.3); silindir(add(q,n,.043),n,.012,.016,rk,n=18,bevel=.004)
+    dekal(KD.panel_serit(.2,.03,'gazyazi',R,[('yazi',.045,.015,'CARB HT',.0055),('yazi',.1,.015,'THROTTLE',.0055),('yazi',.155,.015,'MIXTURE',.0055)]),pp(cl-.1,.33,.0),[1,0,0],b,.2,.03)
     direk([xo+.03,ys,zs-.02],[xo+.14,yt,zt],.06,.05,'#3a3f43'); direk([xr-.03,ys,zs-.02],[xr-.14,yt,zt],.06,.05,'#3a3f43')
     if t.get('cift'): direk([cl,ys,zs],[cl,yt,zt],.025,.025,'#3a3f43')
-    dortgen([[xo+.1,yt+.04,zt],[xr-.1,yt+.04,zt],[xr-.05,yt+.12,zt-.85],[xo+.05,yt+.12,zt-.85]],.03,IC,bevel=.015)
-    for s2 in (-1,1):
-        X=xo-.03 if s2<0 else xr+.03; kutu([X,-.45,.2],[0,0,1],[0,1,0],1.0,.66,.04,IC,bevel=.015); direk([X,ys,.05],[X,yt+.02,.05],.07,.06,'#3a3f43')
-        kutu([X,yt+.06,.2],[0,0,1],[0,1,0],1.0,.08,.04,IC,bevel=.01)
-    koltuk(0,'#6d6a63','#3a3d41'); koltuk(2*cl,'#6d6a63','#3a3d41')
-    kutu([cl,-.9,.2],[1,0,0],[0,0,1],xr-xo,1.0,.03,'#34383c',bevel=.01,desen='hali')
-    META['bp']=-.27; META['genis']=[cl,.42,-.88]; META['genisBp']=-.42
+    dortgen([[xo+.1,yt+.04,zt],[xr-.1,yt+.04,zt],[xr-.05,yt+.12,zt-.85],[xo+.05,yt+.12,zt-.85]],.03,IC,bevel=.015,desen='kumas')
+    # kapalı kabin
+    YF=-.9; YT=yt+.15; ZB=-1.25; X0=xo-.05; X1=xr+.05; ya,za,yu,zu=ys-.01,zs+.035,yt+.03,zt+.01
+    zl=lambda y: za+(zu-za)*(y-ya)/(yu-ya); y1=ys+.03; y2=yt-.03
+    yan=[[(y1,zl(y1)-.07),(y2,zl(y2)-.07),(y2,.075),(y1,.075)],[(y1,.025),(y2,.025),(y2-.04,-.5),(y1+.03,-.56)],[(-.03,-.74),(.19,-.74),(.12,-1.08),(-.03,-1.08)]]
+    cam=[(xo+.075,cl-.02,xo+.19,cl-.02,.04,.94),(cl+.02,xr-.075,cl+.02,xr-.19,.04,.94)] if t.get('cift') else [(xo+.075,xr-.075,xo+.19,xr-.19,.04,.94)]
+    kabuk(X0,X1,YF,YT,ZB,(ya,za,yu,zu),cam,yan,IC,koyu(IC,.92),'#34383c',kapi=False)
+    for s2,X in ((-1,X0),(1,X1)):
+        direk([X,ys,.05],[X,yt+.02,.05],.07,.06,'#3a3f43')
+        kutu([X-s2*.05,-.4,-.15],[0,0,1],[0,1,0],.55,.06,.08,koyu(IC,.7),bevel=.02,desen='kumas')         # kol dayama
+        kutu([X-s2*.03,-.33,.12],[0,0,1],[0,1,0],.12,.03,.04,'#b5babe',bevel=.01,rough=.3,metal=.8)         # kapı kolu
+        kutu([X-s2*.012,-.58,-.15],[0,0,1],[0,1,0],.9,.3,.02,koyu(IC,.8),bevel=.01,desen='kumas')            # kapı döşemesi
+        silindir([X-s2*.02,yt-.02,.3],[-s2,0,0],.022,.025,'#2c3034',n=18,bevel=.004)                         # hava çıkışı
+    kutu([cl,(-.9-.52)/2,.18],[1,0,0],[0,1,0],.16,.38,.5,koyu(R,1.1),bevel=.02)   # orta konsol
+    silindir([cl,-.5,.22],[1,0,0],.075,.03,'#1d1f21',n=32,bevel=.006); kutu([cl,-.508,.22],[1,0,0],[0,1,0],.024,.02,.18,'#3a3d40',bevel=0)   # trim tekerleği
+    kutu([cl,-.88,-.15],[1,0,0],[0,0,1],.2,.2,.02,'#2a2d30',bevel=.005)
+    dekal(KD.panel_serit(.18,.18,'yakit','#2a2d30',[('yazi',.09,.016,'FUEL',.008),('dugme',.09,.1,.028,['L','BOTH','R','OFF'])]),[cl-.09,-.869,-.06],[1,0,0],[0,0,-1],.18,.18)
+    kutu([cl,-.86,-.15],[1,0,0],[0,0,1],.03,.11,.02,'#9b1d16',bevel=.008)   # yakıt seçici kolu
+    g=min(.48,2*cl-.04); koltuk(0,'#6d6a63','#3a3d41',taban=YF,g=g); koltuk(2*cl,'#6d6a63','#3a3d41',taban=YF,g=g)
+    META['bp']=-.27; META['genis']=[cl,.1,-.22]; META['genisBp']=-.3
 
 # ---------------- planör ve çift kanatlı ----------------
 def kabarcik(t):
-    gl=t['aile']=='planor'; R=t['renk']; pt=-.15; pz=.5; pw=.36 if gl else .42; b=rx(.15); n=list(Vector((1,0,0)).cross(Vector(b)))
+    gl=t['aile']=='planor'; R=t['renk']; pt=-.15; pz=.5; pw=.36 if gl else .42; b=rx(.15); n=list(Vector((1,0,0)).cross(Vector(b))); DESEN[0]='boya'
     def pp(x,s0,dz=0): return add([x,pt-math.cos(.15)*s0,pz-math.sin(.15)*s0],n,dz)
     dortgen([[-pw/2,pt+.02,pz+.06],[pw/2,pt+.02,pz+.06],[pw/2,pt,pz+.0],[-pw/2,pt,pz]],.02,koyu(R,.85) if gl else '#151515',bevel=.01)
     panel=yuzey(pp(-pw/2,0,-.002),[1,0,0],b,pw,.22,.03,R,bevel=.02)
@@ -263,46 +340,104 @@ def kabarcik(t):
         big=gl and i==1; ss=.09 if big else .068; cx=(i-1)*.105; s0=.03 if big else .042
         delik(panel,pp(cx,s0+ss/2),[1,0,0],b,ss+.004,ss+.004,.08,True); silindir(pp(cx,s0+ss/2,.005),n,ss/2+.008,.012,'#191b1d',n=28,bevel=.003,r2=ss/2+.005)
         ins(fn,pp(cx-ss/2,s0,.004),[1,0,0],b,ss,ss,170,14 if big else 10,'50%')
+    YF=-.8; Xw=.34 if gl else .37; ZF=.64; ZB=-.86; ic=[0,-.4,0]; TK=koyu(R,.82) if gl else '#3a3328'
     if gl:
         kutu([0,pt+.07,pz+.03],[1,0,0],[0,1,0],.1,.06,.05,'#18191b',bevel=.012); ins('gKomp',[-.04,pt+.095,pz+.004],[1,0,0],[0,-1,0],.08,.045,120,6)
         META['ipi']=[0,.06,.66]
+        dekal(KD.panel_serit(.34,.05,'plyazi',R,[('yazi',.055,.012,'ASI',.0062),('yazi',.17,.012,'VARIO',.0062),('yazi',.285,.012,'ALT',.0062),('salter',.03,.035),('yazi',.06,.035,'RADIO',.005),('salter',.28,.035),('yazi',.31,.035,'FLARM',.005)]),pp(-.17,.165,.0),[1,0,0],b,.34,.05)
+        silindir(pp(-.12,.2,.01),n,.016,.03,'#e3b712',n=20,bevel=.004)   # çekme halatı bırakma
+        # kolları: hava freni (mavi), trim (yeşil), teker freni
+        for z0,rk,ad in ((.05,'#2a5db0','frn'),(-.12,'#2f8a3e','trm')):
+            q=[-Xw+.05,-.33,z0]; boru(q,add(q,[.2,1,.6],.14),.007,'#9aa1a7'); kutu(add(q,[.2,1,.6],.16),[1,0,0],[0,1,0],.03,.05,.03,rk,bevel=.01)
+        kutu([Xw-.05,-.28,-.3],[0,0,1],[0,1,0],.08,.03,.04,'#b0261c',bevel=.01)   # kanopi kilidi
+        # yatık koltuk
+        kutu([0,-.71,.14],[1,0,0],[0,0,1],.42,.46,.07,'#2a2d30',bevel=.03,seg=3,desen='kumas')
+        kutu([0,-.33,-.12],[1,0,0],list(nv([0,1,-.3])),.44,.72,.07,'#2a2d30',bevel=.03,seg=3,desen='kumas')
+        kutu([0,-.33,-.17],[1,0,0],list(nv([0,1,-.3])),.5,.8,.04,TK,bevel=.01)
+        kutu([0,.04,-.26],[1,0,0],list(nv([0,1,-.3])),.24,.14,.08,'#2a2d30',bevel=.03,seg=3,desen='kumas')
+        for s in (-1,1): kutu([s*.15,-.3,-.07],[1,0,0],list(nv([0,1,-.3])),.05,.5,.008,'#33406b',bevel=.003,desen='kumas')
+        for dx in (-.08,.08): kutu([dx,-.62,.58],[1,0,0],list(nv([0,1,.3])),.07,.12,.02,'#2c3034',bevel=.008)
+        kemer=lambda z,r,yy: [direk([-math.cos(math.pi*i/12)*r,-.18+math.sin(math.pi*i/12)*yy,z],[-math.cos(math.pi*(i+1)/12)*r,-.18+math.sin(math.pi*(i+1)/12)*yy,z],.025,.03,'#d7dadc',bevel=.006) for i in range(12)]
+        kemer(-.62,.34,.36)
+        arka=.12
     else:
         for cx,fn in [(-.155,'gRPM'),(.155,'gVSI')]:
             delik(panel,pp(cx,.16),[1,0,0],b,.064,.064,.08,True); ins(fn,pp(cx-.03,.13,.004),[1,0,0],b,.06,.06,140,6,'50%')
+        dekal(KD.panel_serit(.4,.04,'kyazi',R,[('yazi',.045,.012,'RPM',.006),('yazi',.095,.012,'ASI',.006),('yazi',.2,.012,'G',.006),('yazi',.305,.012,'ALT',.006),('yazi',.355,.012,'VSI',.006)]),pp(-.2,.115,.0),[1,0,0],b,.4,.04)
+        dekal(KD.panel_serit(.2,.05,'kmag',R,[('salter',.03,.028),('salter',.07,.028),('yazi',.05,.01,'MAG L  R',.005),('salter',.13,.028),('yazi',.13,.01,'FUEL',.005),('salter',.17,.028),('yazi',.17,.01,'SMOKE',.005)]),pp(-.1,.175,.0),[1,0,0],b,.2,.05)
         kr=t['kanat']; kb='#f2f2f2'
         kutu([0,.48,.72],[1,0,0],[0,0,1],5.4,1.05,.09,kr,bevel=.04,seg=3)
         kutu([0,.432,.72],[1,0,0],[0,0,1],.5,1.05,.004,kb,bevel=0)
         for s2 in (-1,1):
             boru([s2*.28,.02,.95],[s2*.32,.44,.85],.018,'#2a2a2a'); boru([s2*1.9,-.5,.55],[s2*1.9,.44,.75],.025,'#d9d9d9')
             kutu([s2*1.5,-.56,.45],[1,0,0],[0,0,1],2.2,.95,.08,kr,bevel=.035,seg=3)
-    for s2 in (-1,1): kutu([s2*.3,-.22,-.1],[0,0,1],list(nv([-s2*.4,1,0])),1.2,.12,.05,koyu(R,.9) if gl else '#2a2c2e',bevel=.02)
+        for s in (-1,1): direk([s*.17,-.1,.68],[s*.15,.08,.64],.02,.02,'#2a2a2a',bevel=.004)
+        kutu([0,.085,.64],[1,0,0],list(nv([0,.25,1])),.32,.02,.015,'#2a2a2a',bevel=.004)
+        # gaz kolu sol duvarda
+        kutu([-Xw+.04,-.36,.1],[0,0,1],[0,1,0],.3,.08,.06,'#2b2c2e',bevel=.01)
+        dekal(KD.panel_serit(.28,.06,'kgaz','#2b2c2e',[('yazi',.05,.015,'CLOSE',.0055),('yazi',.23,.015,'OPEN',.0055),('yazi',.14,.045,'THROTTLE',.0055)]),[-Xw+.071,-.33,-.04],[0,0,1],[0,-1,0],.28,.06)
+        piv=[-Xw+.08,-.38,.1]; META.setdefault('dugum',{})['gaz0']={'piv':piv,'tip':'gaz'}
+        boru(piv,add(piv,[0,1,0],.12),.007,'#9aa1a7',node='gaz0'); kutu(add(piv,[0,1,0],.14),[1,0,0],[0,1,0],.03,.04,.04,'#111',bevel=.012,node='gaz0')
+        boru([-Xw,-.14,.62],[Xw,-.14,.62],.03,'#4a3a2a',desen='kumas')
+        for s in (-1,1): boru([s*Xw,-.14,.62],[s*Xw,-.14,ZB],.03,'#4a3a2a',desen='kumas')
+        koltuk(0,'#5b4636','#2a2c2e',taban=YF)
+        for s in (-1,1): kutu([s*.15,-.2,-.33],[1,0,0],list(nv([0,1,-.15])),.05,.5,.008,'#7a2b20',bevel=.003,desen='kumas')
+        for dx in (-.08,.08): kutu([dx,-.66,.56],[1,0,0],list(nv([0,1,.3])),.07,.12,.02,'#2c3034',bevel=.008)
+        arka=-.05
+    # tekne: kenarın altı kapalı
+    for s in (-1,1):
+        cokgen([[s*Xw,YF,ZF],[s*Xw,-.17,ZF],[s*Xw,-.17,ZB],[s*Xw,YF,ZB]],.03,TK,ic=ic)
+        kutu([s*(Xw-.04),-.2,-.1],[0,0,1],list(nv([-s*.4,1,0])),1.45,.1,.05,koyu(R,.9) if gl else '#2a2c2e',bevel=.02)
+    cokgen([[-Xw,YF,ZF],[Xw,YF,ZF],[Xw,-.13,ZF],[-Xw,-.13,ZF]],.03,TK,ic=ic)
+    cokgen([[-Xw,YF,ZF],[Xw,YF,ZF],[Xw,YF,ZB],[-Xw,YF,ZB]],.03,koyu(TK,.8),ic=ic,desen='hali')
+    cokgen([[-Xw,YF,ZB],[Xw,YF,ZB],[Xw,arka,ZB],[-Xw,arka,ZB]],.03,TK,ic=ic)
     piv=[0,-.5,.28]; META.setdefault('dugum',{})['lovye']={'piv':piv,'tip':'kol'}
     boru(piv,add(piv,[0,1,0],.22),.012,'#2e3338',node='lovye'); kutu(add(piv,[0,1,0],.27),[1,0,0],[0,1,0],.045,.08,.045,'#111',bevel=.015,node='lovye')
-    kutu([0,-.75,.1],[1,0,0],[0,0,1],.7,1.1,.03,koyu(R,.7),bevel=.01)
-    META['bp']=-.22; META['genis']=[0,.1,-.4]
+    kutu(add(piv,[0,1,.3],.31),[1,0,0],[0,1,0],.012,.01,.012,'#b0261c' if not gl else '#d4a017',bevel=.003,node='lovye')
+    META['bp']=-.22; META['genis']=[0,.24,-.06] if gl else [0,.34,-.28]
+    META['genisBp']=-.4 if gl else -.36
 
 # ---------------- helikopter ----------------
 def heli(t):
-    cl=t['cl']; R=t['renk']; b=rx(.2); n=list(Vector((1,0,0)).cross(Vector(b)))
+    cl=t['cl']; R=t['renk']; b=rx(.2); n=list(Vector((1,0,0)).cross(Vector(b))); DESEN[0]='boya'
     def pp(x,s0,dz=0): return add([x,-.24-math.cos(.2)*s0,.62-math.sin(.2)*s0],n,dz)
-    dortgen([[cl-.5,-.2,.76],[cl+.5,-.2,.76],[cl+.44,-.24,.62],[cl-.44,-.24,.62]],.03,'#16191b',bevel=.012,rough=.95)
+    dortgen([[cl-.5,-.2,.76],[cl+.5,-.2,.76],[cl+.44,-.24,.62],[cl-.44,-.24,.62]],.03,'#16191b',bevel=.012,rough=.95,desen='kumas')
     panel=yuzey(pp(cl-.46,0,-.002),[1,0,0],b,.92,.2,.03,R,bevel=.02)
     for cx,f,hz in [(0,'gPFD',16),(cl,'gMotor',5),(2*cl,'gND',6)]:
         delik(panel,pp(cx,.01+.07),[1,0,0],b,.154,.144,.08)
         for (ox,oy,ww,hh) in [(0,-.08,.18,.016),(0,.08,.18,.016),(-.083,0,.016,.144),(.083,0,.016,.144)]: kutu(pp(cx+ox,.08+oy,.004),[1,0,0],b,ww,hh,.014,'#1b1f23',bevel=.004)
         ins(f,pp(cx-.075,.01,.002),[1,0,0],b,.15,.14,280,hz)
+    for k,cx in enumerate((cl*.5,cl*1.5)):
+        dekal(KD.panel_serit(.1,.15,'hp%d'%k,R,[('modul',.005,.012,.09,.06,['WARN','CAUTION'][k]),('buton',.025,.04,['FIRE','GEN'][k],''),('buton',.05,.04,['XMSN','HYD'][k],''),('buton',.075,.04,['ENG','FUEL'][k],''),('dugme',.03,.11,.01,['OFF','ON']),('salter',.07,.11)]),pp(cx-.05,.015,.0),[1,0,0],b,.1,.15)
     kutu([cl,-.62,.5],[1,0,0],list(nv([0,1,.5])),.18,.5,.1,koyu(R,.9),bevel=.015)
     for k in range(3): kutu([cl,-.52-k*.12,.47+k*.06],[1,0,0],list(nv([0,1,.5])),.15,.1,.02,'#22272b',bevel=.004); ins('radyo',[cl-.06,-.495-k*.12,.452+k*.06],[1,0,0],list(nv([0,-1,-.5])),.12,.03,200,0)
+    kutu([cl,-.72,.1],[1,0,0],[0,1,0],.18,.38,.5,koyu(R,.9),bevel=.015)   # koltuklar arası konsol
+    dekal(KD.panel_serit(.16,.3,'hkons',koyu(R,.9),[('modul',.006,.012,.148,.12,'AUDIO'),('dugme',.04,.06,.009),('dugme',.08,.06,.009),('dugme',.12,.06,.009),('modul',.006,.15,.148,.13,'XPDR'),('tus',.02,.19,.03,.012,'STBY'),('tus',.06,.19,.03,.012,'ON'),('salter',.12,.2)]),[cl-.08,-.529,.32],[1,0,0],[0,0,-1],.16,.3)
     for s in (-1,1):
         X=-.6 if s<0 else 2*cl+.6
         boru([X,-.75,.7],[X-s*.05,.3,.55],.03,'#2f3539'); boru([X-s*.05,.3,.55],[X-s*.08,.42,-.2],.03,'#2f3539'); boru([X,-.6,.15],[X,.35,.1],.035,'#2f3539')
         boru([X,-.75,.7],[cl,-.82,.85],.025,'#2f3539')
     boru([cl,-.22,.74],[cl,.4,.45],.025,'#2f3539')
-    dortgen([[-.55,.42,.45],[2*cl+.55,.42,.45],[2*cl+.55,.45,-.4],[-.55,.45,-.4]],.03,'#3d4347',bevel=.015)
+    dortgen([[-.55,.42,.45],[2*cl+.55,.42,.45],[2*cl+.55,.45,-.4],[-.55,.45,-.4]],.03,'#3d4347',bevel=.015,desen='kumas')
     kutu([cl,.38,0],[1,0,0],[0,0,1],.3,.6,.06,'#2b3034',bevel=.015)
     dekal(KD.panel_serit(.28,.55,'htavan','#2b3034',[('modul',.008,.012,.264,.16,'ENGINE'),('salter',.05,.08),('salter',.1,.08),('kor',.17,.08),('buton',.23,.08,'','START'),('modul',.008,.2,.264,.15,'ELEC'),('salter',.06,.26),('salter',.12,.26),('dugme',.2,.26,.012),('modul',.008,.38,.264,.15,'LIGHTS'),('dugme',.07,.45,.012,['OFF','ON']),('salter',.17,.45),('salter',.22,.45)]),[cl-.14,.349,.28],[1,0,0],[0,0,-1],.28,.55)
+    # kapalı kabin: büyük camlar, ayak altında burun camları
+    X0=-.64; X1=2*cl+.64; YF=-.92; YT=.48; ZB=-.85; ya,za,yu,zu=-.21,.79,.43,.46
+    zl=lambda y: za+(zu-za)*(y-ya)/(yu-ya)
+    yan=[[(-.18,zl(-.18)-.05),(.4,zl(.4)-.05),(.4,.15),(-.18,.15)],[(-.45,.08),(.4,.08),(.4,-.42),(-.45,-.46)],[(-.86,.64),(-.5,.66),(-.5,.2),(-.86,.2)]]
+    cam=[(X0+.04,cl-.035,X0+.05,cl-.035,.02,.97),(cl+.035,X1-.04,cl+.035,X1-.05,.02,.97)]
+    alt=[(X0+.08,cl-.1,YF+.06,ya-.06),(cl+.1,X1-.08,YF+.06,ya-.06)]
+    zc=[[[X0+.1,YF,.4],[cl-.12,YF,.4],[cl-.12,YF,.76],[X0+.1,YF,.76]],[[cl+.12,YF,.4],[X1-.1,YF,.4],[X1-.1,YF,.76],[cl+.12,YF,.76]]]
+    kabuk(X0,X1,YF,YT,ZB,(ya,za,yu,zu),cam,yan,koyu(R,1.25),'#3d4347','#2a2e31',on_alt_cam=alt,zemin_cam=zc,kapi=False)
+    for s,X in ((-1,X0),(1,X1)):
+        kutu([X-s*.03,-.1,-.1],[0,0,1],[0,1,0],.1,.03,.04,'#b5babe',bevel=.01,rough=.3,metal=.8)   # kapı kolu
+        kutu([X-s*.012,-.68,-.1],[0,0,1],[0,1,0],.75,.36,.02,koyu(R,1.1),bevel=.01,desen='kumas')
+    kutu([cl,.1,ZB+.06],[1,0,0],[0,1,0],.22,.5,.09,'#9b1d16',bevel=.04,seg=3)   # yangın tüpü
     META.setdefault('dugum',{})
     piv=[0,-.62,.32]; META['dugum']['lovye']={'piv':piv,'tip':'kol'}; boru(piv,add(piv,[0,1,0],.28),.014,'#2e3338',node='lovye'); kutu(add(piv,[0,1,0],.33),[1,0,0],[0,1,0],.05,.09,.05,'#111',bevel=.015,node='lovye')
+    kutu(add(piv,[0,1,.25],.38),[1,0,0],[0,1,0],.014,.012,.014,'#b0261c',bevel=.003,node='lovye'); kutu(add(piv,[-.4,1,0],.35),[1,0,0],[0,1,0],.016,.016,.016,'#3a3f44',bevel=.004,node='lovye')
     piv=[-.32,-.55,.1]; META['dugum']['gaz0']={'piv':piv,'tip':'kollektif'}; boru(piv,add(piv,[0,0,1],.45),.016,'#3a3f44',node='gaz0'); kutu(add(piv,[0,0,1],.47),[1,0,0],[0,1,0],.045,.05,.08,'#111',bevel=.012,node='gaz0')
-    koltuk(0,'#4b5157','#2b3035'); koltuk(2*cl,'#4b5157','#2b3035')
-    META['bp']=-.27; META['genis']=[cl,.45,-.88]; META['genisBp']=-.38
+    kutu(add(add(piv,[0,0,1],.47),[0,1,0],.035),[1,0,0],[0,1,0],.04,.025,.05,'#2a2e33',bevel=.006,node='gaz0'); kutu(add(add(piv,[0,0,1],.5),[0,1,0],.05),[1,0,0],[0,1,0],.012,.01,.012,'#d4a017',bevel=.003,node='gaz0')
+    for X in (0,2*cl): pedal(X,-.85,.5)
+    koltuk(0,'#4b5157','#2b3035',taban=YF); koltuk(2*cl,'#4b5157','#2b3035',taban=YF)
+    META['bp']=-.27; META['genis']=[cl,.14,-.3]; META['genisBp']=-.3

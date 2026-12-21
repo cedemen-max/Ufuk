@@ -15,19 +15,20 @@ def add(a,b,k=1): return [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 def rx(t): return [0,-math.cos(t),-math.sin(t)]           # geriye t kadar yatık yüzeyde aşağı
 
 def sifirla():
-    bpy.ops.wm.read_factory_settings(use_empty=True); OBJ.clear(); NODES.clear(); MATS.clear(); META.clear(); DEKAL.clear()
+    bpy.ops.wm.read_factory_settings(use_empty=True); OBJ.clear(); NODES.clear(); MATS.clear(); META.clear(); DEKAL.clear(); KABUK.clear(); KB[0]=False
 
 DESEN=[None]
 def mat(renk, rough=.75, metal=0., ad=None, desen=None):
     if len(renk)==4: renk='#'+''.join(ch*2 for ch in renk[1:])
     desen=desen or DESEN[0]
     k=ad or f'{renk}_{rough}_{metal}_{desen}'
+    if KB[0]: k='kb_'+k
     if k in MATS: return MATS[k]
     m=bpy.data.materials.new(k); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     c=[int(renk[i:i+2],16)/255 for i in (1,3,5)]; c=[x**2.2 for x in c]
     b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
     if desen:   # yüzey dokusu: boya beneği, kumaş, post, halı
-        olc,kon,koy,ack={'boya':(260,.6,.9,1.06),'kumas':(900,1.,.72,1.12),'post':(140,1.,.62,1.18),'hali':(700,1.,.7,1.15)}[desen]
+        olc,kon,koy,ack={'boya':(260,.6,.9,1.06),'kumas':(900,1.,.72,1.12),'post':(70,.45,.88,1.07),'hali':(700,1.,.7,1.15)}[desen]
         tc=nt.nodes.new('ShaderNodeTexCoord'); nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=olc; nz.inputs['Detail'].default_value=6 if desen=='post' else 2; nz.inputs['Roughness'].default_value=.7
         cr=nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(*[x*koy for x in c],1); cr.color_ramp.elements[1].color=(*[min(1,x*ack) for x in c],1)
         cr.color_ramp.elements[0].position=.5-.25*kon; cr.color_ramp.elements[1].position=.5+.25*kon
@@ -67,6 +68,37 @@ def dortgen(p, kalin, renk, bevel=.006, **k):
     bm.faces.ensure_lookup_table(); f=bm.faces[0]; r=bmesh.ops.extrude_face_region(bm,geom=[f]); nvz=[e for e in r['geom'] if isinstance(e,bmesh.types.BMVert)]
     nr=f.normal.copy(); bmesh.ops.translate(bm,vec=-nr*kalin,verts=nvz); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
     o=bpy.data.objects.new('d',me); bpy.context.collection.objects.link(o); return _bitir(o,renk,bevel,**k)
+
+def _levha(p, kalin, iki=False, ic=None):
+    """düzlemsel çokgen levha. ic verilirse iç yüz çokgen düzleminde kalır, kalınlık ic noktasından uzağa büyür"""
+    me=bpy.data.meshes.new('c'); bm=bmesh.new(); vs=[bm.verts.new(BC(q)) for q in p]; bm.faces.new(vs); bm.normal_update(); bm.faces.ensure_lookup_table(); f=bm.faces[0]
+    nr=f.normal.copy(); mrk=f.calc_center_median(); r=bmesh.ops.extrude_face_region(bm,geom=[f]); nvz=[e for e in r['geom'] if isinstance(e,bmesh.types.BMVert)]
+    if iki: bmesh.ops.translate(bm,vec=nr*kalin/2,verts=vs); bmesh.ops.translate(bm,vec=-nr*kalin/2,verts=nvz)
+    else:
+        yon=-1
+        if ic is not None: yon=-1 if nr.dot(BC(ic)-mrk)>0 else 1
+        bmesh.ops.translate(bm,vec=nr*kalin*yon,verts=nvz)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
+    o=bpy.data.objects.new('c',me); bpy.context.collection.objects.link(o); return o
+
+KABUK=[]; KB=[False]
+def cokgen(p, kalin, renk, bevel=.004, ic=None, **k):
+    """n köşeli düzlemsel levha; ic verilirse kabuk parçası: dış yüzü pişirmeden önce silinir"""
+    if ic is None: return _bitir(_levha(p,kalin),renk,bevel,**k)
+    KB[0]=True; o=_bitir(_levha(p,kalin,ic=ic),renk,bevel,**k); KB[0]=False; KABUK.append((o,ic)); return o
+
+def oyuk(hedef, p, kalin=.3):
+    """hedefte, verilen köşeli şekilde boydan boya pencere aç"""
+    kes=_levha(p,kalin,True); kes.hide_render=True; kes.hide_viewport=True
+    md=hedef.modifiers.new('oy','BOOLEAN'); md.object=kes; md.operation='DIFFERENCE'; md.solver='EXACT'; hedef.modifiers.move(len(hedef.modifiers)-1,0)
+    return kes
+
+def kabuk_temizle():
+    """kabuk levhalarının dışa bakan büyük yüzlerini sil: içeriden hiç görünmezler, doku yeri kaplamasınlar"""
+    for o,ic in KABUK:
+        me=o.data; bm=bmesh.new(); bm.from_mesh(me); bm.normal_update(); P=BC(ic)
+        sil=[f for f in bm.faces if f.normal.dot((P-f.calc_center_median()).normalized())<-.8 and f.calc_area()>.002]
+        bmesh.ops.delete(bm,geom=sil,context='FACES'); bm.to_mesh(me); bm.free()
 
 def silindir(c0, eks, r, L, renk, n=16, bevel=.002, r2=None, **k):
     me=bpy.data.meshes.new('s'); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=n,radius1=r,radius2=r2 if r2 is not None else r,depth=L); bm.to_mesh(me); bm.free()
@@ -111,6 +143,35 @@ def anahtar(c0, n_yon, renk='#c9ced3'):   # küçük kollu şalter
 def isik_tus(c0, ax, ay, w, h, renk):
     kutu(c0, ax, ay, w, h, .008, renk, bevel=.0015, rough=.4)
 
+def kabuk(X0,X1,YF,YT,ZB,on,on_cam,yan_cam,renk,tavan,zemin='#26292c',on_alt_cam=(),kapi=True,arka_y=None,ic=None,tavan_cam=(),zemin_cam=(),on_kalin=.03):
+    """kapalı kokpit kabuğu. on: (y_alt,z_alt,y_ust,z_ust) ön camın alt ve üst kenarı (iç yüz).
+    on_cam: [(xa,xb,xc,xd,va,vb)] ön cam açıklıkları: altta xa..xb, üstte xc..xd, v kenar boyunca 0..1.
+    yan_cam: [[(y,z),...]] yan duvar pencereleri (iki yanda aynı). Dışarısı yalnız bu açıklıklardan görünür."""
+    ya,za,yu,zu=on; ic=ic or [(X0+X1)/2,(YF+YT)/2,(za+ZB)/2]
+    BL=[X0,ya,za]; BR=[X1,ya,za]; TR=[X1,yu,zu]; TL=[X0,yu,zu]
+    def pl(x,v): u=(x-X0)/(X1-X0); return [BL[i]+(BR[i]-BL[i])*u+(TL[i]-BL[i])*v for i in range(3)]
+    cam=cokgen([BL,BR,TR,TL],on_kalin,renk,bevel=.004,ic=ic)
+    for xa,xb,xc,xd,va,vb in on_cam: oyuk(cam,[pl(xa,va),pl(xb,va),pl(xd,vb),pl(xc,vb)])
+    for X in (X0,X1):
+        d=cokgen([[X,YF,za+.03],[X,ya,za+.03],[X,yu,zu],[X,YT,zu],[X,YT,ZB],[X,YF,ZB]],.03,renk,bevel=.004,ic=ic)
+        for w in yan_cam: oyuk(d,[[X,y,z] for y,z in w])
+    cokgen([[X0,yu-.01,zu],[X1,yu-.01,zu],[X1,YT+.01,zu],[X0,YT+.01,zu]],.03,tavan,bevel=.004,ic=ic)
+    tv=cokgen([[X0,YT,zu+.02],[X1,YT,zu+.02],[X1,YT,ZB],[X0,YT,ZB]],.03,tavan,bevel=.004,ic=ic)
+    for q in tavan_cam: oyuk(tv,q)
+    zm=cokgen([[X0,YF,za+.05],[X1,YF,za+.05],[X1,YF,ZB],[X0,YF,ZB]],.03,zemin,bevel=.004,ic=ic,desen='hali')
+    for q in zemin_cam: oyuk(zm,q)
+    al=cokgen([[X0,YF,za+.03],[X1,YF,za+.03],[X1,ya+.005,za+.03],[X0,ya+.005,za+.03]],.03,renk,bevel=.004,ic=ic)
+    for x0,x1,y0,y1 in on_alt_cam: oyuk(al,[[x0,y0,za+.03],[x1,y0,za+.03],[x1,y1,za+.03],[x0,y1,za+.03]])
+    ay=arka_y if arka_y is not None else YT
+    cokgen([[X0,YF,ZB],[X1,YF,ZB],[X1,ay,ZB],[X0,ay,ZB]],.03,renk,bevel=.004,ic=ic)
+    if kapi:
+        xc=(X0+X1)/2; kh=(ay-YF)*.88; kutu([xc,YF+kh/2+.01,ZB+.015],[1,0,0],[0,1,0],min(.6,(X1-X0)*.36),kh,.025,koyu_(renk,.8),bevel=.01)
+        kutu([xc+min(.6,(X1-X0)*.36)/2-.07,YF+kh*.52,ZB+.04],[1,0,0],[0,1,0],.1,.025,.03,'#b9bec3',bevel=.008,rough=.3,metal=.8)
+    return pl
+
+def koyu_(h,k):
+    c=[int(h[i:i+2],16) for i in (1,3,5)]; c=[max(0,min(255,round(v*k if k<1 else v+(255-v)*(k-1)))) for v in c]; return '#%02x%02x%02x'%tuple(c)
+
 def dekal(Y, o, a, b, w, h, kalk=.0015):
     """panel yüzü resmi: o sol üst köşe (kokpit), a sağa, b aşağı"""
     DEKAL.append((Y,[float(v) for v in o],[float(v) for v in a],[float(v) for v in b],w,h,kalk))
@@ -134,6 +195,7 @@ def pisir(ad, boyut=2048, ornek=20, cikis='/home/claude/out/kokpit'):
     for o in bpy.data.objects:
         if o.hide_render and o not in tum: o.hide_render=True
     for o in tum: uygula(o)
+    kabuk_temizle()
     # hareketli parçaları kendi düğümünde birleştir, durağanları tek nesnede
     def birlestir(lst, isim):
         bpy.ops.object.select_all(action='DESELECT')
@@ -149,14 +211,19 @@ def pisir(ad, boyut=2048, ornek=20, cikis='/home/claude/out/kokpit'):
     for o in hepsi: o.select_set(True)
     bpy.context.view_layer.objects.active=ana; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=.003,area_weight=.6,correct_aspect=True,scale_to_bounds=False)
-    bpy.ops.uv.pack_islands(margin=.002,rotate=True)
+    bm=bmesh.from_edit_mesh(ana.data); uvl=bm.loops.layers.uv.active; kb={i for i,m in enumerate(ana.data.materials) if m and m.name.startswith('kb_')}
+    for f in bm.faces:
+        if f.material_index in kb:
+            for l in f.loops: l[uvl].uv*=.42          # kabuk düz renk: doku yerini ayrıntıya bırak
+    bmesh.update_edit_mesh(ana.data)
+    bpy.ops.uv.pack_islands(margin=.005,rotate=True)
     bpy.ops.object.mode_set(mode='OBJECT')
     renk=bpy.data.images.new('renk',boyut,boyut); ao=bpy.data.images.new('ao',boyut,boyut)
     for m in bpy.data.materials:
         if not m.use_nodes: continue
         nd=m.node_tree.nodes; t=nd.new('ShaderNodeTexImage'); t.name='pis'; t.image=renk; nd.active=t
     if not (os.environ.get('PISMIS') and os.path.exists(f'{cikis}/{ad}.jpg')):   # pişmiş doku varsa yeniden pişirme
-        sahne.render.bake.margin=6
+        sahne.render.bake.margin=16
         bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'},use_clear=True)
         for m in bpy.data.materials:
             if m.use_nodes: m.node_tree.nodes['pis'].image=ao
