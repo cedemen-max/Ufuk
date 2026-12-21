@@ -22,3 +22,5 @@ Ticari olmayan kişisel bir projedir.
 - 3B motor: [CesiumJS](https://cesium.com/platform/cesiumjs/) (Apache 2.0)
 
 Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.
+
+Görünüm menüsünde "Kokpit geniş" pilot koltuklarının arkasından bütün kokpiti gösterir. Kuşbakışında uçak düz simge yerine gerçek 3B modeliyle görünür. Kokpit panelleri, tavan paneli ve FMS tuş takımları bizim çizimimizdir; gece yazılar ışıklı yanar.

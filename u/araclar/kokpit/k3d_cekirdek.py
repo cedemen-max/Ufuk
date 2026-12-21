@@ -4,7 +4,7 @@ import bpy, bmesh, math, json, os, numpy as np
 from mathutils import Vector, Matrix
 
 E=[0,0,0]          # göz konumu (glTF, uçak kökenine göre)
-OBJ=[]; NODES={}; MATS={}; META={}
+OBJ=[]; NODES={}; MATS={}; META={}; DEKAL=[]
 
 def G(c): return Vector((E[0]-c[0], E[1]+c[1], E[2]+c[2]))
 def B(g): return Vector((g[0], -g[2], g[1]))
@@ -15,21 +15,29 @@ def add(a,b,k=1): return [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 def rx(t): return [0,-math.cos(t),-math.sin(t)]           # geriye t kadar yatık yüzeyde aşağı
 
 def sifirla():
-    bpy.ops.wm.read_factory_settings(use_empty=True); OBJ.clear(); NODES.clear(); MATS.clear(); META.clear()
+    bpy.ops.wm.read_factory_settings(use_empty=True); OBJ.clear(); NODES.clear(); MATS.clear(); META.clear(); DEKAL.clear()
 
-def mat(renk, rough=.75, metal=0., ad=None):
+DESEN=[None]
+def mat(renk, rough=.75, metal=0., ad=None, desen=None):
     if len(renk)==4: renk='#'+''.join(ch*2 for ch in renk[1:])
-    k=ad or f'{renk}_{rough}_{metal}'
+    desen=desen or DESEN[0]
+    k=ad or f'{renk}_{rough}_{metal}_{desen}'
     if k in MATS: return MATS[k]
-    m=bpy.data.materials.new(k); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']
+    m=bpy.data.materials.new(k); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     c=[int(renk[i:i+2],16)/255 for i in (1,3,5)]; c=[x**2.2 for x in c]
     b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
+    if desen:   # yüzey dokusu: boya beneği, kumaş, post, halı
+        olc,kon,koy,ack={'boya':(260,.6,.9,1.06),'kumas':(900,1.,.72,1.12),'post':(140,1.,.62,1.18),'hali':(700,1.,.7,1.15)}[desen]
+        tc=nt.nodes.new('ShaderNodeTexCoord'); nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=olc; nz.inputs['Detail'].default_value=6 if desen=='post' else 2; nz.inputs['Roughness'].default_value=.7
+        cr=nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(*[x*koy for x in c],1); cr.color_ramp.elements[1].color=(*[min(1,x*ack) for x in c],1)
+        cr.color_ramp.elements[0].position=.5-.25*kon; cr.color_ramp.elements[1].position=.5+.25*kon
+        nt.links.new(tc.outputs['Object'],nz.inputs['Vector']); nt.links.new(nz.outputs['Fac'],cr.inputs['Fac']); nt.links.new(cr.outputs['Color'],b.inputs['Base Color'])
     MATS[k]=m; return m
 
-def _bitir(o, renk, bevel, seg=2, rough=.75, metal=0., node=None, yumusak=True):
+def _bitir(o, renk, bevel, seg=2, rough=.75, metal=0., node=None, yumusak=True, desen=None):
     if bevel>0:
         md=o.modifiers.new('bv','BEVEL'); md.width=bevel; md.segments=seg; md.limit_method='ANGLE'; md.harden_normals=False
-    o.data.materials.append(mat(renk,rough,metal))
+    o.data.materials.append(mat(renk,rough,metal,desen=desen))
     if yumusak:
         for p in o.data.polygons: p.use_smooth=True
         md=o.modifiers.new('ws','WEIGHTED_NORMAL'); md.keep_sharp=True
@@ -103,6 +111,10 @@ def anahtar(c0, n_yon, renk='#c9ced3'):   # küçük kollu şalter
 def isik_tus(c0, ax, ay, w, h, renk):
     kutu(c0, ax, ay, w, h, .008, renk, bevel=.0015, rough=.4)
 
+def dekal(Y, o, a, b, w, h, kalk=.0015):
+    """panel yüzü resmi: o sol üst köşe (kokpit), a sağa, b aşağı"""
+    DEKAL.append((Y,[float(v) for v in o],[float(v) for v in a],[float(v) for v in b],w,h,kalk))
+
 def ins(f, o, a, b, w, h, px=300, hz=8, r=None, cls=None):
     META.setdefault('ins',[]).append(dict(f=f,o=[round(x,4) for x in o],a=[round(x,4) for x in a],b=[round(x,4) for x in b],w=round(w,4),h=round(h,4),px=px,hz=hz,r=r,cls=cls))
 
@@ -143,23 +155,43 @@ def pisir(ad, boyut=2048, ornek=20, cikis='/home/claude/out/kokpit'):
     for m in bpy.data.materials:
         if not m.use_nodes: continue
         nd=m.node_tree.nodes; t=nd.new('ShaderNodeTexImage'); t.name='pis'; t.image=renk; nd.active=t
-    sahne.render.bake.margin=6
-    bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'},use_clear=True)
-    for m in bpy.data.materials:
-        if m.use_nodes: m.node_tree.nodes['pis'].image=ao
-    sahne.world.light_settings.distance=.35
-    bpy.ops.object.bake(type='AO',use_clear=True)
-    R=np.array(renk.pixels[:]).reshape(boyut,boyut,4); A=np.array(ao.pixels[:]).reshape(boyut,boyut,4)
-    import cv2
-    a=cv2.GaussianBlur(A[...,0].astype(np.float32),(0,0),1.4); a=np.clip(a*1.12,0,1)**1.15
-    c=np.clip(R[...,:3],0,1)**(1/2.2)*(0.22+0.78*a[...,None])
-    out=(np.clip(c,0,1)*255).astype(np.uint8)[::-1,:,::-1]
-    cv2.imwrite(f'{cikis}/{ad}.jpg',out,[cv2.IMWRITE_JPEG_QUALITY,86])
+    if not (os.environ.get('PISMIS') and os.path.exists(f'{cikis}/{ad}.jpg')):   # pişmiş doku varsa yeniden pişirme
+        sahne.render.bake.margin=6
+        bpy.ops.object.bake(type='DIFFUSE',pass_filter={'COLOR'},use_clear=True)
+        for m in bpy.data.materials:
+            if m.use_nodes: m.node_tree.nodes['pis'].image=ao
+        sahne.world.light_settings.distance=.35
+        bpy.ops.object.bake(type='AO',use_clear=True)
+        R=np.array(renk.pixels[:]).reshape(boyut,boyut,4); A=np.array(ao.pixels[:]).reshape(boyut,boyut,4)
+        import cv2
+        a=cv2.GaussianBlur(A[...,0].astype(np.float32),(0,0),1.4); a=np.clip(a*1.12,0,1)**1.15
+        c=np.clip(R[...,:3],0,1)**(1/2.2)*(0.22+0.78*a[...,None])
+        out=(np.clip(c,0,1)*255).astype(np.uint8)[::-1,:,::-1]
+        cv2.imwrite(f'{cikis}/{ad}.jpg',out,[cv2.IMWRITE_JPEG_QUALITY,86])
     # dışa aktarma: tek malzeme, pişmiş doku
     tek=bpy.data.materials.new('kokpit_mat'); tek.use_nodes=True; b=tek.node_tree.nodes['Principled BSDF']; t=tek.node_tree.nodes.new('ShaderNodeTexImage')
     img=bpy.data.images.load(f'{cikis}/{ad}.jpg'); t.image=img; tek.node_tree.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.8; b.inputs['Metallic'].default_value=0
     for o in hepsi:
         o.data.materials.clear(); o.data.materials.append(tek)
+    if DEKAL:
+        import k3d_doku as KD
+        Cm,Em,uv,olc=KD.atlas_yap([d[0] for d in DEKAL],2048)
+        Cm.save(f'{cikis}/{ad}_dk.jpg',quality=88); Em.save(f'{cikis}/{ad}_dke.jpg',quality=88)
+        me=bpy.data.meshes.new('dekal'); bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UVMap')
+        for i,(Y,o0,a,b,w,h,kalk) in enumerate(DEKAL):
+            av=Vector(a).normalized(); bv=Vector(b).normalized(); n=av.cross(bv); mrk=Vector(o0)+av*w/2+bv*h/2
+            if n.dot(-mrk)<0: n=-n
+            ks=[Vector(o0)+n*kalk, Vector(o0)+av*w+n*kalk, Vector(o0)+av*w+bv*h+n*kalk, Vector(o0)+bv*h+n*kalk]
+            u0,v0,u1,v1=uv[i]; uvs=[(u0,1-v0),(u1,1-v0),(u1,1-v1),(u0,1-v1)]
+            P=[BC(list(k)) for k in ks]; nb=(P[1]-P[0]).cross(P[2]-P[0]); goz=BC([0,0,0])-(P[0]+P[2])/2
+            sira=[0,1,2,3] if nb.dot(goz)>=0 else [0,3,2,1]   # yüz göze baksın
+            vs=[bm.verts.new(P[j]) for j in sira]; f=bm.faces.new(vs)
+            for l,j in zip(f.loops,sira): l[uvl].uv=uvs[j]
+        bm.to_mesh(me); bm.free(); od=bpy.data.objects.new('dekal',me); bpy.context.collection.objects.link(od)
+        md=bpy.data.materials.new('dekal_mat'); md.use_nodes=True; nb=md.node_tree.nodes['Principled BSDF']
+        t1=md.node_tree.nodes.new('ShaderNodeTexImage'); t1.image=bpy.data.images.load(f'{cikis}/{ad}_dk.jpg'); md.node_tree.links.new(t1.outputs['Color'],nb.inputs['Base Color'])
+        t2=md.node_tree.nodes.new('ShaderNodeTexImage'); t2.image=bpy.data.images.load(f'{cikis}/{ad}_dke.jpg'); md.node_tree.links.new(t2.outputs['Color'],nb.inputs['Emission Color']); nb.inputs['Emission Strength'].default_value=1.
+        nb.inputs['Roughness'].default_value=.65; od.data.materials.append(md); hepsi.append(od)
     # hareketli parçaların kökeni dönme noktası olsun
     for k,o in parca.items():
         piv=META['dugum'][k]['piv']; p=BC(piv); bpy.context.scene.cursor.location=p

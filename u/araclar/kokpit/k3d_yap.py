@@ -4,11 +4,11 @@ import k3d_cekirdek as K
 from k3d_aileler import *
 M=json.load(open('/home/claude/out/ucak/meta.json'))
 T={
- 'dargovde':dict(aile='yolcu',W=1.12,renk='#4d5b66',on=.8,eky=.19,motor=2),
- 'genisgovde':dict(aile='yolcu',W=1.22,renk='#5a636b',on=.84,eky=.2,alt=1,motor=2),
- 'dev':dict(aile='yolcu',W=1.3,renk='#3f4a54',on=.86,eky=.2,alt=1,motor=4),
- 'kargo':dict(aile='yolcu',W=1.2,renk='#555b4f',on=.84,eky=.19,alt=1,motor=4),
- 'turboprop':dict(aile='yolcu',W=.92,renk='#5f6a72',on=.74,eky=.17,motor=2),
+ 'dargovde':dict(aile='yolcu',W=1.12,renk='#6f7d88',on=.8,eky=.19,motor=2,alt=1,yankol=1),
+ 'genisgovde':dict(aile='yolcu',W=1.22,renk='#5d6a74',on=.84,eky=.2,alt=1,motor=2,yankol=1),
+ 'dev':dict(aile='yolcu',W=1.3,renk='#7c858c',on=.86,eky=.2,alt=1,motor=4,yankol=1),
+ 'kargo':dict(aile='yolcu',W=1.2,renk='#4a4a46',on=.84,eky=.19,alt=1,motor=4),
+ 'turboprop':dict(aile='yolcu',W=.92,renk='#5f6a72',on=.74,eky=.17,motor=2,alt=1),
  'isjeti':dict(aile='is',W=.78,renk='#26292d',on=.7,deri='#c9b493',motor=2),
  'supersonik':dict(aile='analog',W=.95,renk='#3a4046',on=.76,motor=4),
  'savas':dict(aile='savas',renk='#30363b'),
