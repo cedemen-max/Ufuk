@@ -24,3 +24,7 @@ Ticari olmayan kişisel bir projedir.
 Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.
 
 Görünüm menüsünde "Kokpit geniş" pilot koltuklarının arkasından bütün kokpiti gösterir. Kuşbakışında uçak düz simge yerine gerçek 3B modeliyle görünür. Kokpit panelleri, tavan paneli ve FMS tuş takımları bizim çizimimizdir; gece yazılar ışıklı yanar. Kokpitler kapalı kabindir: dışarısı yalnız camlardan görünür, güneş ışığı pencereden içeri düşer. Uydu görüntüsü uçuş başında rota boyunca önceden indirilir; keskin karo gelene dek altta bulutsuz mozaik görünür.
+
+## Koltuktan bakış
+
+Aynı depodaki ayrı uygulama: etkinlik mekanlarında seçilen koltuktan görüş. Ayrıntı: [koltuk/README.md](koltuk/README.md)

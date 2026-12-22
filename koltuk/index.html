@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Koltuktan bakış</title>
+<meta name="claude:search" content="Etkinlik mekanlarında seçilen koltuktan görünen manzarayı 3B gösteren araç: stadyum, kapalı arena, konser salonu, antik tiyatro ve festival alanı. Oturma planından koltuk seçilir, etrafa bakılır, önde oturanların ve yapının görüşü ne kadar kestiği ölçülür, koltuklar yan yana karşılaştırılır. Koltuk görüş simülatörü, seat view.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16181a);--ink:light-dark(#15191b,#f1f0ec);--soluk:light-dark(#5a6266,#a3a8aa);--cizgi:light-dark(#d9dddd,#34393c);--dolgu:light-dark(#eef0f0,#23272a);--vurgu:light-dark(#d2301a,#ff6a4d);--ters:light-dark(#fff,#15191b);--h0:light-dark(#dbe7e9,#27383d);--h1:light-dark(#0b4a57,#8fe0ee);--kapali:light-dark(#c3c6c7,#3b3f42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Arial,sans-serif;overflow:hidden}
+main{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+#sahne{position:relative;background:#101214;overflow:hidden;touch-action:none;color:#fff}
+#sahne canvas{display:block;width:100%;height:100%;cursor:grab}#sahne canvas:active{cursor:grabbing}
+#tabela{position:absolute;left:16px;top:14px;pointer-events:none;background:rgba(14,16,18,.78);padding:8px 14px 10px;border-radius:4px;max-width:calc(100% - 32px)}
+h1,#tabela b,h2,#say b{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1.05}
+#tabela b{display:block;font-size:clamp(26px,3.4vw,42px)}#tabela span{font-size:15px;color:#d5d9da}
+#arac{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#arac button,#arac label{background:rgba(14,16,18,.78);color:#fff;border:0}
+#arac label{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:4px;font-size:15px}#arac input{width:110px;accent-color:#ff6a4d}
+#bekle{position:absolute;inset:0;display:grid;place-content:center;background:#101214;font-size:17px;padding:24px;text-align:center}#bekle[hidden]{display:none}
+#panel{overflow-y:auto;padding:16px 20px 28px;overscroll-behavior:contain}
+h1{font-size:32px;margin:0 0 12px}h2{font-size:23px;margin:26px 0 10px}
+button,select{font:inherit;color:inherit;height:44px;border-radius:4px;border:1px solid var(--cizgi);background:var(--bg);padding:0 14px;cursor:pointer}
+select{width:100%;padding:0 8px}button:hover{border-color:currentColor}button[aria-pressed=true]{background:var(--ink);color:var(--ters);border-color:var(--ink)}#arac button[aria-pressed=true]{background:#fff;color:#15191b}
+button.ana{background:var(--vurgu);color:var(--ters);border-color:var(--vurgu);font-weight:600}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.sira{display:flex;gap:6px;flex-wrap:wrap}.sira>button{flex:1 0 auto;padding:0 10px}.ust{margin-top:8px}
+.uclu{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}.uclu label,.alan{font-size:14px;color:var(--soluk)}
+.uclu select{color:var(--ink);font-size:16px}
+#plan{position:relative;background:var(--dolgu);border-radius:4px;height:330px;margin:12px 0 8px;overflow:hidden}
+#plan canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#olcek button{color:var(--ink);width:44px;padding:0;font-size:22px;line-height:1}
+#ipucu{position:absolute;pointer-events:none;background:var(--ink);color:var(--ters);font-size:14px;padding:4px 9px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-140%)}#ipucu[hidden]{display:none}
+#olcek{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soluk)}#olcek i{flex:1;height:8px;background:linear-gradient(90deg,var(--h0),var(--h1));border-radius:2px}
+#say{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:18px 0 0}#say div{border-top:1px solid var(--cizgi);padding-top:8px}
+#say b{display:block;font-size:34px}#say span{font-size:14px;color:var(--soluk);display:block}
+#yorum{margin:14px 0 12px}
+.ayar{display:grid;grid-template-columns:1fr auto;font-size:15px;margin-bottom:6px}.ayar input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--vurgu)}.ayar output{font-weight:600}
+details{border-top:1px solid var(--cizgi);margin-top:18px}summary{padding:12px 0;cursor:pointer;font-weight:600}details p{margin:0 0 12px;font-size:15px;color:var(--soluk)}
+#kars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#kars article{position:relative}#kars img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:4px;background:var(--dolgu)}
+#kars .git{all:unset;display:block;width:100%;cursor:pointer}#kars .git:focus-visible{outline:3px solid var(--vurgu)}#kars strong{display:block;margin-top:6px;line-height:1.2}#kars small{font-size:14px;color:var(--soluk);display:block}#kars .sil{position:absolute;right:4px;top:4px;width:44px;padding:0;background:rgba(14,16,18,.78);color:#fff;border:0;font-size:20px}
+#kars p{grid-column:1/-1;margin:0;color:var(--soluk);font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:47% minmax(0,1fr)}#panel{padding:14px 16px 28px}#tabela{left:10px;top:10px;padding:6px 11px 8px}#arac{left:8px;right:8px;bottom:8px;gap:6px}#arac button{padding:0 11px}#arac input{width:74px}h1{font-size:28px}#plan{height:300px}}
+@media(max-width:420px){#arac label span{display:none}#arac input{width:64px}#arac button{font-size:15px;padding:0 9px}}
+</style>
+</head>
+<body>
+<main>
+<section id="sahne" aria-label="Koltuktan görünüm">
+  <div id="tabela"><b id="tAd">&nbsp;</b><span id="tAlt"></span></div>
+  <div id="arac">
+    <button id="disari" aria-pressed="false">Dıştan bak</button><button id="ortala">Ortala</button>
+    <button id="kalk" aria-pressed="false">Ayağa kalk</button>
+    <label><span>Dürbün</span><input id="zum" type="range" min="1" max="8" step=".1" value="1" aria-label="Dürbün yakınlaştırması"><output id="zumS">1×</output></label>
+  </div>
+  <div id="bekle">Mekan kuruluyor…</div>
+</section>
+<section id="panel">
+  <h1>Koltuktan bakış</h1>
+  <div class="sira" id="mekanlar" role="group" aria-label="Mekan"></div>
+  <div class="sira ust" id="olaylar" role="group" aria-label="Etkinlik"></div>
+  <div id="plan"><canvas id="harita" aria-label="Oturma planı. Koltuk seçmek için tıkla."></canvas><div id="ipucu" hidden></div></div>
+  <div id="olcek"><span>Zayıf görüş</span><i></i><span>İyi görüş</span><button id="hEksi" aria-label="Planı uzaklaştır">−</button><button id="hArti" aria-label="Planı yakınlaştır">+</button></div>
+  <div class="uclu ust"><label for="sBlok">Bölüm<select id="sBlok"></select></label><label for="sSira"><span id="lSira">Sıra</span><select id="sSira"></select></label><label for="sKol"><span id="lKol">Koltuk</span><select id="sKol"></select></label></div>
+  <div class="sira ust" id="adim"><button data-r="-1" data-k="0">Öne</button><button data-r="1" data-k="0">Arkaya</button><button data-r="0" data-k="-1">Sola</button><button data-r="0" data-k="1">Sağa</button></div>
+  <div id="say" aria-live="polite"></div>
+  <p id="yorum"></p>
+  <div class="sira"><button class="ana" id="ekle">Karşılaştırmaya ekle</button><button id="eniyi">En iyi yeri bul</button></div>
+  <h2>Karşılaştırma</h2>
+  <div id="kars"></div>
+  <h2>Koşullar</h2>
+  <div id="kosul"></div>
+  <details id="mAyar"><summary>Mekanı kendi ölçülerine göre ayarla</summary><div id="ayarlar"></div><button id="sifirla">Varsayılan ölçülere dön</button></details>
+  <details><summary>Görüş nasıl hesaplanıyor?</summary>
+    <p>Gözünden sahnenin veya sahanın birçok noktasına düz çizgi çekilir. Çizgi balkon kenarına, hoparlör kulesine, ses kulesine, sahne kenarına ya da öndekilerin başına çarparsa o nokta görünmüyor sayılır.</p>
+    <p>Puanın yüzde 40’ı yakınlık, yüzde 30’u bakış yönü, yüzde 30’u yükseklik açısıdır; sonuç görünen oranla çarpılır. Plandaki renklerde seyirciler hesaba katılmaz.</p>
+    <p>Mekanlar tipik ölçülerle çizilmiş örneklerdir, belirli bir gerçek mekanın planı değildir. Bilet almadan önce mekanın kendi planına bak.</p></details>
+</section>
+</main>
+<script src="three.min.js"></script>
+<script src="mekan.js"></script>
+<script src="sahne.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
