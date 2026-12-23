@@ -199,7 +199,7 @@ function tribun(y, m) {
   m.bolgeler.forEach((b, bi) => {
     if (b.tur === 'ayakta' || (m.cins === 'arena' && b.kat === 'Zemin')) return;
     const n = b.tip === 'duz' ? 1 : Math.max(3, Math.ceil((b.a1 - b.a0) * 57 / 5)), cim = b.tur === 'cim', C = renk(cim ? '#55773a' : ic), D = C.clone().multiplyScalar(.72), Q = C.clone().multiplyScalar(1.25);
-    const p = (d, i, h) => { const q = b.nokta(d, i / n); return [q[0], h, q[1]]; }, son = b.satir * b.derin, alt = i => b.cikma ? b.yuk(i) - .55 - (i < 2 ? .35 - i * .17 : 0) : 0;
+    const nk = (d, u) => { const [u0, u1] = b.sinir ? b.sinir(d) : [0, 1]; return b.nokta(d, u0 + (u1 - u0) * u); }, p = (d, i, h) => { const q = nk(d, i / n); return [q[0], h, q[1]]; }, son = b.satir * b.derin, alt = i => b.cikma ? b.yuk(i) - .55 - (i < 2 ? .35 - i * .17 : 0) : 0;
     for (let i = 0; i < b.satir; i++) {
       const h = b.yuk(i), h2 = i + 1 < b.satir ? b.yuk(i + 1) : h, d = i * b.derin, e = d + b.derin;
       const R = C.clone().multiplyScalar(.95 + rast(bi * 31 + i) * .1);
@@ -210,7 +210,7 @@ function tribun(y, m) {
       if (b.yan) for (const j of [0, n]) y.dort(p(d, j, alt(i)), p(e, j, alt(i)), p(e, j, h), p(d, j, h), D);
       if (h2 > h + .22 && !cim) { // ara basamak, blok sınırında
         const L = b.uz(e), u = .5 * Math.min(b.koridor, 1.2) / L, kd = b.derin / 2, hh = (h + h2) / 2;
-        for (const s of [0, 1]) { const a = s ? 1 - u : 0, c = s ? 1 : u, w = (dd, uu, yy) => { const q = b.nokta(dd, uu); return [q[0], yy, q[1]]; }; y.dort(w(e - kd, a, hh), w(e, a, hh), w(e, c, hh), w(e - kd, c, hh), Q); y.dort(w(e - kd, a, h), w(e - kd, a, hh), w(e - kd, c, hh), w(e - kd, c, h), D); }
+        for (const s of [0, 1]) { const a = s ? 1 - u : 0, c = s ? 1 : u, w = (dd, uu, yy) => { const q = nk(dd, uu); return [q[0], yy, q[1]]; }; y.dort(w(e - kd, a, hh), w(e, a, hh), w(e, c, hh), w(e - kd, c, hh), Q); y.dort(w(e - kd, a, h), w(e - kd, a, hh), w(e - kd, c, hh), w(e - kd, c, h), D); }
       }
     }
     const hs = b.yuk(b.satir - 1);
@@ -227,7 +227,31 @@ function tribun(y, m) {
 }
 
 // ---- Mekan kabukları ----
+// Kadıköy: dört ayrı tribün, köşelerde dört kule, üstlerinde çelik çerçeve ve her tribünün kendi membran çatısı
+function kadikoyKabuk(g, y, m, s, ct) {
+  const c = m.canak, Q = m.plan, [kx, kz, kw] = Q.kule, Y = Q.catiY, YU = Y + Q.makas, lac = '#14264f', sari = '#f2c200', celik = '#dfe3e6', cam = new Yapi(), I = new Yapi(), zar = new Yapi();
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    y.kutu(x * kx, Y / 2, z * kz, kw, Y, kw, '#d5d8da'); for (const q of [-1, 1]) { y.kutu(x * kx + q * kw * .3, Y / 2, z * kz, 1.1, Y - 2, kw + .3, lac); y.kutu(x * kx, Y / 2, z * kz + q * kw * .3, kw + .3, Y - 2, 1.1, lac); }
+    y.kutu(x * kx, Y - 1, z * kz, kw + .5, 1.4, kw + .5, sari); makas(ct, V(x * kx, Y, z * kz), V(x * kx, YU, z * kz), kw * .55, celik);
+    y.kutu(x * (kx + 7), 6, z * (kz + 9), 20, 12, 18, '#c9cdd0');
+  }
+  const kiris = (a, b) => { for (const h of [Y + 1, YU]) makas(ct, a.clone().setY(h), b.clone().setY(h), 1.8, celik); const n = Math.round(a.distanceTo(b) / 11); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n), q = a.clone().lerp(b, (i + 1) / n); ct.boru(p.clone().setY(Y + 1), p.clone().setY(YU), .28, .28, celik, 6); if (i < n) ct.boru((i % 2 ? p : q).clone().setY(Y + 1), (i % 2 ? q : p).clone().setY(YU), .24, .24, celik, 6); } };
+  for (const k of [-1, 1]) { kiris(V(-kx, 0, k * kz), V(kx, 0, k * kz)); kiris(V(k * kx, 0, -kz), V(k * kx, 0, kz)); }
+  for (const t of Q.tribunler) {
+    const u = t.nx ? c.a : c.b, w = t.blok * t.en / 2, tx = -t.nz, tz = t.nx, P = (d, q, h) => [t.nx * (u + d) + tx * q, h, t.nz * (u + d) + tz * q], cw = (t.nx ? kz : kx) - kw / 2, n = 12, dz = c.dis + .6, orta = (t.nx ? kx : kz) - u;
+    // Membran çatı: çerçevenin altına asılı, dalgalı
+    for (let i = 0; i < n; i++) for (const [d0, h0, d1, h1] of [[2, Y + 2.2, orta, Y - .3], [orta, Y - .3, dz + 2, Y - 1.4]]) { const q0 = -cw + 2 * cw * i / n, q1 = q0 + 2 * cw / n, qm = (q0 + q1) / 2; zar.dort(P(d0, q0, h0), P(d1, q0, h1), P(d1, qm, h1 + .9), P(d0, qm, h0 + .9), '#f3f4f2'); zar.dort(P(d0, qm, h0 + .9), P(d1, qm, h1 + .9), P(d1, q1, h1), P(d0, q1, h0), '#e6e8e7'); if (d0 === 2) { ct.boru(V(...P(d0, q0, h0)), V(...P(d1, q0, YU - 3)), .1, .1, celik, 5); I.kutu(...P(2.2, qm, Y + 1.7), t.nx ? .5 : 3.4, .5, t.nx ? 3.4 : .5, '#fff'); } }
+    // Arka cephe, yanlar, iki kat arasında loca camları
+    for (let i = 0; i < t.blok * 2; i++) { const q0 = -w + i * t.en / 2, q1 = q0 + t.en / 2; y.dort(P(dz, q0, 0), P(dz, q0, c.tepe * .82), P(dz, q1, c.tepe * .82), P(dz, q1, 0), i % 4 === 1 ? sari : i % 2 ? '#e3e6e8' : lac); y.dort(P(dz, q0, c.tepe * .82), P(dz, q0, c.tepe + 1.2), P(dz, q1, c.tepe + 1.2), P(dz, q1, c.tepe * .82), '#c9cdd0');
+      y.dort(P(c.altDis, q0, 0), P(c.altDis, q0, c.altTepe + .9), P(c.altDis, q1, c.altTepe + .9), P(c.altDis, q1, 0), '#8f9496'); cam.dort(P(c.altDis, q0 + .15, c.altTepe + .9), P(c.altDis, q0 + .15, c.altTepe + 3.5), P(c.altDis, q1 - .15, c.altTepe + 3.5), P(c.altDis, q1 - .15, c.altTepe + .9), i % 3 ? '#ffe2ad' : '#d9b77c'); y.boru(V(...P(c.altDis - .1, q0, c.altTepe + .5)), V(...P(c.altDis - .1, q0, c.altTepe + 4.4)), .13, .13, lac, 5); }
+    for (const q of [-w, w]) y.dort(P(c.altDis, q, 0), P(dz, q, 0), P(dz, q, c.tepe), P(c.altDis, q, c.altTepe + 6), '#aeb3b6');
+  }
+  g.add(cam.ag(new T.MeshBasicMaterial({ color: s.ortam === 'gunduz' ? '#7b8894' : '#ffffff', vertexColors: true, side: T.DoubleSide })));
+  s.cati.add(I.ag(isikli(s.konser ? '#39415c' : '#fff')), zar.ag(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: '#e8edf2', emissiveIntensity: s.ortam === 'gunduz' ? .6 : s.konser ? .03 : .16 }))); // membran ışığı geçirir
+  for (const k of [-1, 1]) { const e = new T.Mesh(new T.PlaneGeometry(15, 6), new T.MeshBasicMaterial({ map: skor(s) })); e.position.set(k * (kx - 5), Y - 2.2, 0); e.rotation.y = -k * PI / 2; s.cati.add(e); ct.kutu(k * (kx - 4.6), Y - 2.2, 0, .7, 6.6, 15.6, '#17191b'); }
+}
 function stadyumKabuk(g, y, m, s, ct) {
+  if (m.ozel) return kadikoyKabuk(g, y, m, s, ct);
   const c = m.canak, H = (d) => M.halka(c.a, c.b, c.r, d, 5), n = H(0).length, hT = c.tepe + 5.5, dis = c.dis + 1.5;
   const bant = (d0, h0, d1, h1, r, yy) => { const A = H(d0), B = H(d1); for (let i = 0; i < n; i++) { const j = (i + 1) % n; (yy || y).dort([A[i][0], h0, A[i][1]], [B[i][0], h1, B[i][1]], [B[j][0], h1, B[j][1]], [A[j][0], h0, A[j][1]], typeof r === 'function' ? r(i) : r); } };
   const R = s.renk;
@@ -245,7 +269,7 @@ const skor = s => tuval(1024, 410, (g, w, h) => {
   g.fillStyle = '#0c1012'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 190px "Barlow Condensed",Arial';
   if (s.konser) { g.fillText('BU GECE', w / 2, 265); return; }
   g.fillText(s.basket ? '68 – 71' : '1 – 0', w / 2, 270); g.font = '600 74px "Barlow Condensed",Arial'; g.fillText(s.basket ? '4. ÇEYREK  03:12' : '63:20', w / 2, 370);
-  g.fillText('EV', 130, 240); g.fillText('KONUK', w - 130, 240); g.fillStyle = s.renk[0]; g.fillRect(50, 262, 160, 12); g.fillStyle = s.renk[1]; g.fillRect(w - 210, 262, 160, 12);
+  g.fillText(s.renk[0] === '#f7c900' ? 'FB' : 'EV', 130, 240); g.fillText('KONUK', w - 130, 240); g.fillStyle = s.renk[0]; g.fillRect(50, 262, 160, 12); g.fillStyle = s.renk[1]; g.fillRect(w - 210, 262, 160, 12);
 });
 function arenaKabuk(g, y, m, s, ct) {
   const c = m.canak, H = d => M.halka(c.a, c.b, c.r, d, 4), n = H(0).length, hT = c.tepe + 7, dis = c.dis + 1;
@@ -417,7 +441,7 @@ function oyuncular(g, s, yer, sx, sz, hiz) {
 function futbolOyun(g, y, m, s) {
   const Wf = 105 + 2 * (m.canak.a - 52.5), Df = 68 + 2 * (m.canak.b - 34);
   const ag = new T.Mesh(new T.PlaneGeometry(7.32, 2.44), 0), D = [[-50, 0], [-36, -20], [-38, -7], [-38, 7], [-35, 20], [-18, -14], [-20, 2], [-16, 16], [-3, -20], [2, 3], [-1, 19]];
-  const [ev, dep] = s.renk, yer = []; D.forEach(([x, z], i) => { const f = (u, a) => ({ durus: 'kos', ust: i ? u : a, alt: i ? '#fff' : '#222', corap: i ? u : a, sort: 1, ten: ['#c98f69', '#8a5638', '#d9a884'][i % 3], sac: i % 4 ? '#17100c' : '#8a6236' }); yer.push({ x, z, o: f(ev, '#d9b91e') }, { x: -x * .82 + 4, z: z * .9 + 2, o: f(dep, '#2fa7a0') }); }); yer.push({ x: 6, z: -5, o: { durus: 'kos', ust: '#111', alt: '#111', corap: '#111', sort: 1 } });
+  const [ev, dep] = s.renk, yer = []; D.forEach(([x, z], i) => { const f = (u, a) => ({ durus: 'kos', ust: i ? u : a, alt: i ? '#fff' : '#222', corap: i ? u : a, sort: 1, ten: ['#c98f69', '#8a5638', '#d9a884'][i % 3], sac: i % 4 ? '#17100c' : '#8a6236' }), F = m.ozel ? (u, a) => Object.assign(f(u, a), i ? { alt: '#14264f', corap: '#14264f' } : {}) : f; yer.push({ x, z, o: F(ev, m.ozel ? '#3a9a55' : '#d9b91e') }, { x: -x * .82 + 4, z: z * .9 + 2, o: f(dep, '#2fa7a0') }); }); yer.push({ x: 6, z: -5, o: { durus: 'kos', ust: '#111', alt: '#111', corap: '#111', sort: 1 } });
   oyuncular(g, s, yer, 3.4, 2.6, .45); const top = new T.Mesh(new T.SphereGeometry(.13, 14, 10), new T.MeshLambertMaterial({ color: '#fff' })), tb = golge(g, .16); g.add(top); s.anim.push(t => { const x = Math.sin(t * .31) * 26, z = Math.sin(t * .47 + 1) * 17; top.position.set(x, .13 + Math.abs(Math.sin(t * 1.3)) * 1.1, z); tb.position.set(x, .035, z); });
   const net = tuval(256, 128, (c, w, h) => { c.strokeStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i <= w; i += 8) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); } for (let i = 0; i <= h; i += 8) { c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } }), nm = new T.MeshBasicMaterial({ map: net, transparent: true, side: T.DoubleSide, depthWrite: false });
   for (const k of [-1, 1]) { const x = k * 52.5; for (const z of [-3.66, 3.66]) { y.boru(V(x, 0, z), V(x, 2.44, z), .06, .06, '#fff', 8); const n = new T.Mesh(new T.PlaneGeometry(2, 2.44), nm); n.position.set(x + k, 1.22, z); g.add(n); } y.boru(V(x, 2.44, -3.66), V(x, 2.44, 3.66), .06, .06, '#fff', 8); const n = new T.Mesh(new T.PlaneGeometry(7.32, 2.44), nm); n.rotation.y = PI / 2; n.position.set(x + k * 2, 1.22, 0); const u = new T.Mesh(new T.PlaneGeometry(2, 7.32), nm); u.rotation.x = -PI / 2; u.position.set(x + k, 2.44, 0); g.add(n, u); for (const z of [-34, 34]) { y.boru(V(x, 0, z), V(x, 1.5, z), .02, .02, '#fff', 5); y.kutu(x, 1.38, z + .17, .02, .25, .34, s.renk[0]); } }
@@ -436,9 +460,9 @@ function boksOyun(g, y, m, s) {
 }
 
 // ---- Kurulum ----
-const SEYIRCI = { mac: ['#b3221a', '#b3221a', '#e9e5dc', '#e9e5dc', '#7c1712', '#26282c', '#5d6470'], gece: ['#1c1d22', '#2b2d36', '#3b3f4b', '#6b2a26', '#7c7a74', '#283a4c', '#a89f8e', '#141417'], salon: ['#1b1c20', '#2a2430', '#5a1f28', '#3a4152', '#8b8378', '#1f2c3a', '#c9bfae'] };
+const SEYIRCI = { kadikoy: ['#f7c900', '#f7c900', '#14264f', '#14264f', '#1b3470', '#e9e5dc', '#26282c'], misafir: ['#a3201c', '#e9e5dc', '#a3201c', '#26282c'], mac: ['#b3221a', '#b3221a', '#e9e5dc', '#e9e5dc', '#7c1712', '#26282c', '#5d6470'], gece: ['#1c1d22', '#2b2d36', '#3b3f4b', '#6b2a26', '#7c7a74', '#283a4c', '#a89f8e', '#141417'], salon: ['#1b1c20', '#2a2430', '#5a1f28', '#3a4152', '#8b8378', '#1f2c3a', '#c9bfae'] };
 function kurSahne(m, sec) {
-  const g = new T.Group(), y = new Yapi(), s = { anim: [], ortam: sec.ortam, konser: m.olay === 'konser' && m.cins !== 'amfi', basket: m.olay === 'basketbol', renk: ['#c8281a', '#24507a'], grup: g };
+  const g = new T.Group(), y = new Yapi(), s = { anim: [], ortam: sec.ortam, konser: m.olay === 'konser' && m.cins !== 'amfi', basket: m.olay === 'basketbol', renk: m.ozel ? ['#f7c900', '#a3201c'] : ['#c8281a', '#24507a'], grup: g };
   const acik = M.MEKANLAR[m.tur].acik, gece = s.ortam === 'gece', aks = s.ortam === 'aksam', gun = s.ortam === 'gunduz'; s.acik = acik; const ct = new Yapi(); s.cati = new T.Group(); g.add(s.cati); // çatı ayrı durur, dıştan bakışta gizlenir
   tribun(y, m);
   if (acik) { g.add(gokyuzu(s.ortam)); s.sis = GOK[s.ortam][1]; }
@@ -465,9 +489,10 @@ function kurSahne(m, sec) {
 function kalabalik(m, s, sec) {
   if (s.kala) { s.grup.remove(s.kala); s.kala.children.forEach(c => c.dispose()); }
   const K = s.kala = new T.Group(); s.grup.add(K);
-  const pal = (m.olay === 'futbol' || m.olay === 'basketbol' ? SEYIRCI.mac : m.cins === 'salon' ? SEYIRCI.salon : gunRenk(s)).map(renk), koltukR = { stadyum: ['#b3221a', '#b3221a', '#e2e0da'], arena: ['#26282e', '#7d1f1c'], salon: ['#8e1518'], amfi: ['#d9c7a4'], festival: ['#e6e2d8'] }[m.cins].map(renk), kap = renk('#55585c');
+  const pal = (m.ozel && m.olay === 'futbol' ? SEYIRCI.kadikoy : m.olay === 'futbol' || m.olay === 'basketbol' ? SEYIRCI.mac : m.cins === 'salon' ? SEYIRCI.salon : gunRenk(s)).map(renk), koltukR = { stadyum: ['#b3221a', '#b3221a', '#e2e0da'], arena: ['#26282e', '#7d1f1c'], salon: ['#8e1518'], amfi: ['#d9c7a4'], festival: ['#e6e2d8'] }[m.cins].map(renk), kap = renk('#55585c');
   s.dolu = i => !m.bolgeler[m.B[i]].kapali && rast(i * 1.37 + 5) < sec.doluluk;
-  s.giysi = i => pal[Math.floor(rast(i * 3 + 1) * pal.length)]; s.koltukRenk = i => { const b = m.bolgeler[m.B[i]]; return b.kapali ? kap : koltukR[m.cins === 'stadyum' ? (b.kat === 'Üst tribün' && m.S[i] % 8 > 5 ? 2 : 0) : m.B[i] % koltukR.length]; };
+  const mis = SEYIRCI.misafir.map(renk), kad = ['#f2c200', '#14264f'].map(renk);
+  s.giysi = i => m.olay === 'futbol' && m.bolgeler[m.B[i]].misafir ? mis[Math.floor(rast(i * 3 + 1) * 4)] : pal[Math.floor(rast(i * 3 + 1) * pal.length)]; s.koltukRenk = i => { const b = m.bolgeler[m.B[i]]; return b.kapali ? kap : m.ozel && b.tribun ? kad[(m.S[i] >> 2) % 3 === 1 ? 1 : 0] : koltukR[m.cins === 'stadyum' ? (b.kat === 'Üst tribün' && m.S[i] % 8 > 5 ? 2 : 0) : m.B[i] % koltukR.length]; };
   s.seyirciVar = i => s.dolu(i); const o = new T.Matrix4();
   m.bolgeler.forEach(b => {
     const D = [], B = []; for (let i = b.bas; i < b.son; i++) (s.dolu(i) ? D : B).push(i);

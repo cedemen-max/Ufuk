@@ -87,9 +87,51 @@ function alanHedef(w, d, y) {
 }
 
 const say = (k, ad, min, max, adim, v, birim) => ({ k, ad, min, max, adim, v, birim });
+// Stadyumda uç sahneli konser: saha içi bölümler, kapalı bloklar
+function stadyumKonser(m) {
+  const s = m.sahne = sahneTanimi(-30, 0, 1, 0, 34, 16, 2.2, { kule: true, kuleH: 15, cati: 15, ekran: [11, 7.5] });
+  const z = (ad, x, zz, L, n) => bolge({ ad, kat: 'Saha içi', tip: 'duz', x, z: zz, nx: 1, nz: 0, L, satir: n, derin: 1, r1: 0, en: .75, koridor: .8, tur: 'ayakta' });
+  m.bolgeler.push(z('Sahne önü', -27, 0, 38, 16), z('Saha A', -8, -16, 25, 24), z('Saha B', -8, 16, 25, 24), z('Saha C', 19, 0, 56, 26));
+  m.kabin = [12, 0, 3, 3]; m.engeller.push(kutuE(12, 1.7, 0, 2.5, 1.7, 3, 0, 'ses-ışık kulesi'));
+  for (const q of m.bolgeler) if (q.kat !== 'Saha içi') { const [x] = q.nokta(4, .5); if (x < -33) q.kapali = true; }
+  sahneBagla(m, s);
+}
+function futbolBagla(m) { m.hedef = alanHedef(105, 68, .9); m.odak = [0, 0, 0]; m.on = null; m.hedefAd = 'Santraya uzaklık'; m.gorAd = 'Görünen saha'; }
+
+// Fenerbahçe Şükrü Saracoğlu Stadı. Kaynaklı ölçüler ve tahminler: README.md
+// Harita: üst doğu (Maraton), alt batı (Fenerium), sol Kuzey, sağ güney (Spor Toto). Harfler saat yönünde.
+const KADIKOY = {
+  mesafe: 7, alt: 23, ust: 29, derin: .8, ustGeri: 14,
+  tribunler: [
+    { ad: 'Maraton', nx: 0, nz: -1, blok: 9, en: 16.2 },
+    { ad: 'Spor Toto', nx: 1, nz: 0, blok: 8, en: 13.2 },
+    { ad: 'Fenerium', nx: 0, nz: 1, blok: 9, en: 16.2, not: { E: 'Fenerium alt E, VIP bölümüdür.', H: 'Fenerium alt H, Divan Kurulu üyelerine ayrılmıştır.' } },
+    { ad: 'Kuzey', nx: -1, nz: 0, blok: 8, en: 13.2, misafir: 'FGHNOP' }],
+  kule: [78, 61.5, 10], catiY: 33, makas: 12
+};
+function kadikoyKur(olay) {
+  const Q = KADIKOY, a = 52.5 + Q.mesafe, b = 34 + Q.mesafe, yan = [], ust = [];
+  const ortAlt = { satir: Q.alt, derin: Q.derin, h0: 1, r1: .2, dr: .011, dudak: .35, yan: true, tersNo: true };
+  const h1 = 1 + 22 * .2 + 231 * .011, ortUst = { satir: Q.ust, derin: Q.derin, h0: h1 + 4.4, r1: .48, dr: .004, dudak: .6, cikma: true, yan: true, kay: 7 };
+  for (const t of Q.tribunler) for (const kat of [0, 1]) for (let i = 0; i < t.blok; i++) {
+    const s = (i - (t.blok - 1) / 2) * t.en, kale = t.blok === 8, harf = 'ABCDEFGHIJKLMNOP'[i + (kale && !kat ? 8 : 0)], d0 = kat ? Q.ustGeri : 0, u = t.nx ? a : b;
+    const B = bolge(Object.assign({}, kat ? ortUst : ortAlt, { tip: 'duz', nx: t.nx, nz: t.nz, x: t.nx * (u + d0) - t.nz * s, z: t.nz * (u + d0) + t.nx * s, L: t.en,
+      ad: kale ? `${t.ad} ${harf}` : `${t.ad} ${kat ? 'üst' : 'alt'} ${harf}`, kisa: harf, kat: `${t.ad} ${kat ? 'üst' : 'alt'}`, tribun: t.ad, misafir: !!(t.misafir && t.misafir.includes(harf)), not: !kat && t.not && t.not[harf] }));
+    // Köşede iki tribünün alt katı çapraz bir çizgide buluşur; uç blokların ön sıraları kısalır
+    if (!kat) B.sinir = d => { const lim = (t.nx ? b : a) + d - .4; return [Math.max(0, (-lim - s) / t.en + .5), Math.min(1, (lim - s) / t.en + .5)]; };
+    (kat ? ust : yan).push(B);
+  }
+  const dis = Q.ustGeri + Q.ust * Q.derin, m = { cins: 'stadyum', ozel: 'kadikoy', plan: Q, canak: { a, b, r: 1, dis, altDis: Q.alt * Q.derin, altTepe: h1, tepe: ust[0].yuk(Q.ust - 1) }, saha: [105, 68], bolgeler: yan.concat(ust), engeller: [] };
+  for (const x of [-1, 1]) for (const z of [-1, 1]) m.engeller.push(kutuE(x * Q.kule[0], 24, z * Q.kule[1], Q.kule[2] / 2, 24, Q.kule[2] / 2, 0, 'çatı kulesi'));
+  m.yazilar = Q.tribunler.map(t => [t.ad, t.nx * (a + 44 + 9), t.nz * (b + 44 + 9), t.nx]);
+  if (olay === 'futbol') futbolBagla(m); else stadyumKonser(m);
+  return m;
+}
+
 const MEKANLAR = {
+  kadikoy: { ad: 'Şükrü Saracoğlu Stadı', acik: true, olaylar: { futbol: 'Futbol', konser: 'Konser' }, ilk: { futbol: ['Maraton üst E', 5], konser: ['Spor Toto L', 14] }, ayar: [], kur: (p, olay) => kadikoyKur(olay) },
   stadyum: {
-    ad: 'Stadyum', acik: true, olaylar: { futbol: 'Futbol', konser: 'Konser' }, ilk: { futbol: ['211', 6], konser: ['103', 12] },
+    ad: 'Örnek stadyum', acik: true, olaylar: { futbol: 'Futbol', konser: 'Konser' }, ilk: { futbol: ['211', 6], konser: ['103', 12] },
     ayar: [say('alt', 'Alt kat sıra', 8, 30, 1, 22, ''), say('ust', 'Üst kat sıra', 0, 30, 1, 24, ''), say('mesafe', 'Sahaya mesafe', 4, 20, 1, 8, ' m'), say('egim', 'Tribün dikliği', 70, 130, 5, 100, '%')],
     kur(p, olay) {
       const a = 52.5 + p.mesafe, b = 34 + p.mesafe, r = 14, e = p.egim / 100;
@@ -98,16 +140,7 @@ const MEKANLAR = {
       const ust = p.ust ? canak(a, b, r, d1, 201, 16, { kat: 'Üst tribün', satir: p.ust, derin: .8, h0: altUst + 4.6, r1: .46 * e, dr: .004 * e, dudak: .6, cikma: true, kay: 6 }) : [];
       const m = { cins: 'stadyum', canak: { a, b, r, dis: p.ust ? d1 + p.ust * .8 : p.alt * .8, altDis: p.alt * .8, tepe: p.ust ? ust[0].yuk(p.ust - 1) : altUst }, saha: [105, 68] };
       m.bolgeler = alt.concat(ust); m.engeller = [];
-      if (olay === 'futbol') {
-        m.hedef = alanHedef(105, 68, .9); m.odak = [0, 0, 0]; m.on = null; m.hedefAd = 'Santraya uzaklık'; m.gorAd = 'Görünen saha';
-      } else {
-        const s = m.sahne = sahneTanimi(-30, 0, 1, 0, 34, 16, 2.2, { kule: true, kuleH: 15, cati: 15, ekran: [11, 7.5] });
-        const z = (ad, x, zz, L, n) => bolge({ ad, kat: 'Saha içi', tip: 'duz', x, z: zz, nx: 1, nz: 0, L, satir: n, derin: 1, r1: 0, en: .75, koridor: .8, tur: 'ayakta' });
-        m.bolgeler.push(z('Sahne önü', -27, 0, 38, 16), z('Saha A', -8, -16, 25, 24), z('Saha B', -8, 16, 25, 24), z('Saha C', 19, 0, 56, 26));
-        m.kabin = [12, 0, 3, 3]; m.engeller.push(kutuE(12, 1.7, 0, 2.5, 1.7, 3, 0, 'ses-ışık kulesi'));
-        for (const q of m.bolgeler) if (q.kat !== 'Saha içi') { const [x] = q.nokta(4, .5); if (x < -33) q.kapali = true; }
-        sahneBagla(m, s);
-      }
+      if (olay === 'futbol') futbolBagla(m); else stadyumKonser(m);
       return m;
     }
   },
@@ -216,14 +249,14 @@ function kur(tur, ayar, olay) {
   m.bolgeler.forEach((b, bi) => {
     b.bas = X.length; b.satirBas = [];
     for (let i = 0; i < b.satir; i++) {
-      const d = (i + .62) * b.derin, L = b.uz(d), n = Math.max(1, Math.floor((L - b.koridor) / b.en));
+      const d = (i + .62) * b.derin, [u0, u1] = b.sinir ? b.sinir(d) : [0, 1], L = b.uz(d) * (u1 - u0), n = Math.max(1, Math.floor((L - b.koridor) / b.en));
       b.satirBas.push(X.length);
       for (let j = 0; j < n; j++) {
         k++;
         // Salonun solu, sahneye bakan seyircinin solundan numaralanır
         let u = .5 - (j - (n - 1) / 2) * b.en / L, dd = d;
         if (b.tur !== 'koltuk') { u += (rast(k * 3) - .5) * b.en * .5 / L; dd += (rast(k * 7) - .5) * b.derin * .5; }
-        const [x, z, nx, nz] = b.nokta(dd, u);
+        const [x, z, nx, nz] = b.nokta(dd, u0 + (u1 - u0) * u);
         X.push(x); Y.push(b.yuk(i)); Z.push(z); NX.push(nx); NZ.push(nz); B.push(bi); S.push(i); K.push(j);
       }
     }
@@ -242,6 +275,8 @@ function kur(tur, ayar, olay) {
   m.boy = new Float32Array(m.n); for (let i = 0; i < m.n; i++) m.boy[i] = 1.58 + (rast(i + 11) + rast(i * 5 + 3)) * .15;
   return m;
 }
+// Sıra dizini <-> biletteki sıra numarası
+const siraNo = (b, r) => b.tersNo ? b.satir - r : r + 1, siraBul = (b, no) => b.tersNo ? b.satir - no : no - 1;
 const satirSay = (b, r) => (r + 1 < b.satir ? b.satirBas[r + 1] : b.son) - b.satirBas[r];
 function bul(m, bi, r, j) {
   const b = m.bolgeler[bi]; r = Math.max(0, Math.min(b.satir - 1, r));
@@ -319,6 +354,6 @@ function puanla(m) {
   });
   return m.P = P;
 }
-const api = { MEKANLAR, kur, bul, satirSay, goz, gorus, puan, puanla, halka, rast, VUCUT, kutuKeser, kisiKeser };
+const api = { MEKANLAR, kur, bul, satirSay, siraNo, siraBul, goz, gorus, puan, puanla, halka, rast, VUCUT, kutuKeser, kisiKeser };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Mekan = api;
 })(this);

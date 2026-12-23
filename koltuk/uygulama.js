@@ -4,9 +4,9 @@ const T = THREE, M = Mekan, S = Sahne, $ = id => document.getElementById(id), ki
 const kac = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), slug = s => s.toLocaleLowerCase('tr').replace(/[ığüşöç]/g, c => ({ ı: 'i', ğ: 'g', ü: 'u', ş: 's', ö: 'o', ç: 'c' })[c]).replace(/[^a-z0-9]+/g, '');
 const sayi = (v, b) => v.toLocaleString('tr-TR', { maximumFractionDigits: b || 0, minimumFractionDigits: b || 0 });
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const D = { tur: 'stadyum', olay: 'futbol', ayar: {}, ortam: 'gece', doluluk: .9, boy: 175, uzun: false, kayit: [] };
-try { const k = JSON.parse(localStorage.getItem('koltuk') || '{}'); for (const a of ['tur', 'olay', 'ortam']) if (typeof k[a] === 'string') D[a] = k[a]; if (k.ayar && typeof k.ayar === 'object') D.ayar = k.ayar; if (k.boy > 100) D.boy = +k.boy; if (typeof k.doluluk === 'number') D.doluluk = k.doluluk; if (Array.isArray(k.kayit)) D.kayit = k.kayit.filter(q => q && M.MEKANLAR[q.tur] && M.MEKANLAR[q.tur].olaylar[q.olay] && /^data:image\/jpeg;base64,[\w+/=]+$/.test(q.resim)).slice(0, 6); D.yer = k.yer; } catch (e) {}
-if (!M.MEKANLAR[D.tur]) D.tur = 'stadyum'; if (!M.MEKANLAR[D.tur].olaylar[D.olay]) D.olay = Object.keys(M.MEKANLAR[D.tur].olaylar)[0];
+const D = { surum: 2, tur: 'kadikoy', olay: 'futbol', ayar: {}, ortam: 'gece', doluluk: .9, boy: 175, uzun: false, kayit: [] };
+try { const k = JSON.parse(localStorage.getItem('koltuk') || '{}'); if (k.surum !== 2) { delete k.tur; delete k.olay; delete k.yer; } for (const a of ['tur', 'olay', 'ortam']) if (typeof k[a] === 'string') D[a] = k[a]; if (k.ayar && typeof k.ayar === 'object') D.ayar = k.ayar; if (k.boy > 100) D.boy = +k.boy; if (typeof k.doluluk === 'number') D.doluluk = k.doluluk; if (Array.isArray(k.kayit)) D.kayit = k.kayit.filter(q => q && M.MEKANLAR[q.tur] && M.MEKANLAR[q.tur].olaylar[q.olay] && /^data:image\/jpeg;base64,[\w+/=]+$/.test(q.resim)).slice(0, 6); D.yer = k.yer; } catch (e) {}
+if (!M.MEKANLAR[D.tur]) D.tur = 'kadikoy'; if (!M.MEKANLAR[D.tur].olaylar[D.olay]) D.olay = Object.keys(M.MEKANLAR[D.tur].olaylar)[0];
 const sakla = () => { try { localStorage.setItem('koltuk', JSON.stringify(Object.assign({}, D, { yer: yer() }))); } catch (e) {} };
 
 let m, s, sec = -1, kalk = false, yakin = null, disari = false, zum = 1, yaw = 0, pit = 0, hYaw = 0, hPit = 0, ucus = null, onunde = -1, sonuc;
@@ -17,7 +17,7 @@ const igne = new T.Mesh(new T.CylinderGeometry(.35, .35, 40, 8, 1, true).transla
 
 const blok = i => m.bolgeler[m.B[i]], yer = () => sec < 0 ? null : [blok(sec).ad, m.S[sec], m.K[sec]];
 const terim = b => b.tur === 'koltuk' ? ['Sıra', 'Koltuk'] : ['Hat', 'Nokta'];
-const adi = i => { const b = blok(i); return (/^\d/.test(b.ad) && !b.ad.includes('.') ? 'Blok ' : '') + b.ad; }, altAdi = i => { const [a, k] = terim(blok(i)); return `${a} ${m.S[i] + 1}, ${k.toLocaleLowerCase('tr')} ${m.K[i] + 1}`; };
+const adi = i => { const b = blok(i); return (/^\d/.test(b.ad) && !b.ad.includes('.') ? 'Blok ' : '') + b.ad; }, altAdi = i => { const [a, k] = terim(blok(i)); return `${a} ${M.siraNo(blok(i), m.S[i])}, ${k.toLocaleLowerCase('tr')} ${m.K[i] + 1}`; };
 
 // ---- Mekan kurma ----
 function mekanKur(istek) {
@@ -43,7 +43,7 @@ function koltukSec(i, ucarak) {
   olcum(); const h = new T.Vector3(...m.odak).sub(new T.Vector3(...sonuc.goz)); hYaw = Math.atan2(-h.x, -h.z); hPit = Math.atan2(h.y, Math.hypot(h.x, h.z)) * .8;
   yakin = S.yakinCevre(m, s, i, yakin); igne.position.set(m.X[i], m.Y[i] + 1.6, m.Z[i]); if (disari) { S.U.uYak.value = 0; yakin.visible = false; }
   const [x, y, z] = sonuc.goz; if (disari) goz.set(x, y, z); else if (ucarak && eski && !azHareket) ucusBasla(eski, yaw, pit, new T.Vector3(x, y, z), hYaw, hPit, 700); else { goz.set(x, y, z); yaw = hYaw; pit = hPit; }
-  secimYaz(); H.ciz(); sakla(); const y2 = yer(), hs = '#' + [D.tur, D.olay, slug(y2[0]), y2[1] + 1, y2[2] + 1].join('-'); try { if (location.hash !== hs) history.replaceState(null, '', hs); } catch (e) {}
+  secimYaz(); H.ciz(); sakla(); const y2 = yer(), hs = '#' + [D.tur, D.olay, slug(y2[0]), M.siraNo(blok(i), y2[1]), y2[2] + 1].join('-'); try { if (location.hash !== hs) history.replaceState(null, '', hs); } catch (e) {}
 }
 function ucusBasla(a, ay, ap, b, by, bp, ms, bitti) { while (by - ay > Math.PI) by -= 2 * Math.PI; while (by - ay < -Math.PI) by += 2 * Math.PI; ucus = { a, b, ay, by, ap, bp, t0: performance.now(), ms, kemer: Math.min(14, a.distanceTo(b) * .12), bitti }; }
 function olcum() {
@@ -52,7 +52,7 @@ function olcum() {
   const r = sonuc, yan = r.aci === null ? [m.olay === 'boks' ? sayi(r.dik) + '°' : r.yon > 60 ? 'Yan çizgi' : r.yon < 25 ? 'Kale arkası' : 'Köşe', m.olay === 'boks' ? 'Yukarıdan bakış açısı' : 'Sahaya göre konum'] : [sayi(r.aci) + '°', 'Sahnenin karşısından sapma'];
   if (m.olay === 'basketbol' && yan[0] === 'Kale arkası') yan[0] = 'Pota arkası';
   $('say').innerHTML = [[sayi(r.uzak) + ' m', m.hedefAd], ['%' + sayi(r.gorunen * 100), m.gorAd], yan, [sayi(r.mm) + ' mm', 'Kol boyu uzaklıkta tuttuğun cetvelde bir insanın boyu']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  const c = [`Görüş puanı 100 üzerinden ${r.puan}.`]; if (r.yapi > .02) c.push(`Yüzde ${sayi(r.yapi * 100)} kadarını ${r.neden.join(' ve ')} kapatıyor.`); if (r.kala > .02) c.push(`Yüzde ${sayi(r.kala * 100)} kadarı öndekilerin arkasında kalıyor${kalk || blok(sec).tur === 'ayakta' ? '' : '; ayağa kalkarsan değişebilir'}.`);
+  const c = [`Görüş puanı 100 üzerinden ${r.puan}.`]; if (blok(sec).misafir && m.olay === 'futbol') c.push('Burası misafir takım bölümü.'); if (blok(sec).not) c.push(blok(sec).not); if (r.yapi > .02) c.push(`Yüzde ${sayi(r.yapi * 100)} kadarını ${r.neden.join(' ve ')} kapatıyor.`); if (r.kala > .02) c.push(`Yüzde ${sayi(r.kala * 100)} kadarı öndekilerin arkasında kalıyor${kalk || blok(sec).tur === 'ayakta' ? '' : '; ayağa kalkarsan değişebilir'}.`);
   if (r.gorunen > .97) c.push('Önün açık.'); if (r.aci > 55) c.push('Çok yandan bakıyorsun; sahnenin arka köşesi ve dekor zor seçilir.'); if (r.mm < 14) c.push('Yüz ifadeleri buradan seçilmez, dürbün işe yarar.'); if (r.dik > 32) c.push('Oldukça dik bir açıyla aşağı bakıyorsun.'); $('yorum').textContent = c.join(' ');
 }
 
@@ -103,7 +103,7 @@ function ciz(t) { const z = azHareket ? 4 : t / 1000; S.U.uT.value = z; s.anim.f
 const H = (() => {
   const c = $('harita'), g = c.getContext('2d'); let k = 1, x0 = 0, y0 = 0, w = 0, h = 0, taban = 1, kutu, hx, hy, iz, arka, eskiAnahtar = '';
   const renkler = () => { const cs = getComputedStyle(document.documentElement), t = document.createElement('i'); document.body.append(t); const al = v => { t.style.color = `var(${v})`; return getComputedStyle(t).color; }, r = { h0: al('--h0'), h1: al('--h1'), ink: al('--ink'), v: al('--vurgu'), kap: al('--kapali'), bg: al('--bg'), so: al('--soluk') }; t.remove(); const n = q => { const a = q.match(/[\d.]+/g).map(Number); return q.startsWith('color(') ? a.slice(-3).map(v => v * 255) : a; }, a = n(r.h0), b = n(r.h1); r.ton = Array.from({ length: 12 }, (_, i) => `rgb(${[0, 1, 2].map(q => Math.round(a[q] + (b[q] - a[q]) * i / 11))})`); return r; };
-  function hazirla() { hx = new Float32Array(m.n); hy = new Float32Array(m.n); kutu = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < m.n; i++) { const b = blok(i); hx[i] = m.X[i] + m.NX[i] * b.kay; hy[i] = m.Z[i] + m.NZ[i] * b.kay; kutu[0] = Math.min(kutu[0], hx[i]); kutu[1] = Math.min(kutu[1], hy[i]); kutu[2] = Math.max(kutu[2], hx[i]); kutu[3] = Math.max(kutu[3], hy[i]); } if (m.sahne && m.on[1]) kutu[1] = Math.min(kutu[1], m.sahne.z - m.sahne.d); }
+  function hazirla() { hx = new Float32Array(m.n); hy = new Float32Array(m.n); kutu = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < m.n; i++) { const b = blok(i); hx[i] = m.X[i] + m.NX[i] * b.kay; hy[i] = m.Z[i] + m.NZ[i] * b.kay; kutu[0] = Math.min(kutu[0], hx[i]); kutu[1] = Math.min(kutu[1], hy[i]); kutu[2] = Math.max(kutu[2], hx[i]); kutu[3] = Math.max(kutu[3], hy[i]); } for (const [, x, z] of m.yazilar || []) { kutu[0] = Math.min(kutu[0], x); kutu[2] = Math.max(kutu[2], x); kutu[1] = Math.min(kutu[1], z); kutu[3] = Math.max(kutu[3], z); } if (m.sahne && m.on[1]) kutu[1] = Math.min(kutu[1], m.sahne.z - m.sahne.d); }
   function sig() { if (!m) return; w = c.clientWidth; h = c.clientHeight; const o = Math.min(devicePixelRatio || 1, 2); c.width = w * o; c.height = h * o; g.setTransform(o, 0, 0, o, 0, 0); hazirla(); taban = Math.min((w - 24) / (kutu[2] - kutu[0]), (h - 24) / (kutu[3] - kutu[1])); k = taban; x0 = (kutu[0] + kutu[2]) / 2; y0 = (kutu[1] + kutu[3]) / 2; eskiAnahtar = ''; }
   const X = v => (v - x0) * k + w / 2, Y = v => (v - y0) * k + h / 2;
   function dikd(q, a, b, ww, dd, ya) { q.save(); q.translate(X(a), Y(b)); q.rotate(-ya || 0); q.fillRect(-ww * k / 2, -dd * k / 2, ww * k, dd * k); q.strokeRect(-ww * k / 2, -dd * k / 2, ww * k, dd * k); q.restore(); }
@@ -115,7 +115,8 @@ const H = (() => {
     const kova = r.ton.map(() => []), kp = []; const lo = 25, hi = 85; for (let i = 0; i < m.n; i++) { const px = X(hx[i]), py = Y(hy[i]); if (px < -9 || py < -9 || px > w + 9 || py > h + 9) continue; (blok(i).kapali ? kp : kova[kis(Math.round((m.P[i] - lo) / (hi - lo) * 11), 0, 11)]).push(px, py); }
     kova.push(kp); kova.forEach((L, i) => { q.fillStyle = i < 12 ? r.ton[i] : r.kap; const b = Math.max(1.15, k * .42); if (k > 9) { q.beginPath(); for (let j = 0; j < L.length; j += 2) { q.moveTo(L[j] + b / 2, L[j + 1]); q.arc(L[j], L[j + 1], b / 2, 0, 7); } q.fill(); } else for (let j = 0; j < L.length; j += 2) q.fillRect(L[j] - b / 2, L[j + 1] - b / 2, b * 1.1, b * 1.3); });
     q.font = '600 13px Barlow,Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 3; q.strokeStyle = r.bg; q.lineJoin = 'round'; q.fillStyle = r.ink; // blok adları
-    m.bolgeler.forEach(b => { const n = b.nokta(b.satir * b.derin / 2, .5), px = X(n[0] + n[2] * b.kay), py = Y(n[1] + n[3] * b.kay), en = q.measureText(b.ad).width; if (b.uz(b.satir * b.derin / 2) * k < en * 1.15 || k > 14) return; q.strokeText(b.ad, px, py); q.fillText(b.ad, px, py); });
+    m.bolgeler.forEach(b => { const ad = b.kisa || b.ad, dd = b.satir * b.derin * (b.sinir ? .8 : .5), sn = b.sinir ? b.sinir(dd) : [0, 1], n = b.nokta(b.satir * b.derin * (b.sinir && sn[1] - sn[0] < 1 ? .8 : .5), (sn[0] + sn[1]) / 2), px = X(n[0] + n[2] * b.kay), py = Y(n[1] + n[3] * b.kay), en = q.measureText(ad).width; if (b.uz(b.satir * b.derin / 2) * k < en * 1.15 || k > 14) return; q.strokeText(ad, px, py); q.fillText(ad, px, py); });
+    q.font = '600 15px Barlow,Arial'; for (const [ad, x, z, d] of m.yazilar || []) { q.save(); q.translate(X(x), Y(z)); if (d) q.rotate(d * Math.PI / 2); q.fillText(ad, 0, 0); q.restore(); }
   }
   function cizH() {
     if (!m || sec < 0 || !w) return; const an = [k, x0, y0, m.tur, m.olay, document.documentElement.dataset.theme, matchMedia('(prefers-color-scheme:dark)').matches].join(); if (an !== eskiAnahtar) { tabanCiz(); eskiAnahtar = an; }
@@ -143,10 +144,11 @@ function arayuz() {
   $('mekanlar').innerHTML = dugme(Object.fromEntries(Object.entries(M.MEKANLAR).map(([k, v]) => [k, v.ad])), D.tur); $('olaylar').innerHTML = dugme(M.MEKANLAR[D.tur].olaylar, D.olay);
   const o = {}; m.bolgeler.forEach((b, i) => { if (!b.kapali) (o[b.kat] = o[b.kat] || []).push(`<option value="${i}">${b.ad}</option>`); }); $('sBlok').innerHTML = Object.entries(o).map(([k, v]) => `<optgroup label="${k}">${v.join('')}</optgroup>`).join('');
   const A = M.MEKANLAR[D.tur].ayar, v = D.ayar[D.tur] || {}; $('ayarlar').innerHTML = A.map(a => { const x = v[a.k] == null ? a.v : +v[a.k]; return `<label class="ayar">${a.ad}<output>${x}${a.birim}</output><input type="range" id="a-${a.k}" data-k="${a.k}" data-b="${a.birim}" min="${a.min}" max="${a.max}" step="${a.adim}" value="${x}"></label>`; }).join('');
+  $('mAyar').hidden = !A.length;
   $('kosul').innerHTML = (M.MEKANLAR[D.tur].acik ? `<div class="sira" id="ortam" role="group" aria-label="Günün saati">${dugme({ gunduz: 'Gündüz', aksam: 'Akşam', gece: 'Gece' }, D.ortam)}</div>` : '') +
     `<div class="sira ust" id="doluluk" role="group" aria-label="Doluluk">${dugme([['0', 'Boş'], ['0.5', 'Yarı dolu'], ['0.9', 'Dolu'], ['1', 'Tam dolu']], D.doluluk)}</div><div class="sira ust"><button id="uzun" aria-pressed="${D.uzun}">Önüme uzun biri otursun (1,96 m)</button></div><label class="ayar ust">Senin boyun<output>${D.boy} cm</output><input id="boy" type="range" min="110" max="205" value="${D.boy}"></label>`;
 }
-function secimYaz() { const b = blok(sec), [a, k] = terim(b); $('lSira').textContent = a; $('lKol').textContent = k; $('sBlok').value = m.B[sec]; const op = n => Array.from({ length: n }, (_, i) => `<option value="${i}">${i + 1}</option>`).join(''); $('sSira').innerHTML = op(b.satir); $('sSira').value = m.S[sec]; $('sKol').innerHTML = op(M.satirSay(b, m.S[sec])); $('sKol').value = m.K[sec]; }
+function secimYaz() { const b = blok(sec), [a, k] = terim(b); $('lSira').textContent = a; $('lKol').textContent = k; $('sBlok').value = m.B[sec]; const op = (n, f) => Array.from({ length: n }, (_, i) => `<option value="${i}">${f ? f(i) : i + 1}</option>`).join(''); $('sSira').innerHTML = op(b.satir, i => M.siraNo(b, i)); $('sSira').value = m.S[sec]; $('sKol').innerHTML = op(M.satirSay(b, m.S[sec])); $('sKol').value = m.K[sec]; }
 $('sBlok').onchange = e => { const b = m.bolgeler[+e.target.value], r = Math.min(m.S[sec], b.satir - 1); koltukSec(M.bul(m, +e.target.value, r, M.satirSay(b, r) >> 1), true); };
 $('sSira').onchange = e => koltukSec(M.bul(m, m.B[sec], +e.target.value, m.K[sec]), true); $('sKol').onchange = e => koltukSec(M.bul(m, m.B[sec], m.S[sec], +e.target.value), true);
 $('mekanlar').onclick = e => { const v = e.target.dataset.v; if (!v || v === D.tur) return; D.tur = v; D.olay = Object.keys(M.MEKANLAR[v].olaylar)[0]; zumla(1); mekanKur(); };
@@ -168,7 +170,7 @@ function kars() { $('kars').innerHTML = D.kayit.length ? D.kayit.map((q, i) => `
 $('kars').onclick = e => { const a = e.target.closest('[data-s]'), b = e.target.closest('[data-i]'); if (a) { D.kayit.splice(+a.dataset.s, 1); kars(); sakla(); } else if (b) { const q = D.kayit[+b.dataset.i]; if (disari) disBak(false); const ay = JSON.stringify(q.ayar || {}) === JSON.stringify(D.ayar[D.tur] || {}); if (q.tur === D.tur && q.olay === D.olay && ay) { const i = m.bolgeler.findIndex(x => x.ad === q.yer[0]); if (i >= 0) koltukSec(M.bul(m, i, q.yer[1], q.yer[2]), true); } else { D.tur = q.tur; D.olay = q.olay; D.ayar[q.tur] = q.ayar || {}; mekanKur(q.yer); } } };
 
 // Adres: #stadyum-futbol-201-7-14
-function adres() { const p = location.hash.slice(1).split('-'); if (p.length !== 5 || !M.MEKANLAR[p[0]] || !M.MEKANLAR[p[0]].olaylar[p[1]]) return null; D.tur = p[0]; D.olay = p[1]; const q = M.kur(D.tur, D.ayar[D.tur], D.olay).bolgeler.find(b => slug(b.ad) === p[2]); return q ? [q.ad, p[3] - 1, p[4] - 1] : null; }
+function adres() { const p = location.hash.slice(1).split('-'); if (p.length !== 5 || !M.MEKANLAR[p[0]] || !M.MEKANLAR[p[0]].olaylar[p[1]]) return null; D.tur = p[0]; D.olay = p[1]; const q = M.kur(D.tur, D.ayar[D.tur], D.olay).bolgeler.find(b => slug(b.ad) === p[2]); return q ? [q.ad, M.siraBul(q, +p[3]), p[4] - 1] : null; }
 addEventListener('hashchange', () => { const y = adres(); if (y) mekanKur(y); });
 kars(); disBak(false); mekanKur(adres() || D.yer); requestAnimationFrame(dongu);
 window.__k = { get s() { return s; }, get yakin() { return yakin; }, get goz() { return goz; }, sec_(i) { koltukSec(i, false); }, get m() { return m; }, get sec() { return sec; }, get sonuc() { return sonuc; }, get R() { return R; }, get yavas() { return yavas; } };
