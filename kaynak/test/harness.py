@@ -1,0 +1,122 @@
+import io,math,re,sys,os,mimetypes
+from PIL import Image, ImageDraw
+import numpy as np
+from playwright.sync_api import sync_playwright
+# Yollar: bu dosya kaynak/test içinde; site deponun kökünde (GitHub Pages), Claude sayfası kaynak/cikti/web içinde.
+TEST=os.path.dirname(os.path.abspath(__file__)); K=os.path.dirname(TEST); DEPO=os.path.dirname(K); NM=K+'/node_modules/'
+BM=Image.open(K+'/veri/bm.jpg').convert('RGB')
+CES=NM+'cesium/Build/Cesium/'
+H={'Access-Control-Allow-Origin':'*'}
+def merc(z,x,y):
+    n=2**z; la=lambda q:math.degrees(math.atan(math.sinh(math.pi*(1-2*q/n)))); return x/n*360-180,la(y+1),(x+1)/n*360-180,la(y)
+def img(z,x,y,tint):
+    w,s,e,n=merc(z,x,y); b=((w+180)/360*4096,(90-n)/180*2048,(e+180)/360*4096,(90-s)/180*2048)
+    im=BM.transform((256,256),Image.EXTENT,b,Image.BILINEAR); d=ImageDraw.Draw(im)
+    if z>7:
+        rng=np.random.default_rng(z*7+x*31+y*17); 
+        for _ in range(14):
+            a,c=rng.integers(0,240,2); g=tuple(int(v) for v in rng.integers(60,150,3)); d.rectangle((a,c,a+int(rng.integers(10,60)),c+int(rng.integers(10,60))),fill=g if im.getpixel((int(a),int(c)))[2]<110 else None)
+        d.rectangle((0,0,255,255),outline=tint); d.text((6,6),f'{z}',fill=tint)
+    o=io.BytesIO(); im.save(o,'JPEG',quality=80); return o.getvalue()
+def ter(z,x,y):
+    w,s,e,n=merc(z,x,y); lo=np.radians(np.linspace(w,e,256)); la=np.radians(np.linspace(n,s,256)); LO,LA=np.meshgrid(lo,la)
+    h=60+np.maximum(0,900*np.sin(LO*40)*np.sin(LA*60))
+    if os.environ.get('DENIZ'):
+        px=np.asarray(BM)[np.clip(((90-np.degrees(LA))/180*2048).astype(int),0,2047),np.clip(((np.degrees(LO)+180)/360*4096).astype(int),0,4095)].astype(int); h=np.where(px[...,2]>px[...,0]*1.25,0,h)
+    v=h+32768; a=np.zeros((256,256,3),np.uint8); a[...,0]=v//256; a[...,1]=v%256; a[...,2]=(v%1)*256
+    o=io.BytesIO(); Image.fromarray(a).save(o,'PNG'); return o.getvalue()
+
+def sehir(z,x,y):
+    import random,struct
+    R=random.Random(z*7+x*31+y*17)
+    def vi(n):
+        o=b''
+        while True:
+            b=n&127; n>>=7
+            if n: o+=bytes([b|128])
+            else: return o+bytes([b])
+    ld=lambda f,b: vi(f<<3|2)+vi(len(b))+b
+    zz=lambda v:(v<<1)^(v>>31)
+    def geom(rings):
+        g=[]; cx=cy=0
+        for r in rings:
+            g+=[9,zz(r[0][0]-cx),zz(r[0][1]-cy),((len(r)-1)<<3)|2]; cx,cy=r[0]
+            for p in r[1:]: g+=[zz(p[0]-cx),zz(p[1]-cy)]; cx,cy=p
+            g.append(15)
+        return b''.join(vi(v&0xffffffff) for v in g)
+    feats=[]; vals=[]; 
+    def V(v):
+        if v not in vals: vals.append(v)
+        return vals.index(v)
+    by={}
+    for i in range(0,4096,105):
+        for j in range(0,4096,105):
+            if i%840>735 or j%630>525 or R.random()<.12: continue
+            w,h=R.randint(45,92),R.randint(45,92); r=[(i,j),(i+w,j),(i+w,j+h),(i,j+h)]
+            hh=R.choice([5,5,5,5,8,12,15,18]); c=None
+            cen=abs(i-2048)+abs(j-2048)
+            if cen<700: hh=R.choice([40,60,90,140,210,30]); 
+            if R.random()<.1: r=[(i,j),(i+w,j),(i+w,j+h//2),(i+w//2,j+h//2),(i+w//2,j+h),(i,j+h)]
+            by.setdefault((hh,c),[]).append(r)
+    rb=[]
+    for (hh,c),rs in by.items():
+        tags=b''.join(vi(v) for v in [0,V(hh),1,V(0)]); rb.append(ld(2,vi(2<<3|2)+vi(len(tags))+tags+vi(3<<3)+vi(3)+ld(4,geom(rs))))
+    lay=ld(1,b'building')+b''.join(rb)+ld(3,b'render_height')+ld(3,b'render_min_height')+b''.join(ld(4,vi(5<<3)+vi(v)) for v in vals)+vi(5<<3)+vi(4096)+vi(15<<3)+vi(2)
+    return ld(3,lay)
+cnt={}; EV=['']
+import http.server,ssl,threading,functools
+ter=functools.lru_cache(600)(ter); img=functools.lru_cache(3000)(img)
+class S(http.server.BaseHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
+    def log_message(s,*a): pass
+    def do_GET(s):
+        u='https://'+s.headers['Host']+s.path; k=re.sub(r'[\d]+','#',u.split('?')[0]); k=re.sub(r'Workers/.*','Workers/*',k); cnt[k]=cnt.get(k,0)+1; body=None; t='image/jpeg'
+        if 'demo.test' in u:
+            p=K+'/cikti/web/'+(s.path.split('?')[0].lstrip('/') or 'index.html')
+            if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0]
+        elif 'site.test' in u:
+            p=DEPO+'/'+(s.path.split('?')[0].replace('/ufuk/','') or 'index.html')
+            if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0] or 'text/plain'
+        elif 'sc.test' in u: body=open(K+'/cikti/sc/standalone.html','rb').read() if os.path.exists(K+'/cikti/sc/standalone.html') else None; t='text/html'
+        elif 'raw.githubusercontent.com' in u: p=K+'/veri/'+{'airports.csv':'airports.csv','runways.csv':'runways.csv','earth-blue-marble.jpg':'bm.jpg'}[u.split('/')[-1]]; body=open(p,'rb').read(); t='image/jpeg' if p.endswith('jpg') else 'text/plain'
+        elif 'npm/cesium@' in u:
+            p=CES+u.split('Build/Cesium/')[1].split('?')[0]
+            if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0] or 'application/octet-stream'
+        elif 'openfreemap' in u:
+            m=re.search(r'/(\d+)/(\d+)/(\d+)\.pbf',u); t='application/json'; body=(sehir(*map(int,m.groups())) if m else b'{"tiles":["https://tiles.openfreemap.org/p/{z}/{x}/{y}.pbf"]}') if (not m or int(m.group(1))==14) else None
+        elif 'fonts.googleapis.com' in u:
+            t='text/css'; o=''
+            for fam,wt,st in [('Barlow',400,'normal'),('Barlow',500,'normal'),('Barlow',600,'normal'),('Barlow',700,'normal'),('Marcellus',400,'normal'),('Unbounded',700,'normal'),('Kanit',700,'italic'),('Comfortaa',700,'normal'),('Pacifico',400,'normal')]:
+                for sub,ur in [('latin-ext','U+0100-02BA,U+1E00-1E9F,U+20A0-20C0'),('latin','U+0000-00FF,U+0131,U+0152-0153,U+2000-206F')]: o+=f"@font-face{{font-family:'{fam}';font-style:{st};font-weight:{wt};src:url(https://fonts.gstatic.com/{fam.lower()}-{sub}-{wt}-{st}.woff2) format('woff2');unicode-range:{ur}}}"
+            body=o.encode()
+        elif 'fonts.gstatic.com' in u:
+            f=s.path.lstrip('/'); p=NM+'@fontsource/'+f.split('-')[0]+'/files/'+f; t='font/woff2'
+            if os.path.exists(p): body=open(p,'rb').read()
+        elif m:=re.search(r'/g/(\d+)/(\d+)/(\d+)\.jpg',u): z,y,x=map(int,m.groups()); body=img(z,x,y,(255,255,255))
+        elif m:=re.search(r'World_Imagery/MapServer/tile/(\d+)/(\d+)/(\d+)',u): z,y,x=map(int,m.groups()); body=img(z,x,y,(255,230,0))
+        elif m:=re.search(r'terrarium/(\d+)/(\d+)/(\d+)',u): z,x,y=map(int,m.groups()); body=ter(z,x,y); t='image/png'
+        s.send_response(200 if body else 404); body=body or b''; s.send_header('Content-Type',t); s.send_header('Content-Length',str(len(body))); s.send_header('Access-Control-Allow-Origin','*'); ('demo.test' in u and body) and s.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline' "+EV[0]+" blob: https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' blob: https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:"); s.end_headers()
+        try: s.wfile.write(body)
+        except Exception: pass
+class T(http.server.ThreadingHTTPServer):
+    daemon_threads=True
+    def handle_error(s,*a): pass
+def _sertifika():   # sahte sunucular için yerel, kendinden imzalı sertifika (Chrome --ignore-certificate-errors ile açılır)
+    if os.path.exists(TEST+'/cert/c.pem'): return
+    os.makedirs(TEST+'/cert',exist_ok=True); import subprocess
+    subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','3650','-subj','/CN=test','-keyout',TEST+'/cert/k.pem','-out',TEST+'/cert/c.pem'],check=True,capture_output=True)
+_s=T(('127.0.0.1',0),S); _c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); _sertifika(); _c.load_cert_chain(TEST+'/cert/c.pem',TEST+'/cert/k.pem'); _s.socket=_c.wrap_socket(_s.socket,server_side=True); PORT=_s.server_address[1]
+threading.Thread(target=_s.serve_forever,daemon=True).start()
+def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None):
+    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
+    rules=','.join(f'MAP {q}:443 127.0.0.1:{PORT}' for q in hosts)+',MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules='+rules,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()
+    g.on('pageerror',lambda e:print('PAGEERR',str(e)[:400])); g.on('console',lambda m:print('CON',m.type,m.text[:300]) if m.type in('error',) and 'ERR_' not in m.text and 'Content Security' not in m.text else None)
+    if init: g.add_init_script(init)
+    g.goto(url)
+    import time as _t; t0=_t.time()
+    while _t.time()-t0<90:
+        if g.evaluate('()=>{try{return ready||/^Uç$|açılamadı|yüklenemedi/.test(document.getElementById("fly").textContent)}catch(e){return false}}'): break
+        g.wait_for_timeout(300)
+    return b,g

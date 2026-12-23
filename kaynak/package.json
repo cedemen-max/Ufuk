@@ -1,0 +1,17 @@
+{
+  "name": "cinair-kaynak",
+  "private": true,
+  "description": "CinAir derleme, test ve model araçları için npm paketleri",
+  "devDependencies": {
+    "cesium": "1.147.0",
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/marcellus": "5.3.1",
+    "@fontsource/unbounded": "5.3.1",
+    "@fontsource/kanit": "5.3.1",
+    "@fontsource/comfortaa": "5.3.1",
+    "@fontsource/pacifico": "5.3.1",
+    "@fontsource/b612": "5.3.1",
+    "@gltf-transform/cli": "4.5.1",
+    "terser": "5.51.4"
+  }
+}

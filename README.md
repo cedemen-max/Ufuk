@@ -24,3 +24,7 @@ Ticari olmayan kişisel bir projedir.
 Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.
 
 Görünüm menüsünde "Kokpit geniş" pilot koltuklarının arkasından bütün kokpiti gösterir. Kuşbakışında uçak düz simge yerine gerçek 3B modeliyle görünür. Kokpit panelleri, tavan paneli ve FMS tuş takımları bizim çizimimizdir; gece yazılar ışıklı yanar. Kokpitler kapalı kabindir: dışarısı yalnız camlardan görünür, güneş ışığı pencereden içeri düşer. Uydu görüntüsü uçuş başında rota boyunca önceden indirilir; keskin karo gelene dek altta bulutsuz mozaik görünür.
+
+## Geliştirme
+
+Oyunun kaynak kodu `kaynak/` klasöründedir: uygulama parçaları (`kaynak/src`), tek dosyaya birleştirme (`kaynak/build.py`), testler (`kaynak/test`), kokpit ve uçak modeli araçları (`kaynak/araclar`). Sitedeki `index.html` bu kaynaktan üretilir; elle düzenlenmez. Ayrıntılı teknik belge: [CLAUDE.md](CLAUDE.md).

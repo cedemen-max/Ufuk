@@ -1,0 +1,9 @@
+kaynak/node_modules/
+kaynak/cikti/
+kaynak/test/cert/
+kaynak/test/*.png
+kaynak/modeller/kokpit/*.glb
+kaynak/modeller/kokpit/*.jpg
+kaynak/modeller/ucak/
+__pycache__/
+.bvenv/

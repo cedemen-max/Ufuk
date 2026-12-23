@@ -1,0 +1,7 @@
+# Testler ve yardımcı betikler (Python 3.10+)
+playwright==1.63.0
+pillow
+numpy
+# Kokpit modelleri (yalnız Python 3.11 ile): ayrı sanal ortamda
+#   python3.11 -m venv .bvenv && .bvenv/bin/pip install bpy==4.2.0 opencv-python-headless pillow numpy
+# Uçak modelleri (araclar/ucak): ek olarak trimesh opencv-python-headless

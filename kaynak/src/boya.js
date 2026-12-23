@@ -1,0 +1,81 @@
+/* ---------- gerçek uçak modelleri ve CinAir boyası ----------
+   Modeller u/<id>.glb: FlightGear, FGMEMBERS ve Flightradar24 fr24-3d-models, GPLv2. Köşe özelliği _ZONE: bölge, gölge. */
+const UCAK=/*META*/{};
+for (const P of PLANES) { const m=UCAK[P.id]; if (m) { P.len=m.len; P.span=P.heli?10.2:m.span; } }
+const GLB={}, TABAN={kargo:'#b4bcc4',savas:'#a7abb1'};
+function glbGet(id){ if (!UCAK[id]) return Promise.reject(new Error('model yok')); return GLB[id]||(GLB[id]=fetch('u/'+id+(window.LOCAL_TILES?'.json':'.glb')).then(r=>{ if (!r.ok) throw new Error('model '+r.status); return window.LOCAL_TILES?r.json():r.arrayBuffer().then(a=>new Uint8Array(a)); }).then(a=>GLB[id].veri=a).catch(e=>{ delete GLB[id]; throw e; })); }
+const renkler=P=>{ const l=LIV[boyaAnahtar(P)]||[], L=marka(); return [l[0]||(!HY.on&&TABAN[P.id])||L.govde,l[1]||L.kuyruk]; };
+const parlak=h=>{ const c=hex(h); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+function logoCiz(g,parts,bb,col,x,y,w,h){ const s=Math.min(w/(bb[2]-bb[0]),h/(bb[3]-bb[1])); g.save(); g.translate(x+(w-s*(bb[2]-bb[0]))/2,y+(h-s*(bb[3]-bb[1]))/2); g.scale(s,s); g.translate(-bb[0],-bb[1]); for (const [d,k] of parts) { const b=k.endsWith('+'), p=new Path2D(d); g.fillStyle=g.strokeStyle=col[k.replace('+','')]; g.fill(p,b?'nonzero':'evenodd'); if (b) { g.lineWidth=3.4; g.lineJoin='round'; g.stroke(p); } } g.restore(); }
+const logoSvg=(parts,b,col)=>`<svg viewBox="${b[0]} ${b[1]} ${b[2]-b[0]} ${b[3]-b[1]}" aria-hidden="true">`+parts.map(([d,k])=>`<path d="${d}" fill="${col[k.replace('+','')]}" fill-rule="${k.endsWith('+')?'nonzero':'evenodd'}"/>`).join('')+'</svg>';
+let decalC=null; function decal(body,tail){                   // sol üst: yazı (4:1), sol alt: kuyruk simgesi
+  const L=marka(), c=decalC||(decalC=document.createElement('canvas')), W2=HY.on&&HY.tip==='yukle'?2048:1024, k=L.k, g0=c.getContext('2d',{willReadFrequently:true}); c.width=W2; c.height=W2/2; const g=g0; g.clearRect(0,0,W2,W2/2);
+  g.save(); g.scale(1/k,1); L.yazi(g,8*k,8,(W2-16)*k,W2/4-16,body); g.restore(); L.mark(g,8,W2/4+8,W2/4-16,W2/4-16,tail);
+  const d=g.getImageData(0,0,W2,W2/2).data, o=new Uint8Array(d.length); for (let i=0;i<d.length;i+=4) { const a=d[i+3]/255; o[i]=d[i]*a; o[i+1]=d[i+1]*a; o[i+2]=d[i+2]*a; o[i+3]=d[i+3]; } return {typedArray:o,width:W2,height:W2/2};
+}
+function boyaShader(P,M){
+  const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
+  const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
+  return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0),
+      u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
+      u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
+      u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
+    varyings:{v_z:C.VaryingType.VEC2,v_p:C.VaryingType.VEC3,v_n:C.VaryingType.VEC3},
+    vertexShaderText:`void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vsInput.attributes.zone.xy; v_p=vsInput.attributes.positionMC; v_n=vsInput.attributes.normalMC; }`,
+    fragmentShaderText:`
+float cizgi(float v,float ar,float gn){ float f=fract(v/ar), e=min(f,1.-f)*ar, aa=fwidth(v)*1.3+1e-4; return 1.-smoothstep(gn-aa,gn+aa,e); }
+float hsh(float n){ return fract(sin(n)*43758.5453); }
+vec4 dk(vec2 q){ vec4 c=texture(u_d,q); return vec4(pow(min(c.rgb/max(c.a,.004),vec3(1.)),vec3(2.2)),c.a); }
+vec3 isaret(vec3 b, vec3 p){ float u=(p.z-u_l.x)/u_l.z+.5; if(p.x>0.&&u_l.w<.5) u=1.-u; float v=.5-(p.y-u_l.y)/u_l.z; if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 a=dk(vec2(u*.25,.5+v*.5)); return mix(b,a.rgb,a.a); } return b; }
+void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
+  float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n);
+  if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
+  float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
+  if(z==1.){
+    float e=u_s.x-p.y*u_s.y, aa=fwidth(p.z-e)+1e-4, k=1.-smoothstep(-aa,aa,p.z-e); boya=mix(boya,u_t,k);
+    float w=abs(u_y.x)*0.+u_k.z*1.3; float s2=smoothstep(-aa,aa,p.z-e-w)*(1.-smoothstep(-aa,aa,p.z-e-w*1.9)); if(u_s.x>-900.) boya=mix(boya,u_t,s2);
+    if(p.y>u_s.z&&p.y<u_s.w&&abs(nm.x)>.2) boya=u_t;
+    if(u_k.y<90.&&abs(nm.x)>.2){ float q=(p.y-u_k.y)/u_k.z; if(q>0.&&q<3.&&fract(q)<.8) boya=q<1.?vec3(.91,.48,.027):q<2.?vec3(.87,.21,.014):vec3(.686,.034,.024); }
+    float u=p.x>0.?(u_y.y-p.z)/(u_y.y-u_y.x):(p.z-u_y.x)/(u_y.y-u_y.x), v=(u_y.z+u_y.w-p.y)/(2.*u_y.w);
+    if(abs(nm.x)>.3&&u>0.&&u<1.&&v>0.&&v<1.){ vec4 a=dk(vec2(u,v*.5)); boya=mix(boya,a.rgb,a.a); }
+      if(p.y>u_f.x&&p.z<u_f.y&&abs(p.x)<u_f.z) boya=isaret(u_t,p);
+  } else if(z==2.) boya=isaret(u_t,p);
+  else if(z==11.){ float x=abs(p.x), aa=fwidth(x)+1e-4; boya=mix(boya,u_t,max(smoothstep(-aa,aa,x-u_w.x),smoothstep(-aa,aa,x-u_w.y)*(1.-smoothstep(-aa,aa,x-u_w.z)))); }
+  else if(z==3.) boya=u_t;
+  float det=1.;
+  if(z>=1.&&z<=3.){   /* sac birleşim çizgileri, panel tonu, karın kiri: yakından görünür, uzakta söner */
+    float uz=1.-smoothstep(.012,.05,fwidth(p.z)), yan=step(.3,abs(nm.x));
+    float l1=cizgi(p.z,.53,.0028)*.2, l2=cizgi(p.y+.17,1.04,.0028)*.13*yan, l3=cizgi(p.z+.21,2.12,.0045)*.12;
+    float pn=hsh(floor(p.z/.53)*13.1+floor((p.y+.17)/1.04)*7.3+sign(p.x)*3.), uz2=1.-smoothstep(.06,.3,fwidth(p.z));
+    det=(1.-(l1+l2+l3)*uz)*(.975+.05*pn*uz2)*mix(1.,.88,smoothstep(-.35,-.9,nm.y));
+  } else if(z==4.){
+    float uz=1.-smoothstep(.015,.06,fwidth(p.x)+fwidth(p.z));
+    det=(1.-(cizgi(p.x,.95,.004)*.16+cizgi(p.z,.68,.0035)*.1)*uz)*(.975+.05*hsh(floor(p.x/.95)*5.+floor(p.z/.68)*11.)*uz);
+  }
+  if((z>=1.&&z<=3.)||z>=10.) { c=boya*d*det; pr=.22; sp=.05; m.specular=vec3(sp); m.roughness=mix(.7,pr,smoothstep(.05,.4,d)); }
+  else if(z==4.) { c*=det; m.specular=vec3(.05); m.roughness=.36; }
+  else if(z==5.) { m.specular=mix(vec3(.06),c,.8); c*=.35; m.roughness=.34; }
+  else if(z==6.) { m.specular=vec3(.03); m.roughness=.8; }
+  else if(z>=7.) { m.specular=vec3(.09); m.roughness=.06; }
+  else { m.specular=vec3(.04); m.roughness=.5; }
+  vec3 Nh=normalize(m.normalEC), Uh=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz); float gok=smoothstep(-1.,1.,dot(Nh,Uh));
+  m.diffuse=c*mix(.42,1.,ao)*mix(.7,1.04,gok); m.specular*=mix(.3,1.,ao); m.occlusion=ao;
+  vec3 E=normalize(-fsInput.attributes.positionEC), N=normalize(m.normalEC), up=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz), r=reflect(-E,N);
+  float F=pow(1.-clamp(dot(N,E),0.,1.),5.), sy=dot(r,up), par=(z>=7.&&z<9.)?1.:z==5.?.55:(z==0.||z==6.)?.12:.42; vec3 gk=mix(vec3(.10,.11,.10),mix(vec3(.72,.82,.92),vec3(.20,.38,.72),smoothstep(0.,.7,sy)),smoothstep(-.12,.06,sy));
+  m.emissive+=gk*(mix(.05,1.,F)*par)*mix(.35,1.,ao)*(1.-.93*u_gece)*.62;
+  float pen=z==8.?1.:(z==1.&&u_k.w>.5&&l<.1&&abs(nm.x)>.6&&abs(nm.y)<.55&&p.z>u_s.x)?1.:0.; m.emissive+=vec3(1.,.66,.3)*pen*u_gece*.85;
+}` });
+}
+async function gercekModel(P){                                // GLB hazırsa gerçek model, değilse hata
+  const veri=GLB[P.id]&&GLB[P.id].veri; if (!veri) throw new Error('model hazır değil'); const M=UCAK[P.id], sh=boyaShader(P,M);
+  const m=await C.Model.fromGltfAsync({url:veri,basePath:'ucak/'+P.id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:true,environmentMapOptions:{enabled:!!window.ORTAM}}); m._boya=sh; m._gercek=1; return m;
+}
+/* seçim kartları: önceden işlenmiş katmanlar + seçilen renkler */
+const KPX={}; async function kucukCiz(P){
+  const cv=document.querySelector(`#planes [data-id=${P.id}] canvas`), W=288, H=160; if (!cv||!KUCUK[P.id]) return;
+  let d=KPX[P.id]; if (!d) { const im=new Image(); im.src='data:image/webp;base64,'+KUCUK[P.id]; await im.decode(); const t=document.createElement('canvas'); t.width=W; t.height=H*3; const x=t.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0); d=KPX[P.id]=x.getImageData(0,0,W,H*3).data; }
+  const [b,t]=renkler(P).map(hex), g=cv.getContext('2d'), o=g.createImageData(W,H), n=W*H*4, L=kucukCiz.l||(kucukCiz.l=Float32Array.from({length:256},(_,i)=>{ const v=i/255; return v<=.04045?v/12.92:((v+.055)/1.055)**2.4; })), S=v=>255*(v<=.0031308?12.92*v:1.055*Math.min(1,v)**(1/2.4)-.055);
+  for (let i=0;i<n;i+=4) { const a=d[i+2*n]; if (a<8) continue; const p=(d[i+n]/255)**2, q=(d[i+n+1]/255)**2, k=255/a; for (let c=0;c<3;c++) o.data[i+c]=Math.min(255,S(L[d[i+c]]+p*b[c]+q*t[c])*k); o.data[i+3]=a; }
+  g.putImageData(o,0,0);
+}

@@ -1,0 +1,292 @@
+# CinAir – teknik devir belgesi (Claude Code için)
+
+Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a taşımak için yazıldı. Projenin ne olduğunu, nasıl derlenip yayınlandığını, kodun nerede ne yaptığını, bilinen tuzakları ve kuralları anlatır. Bir değişikliğe başlamadan önce bu belgeyi baştan sona oku.
+
+## 1. Proje özeti
+
+- **Ne:** Tarayıcıda çalışan bir dünya uçuş oyunu. Dünyadaki bütün havaalanları arasında 13 farklı uçak tipiyle uçuluyor. Altta bulutsuz, güncel uydu görüntüsü ve gerçek arazi var.
+- **Ad:** CinAir. Eski adı "Ufuk"; depo ve klasör adları bu yüzden "Ufuk". Logo: çınar yaprağı (logo 1).
+- **Canlı site:** https://cedemen-max.github.io/Ufuk/ (büyük U). GitHub Pages, `main` dalının kökünden yayınlanıyor.
+- **Depo:** `cedemen-max/Ufuk` (herkese açık).
+- **Hedef cihazlar:** Öncelik iPad ve iPhone (Safari). Masaüstü tarayıcılarda da çalışır. Proje sahibi yazılımcı değil; açıklamalar sade olmalı.
+- **Ayrıca:** claude.ai üzerinde paylaşılmış bir "CinAir Dünya Uçuşu" sayfası var. Bu sayfa yalnızca claude.ai sohbetlerinden güncellenebiliyor. Claude Code bu sayfayı değiştiremez, sadece GitHub'daki siteyi günceller (bkz. §9).
+
+## 2. Kullanıcıyla çalışma kuralları
+
+- **Dil:** Kullanıcıyla Türkçe konuş. Yanıtların kısa olsun; çoğunlukla telefondan okunuyor. Sonuçta ne değiştiğini sade bir dille anlat, teknik ayrıntıya girme.
+- **Dürüstlük:** Testler gerçek cihazda değil, başsız (headless) Chromium'da yapılıyor. Bunu her yanıtta açıkça söyle: "Gerçek bir iPad'de deneyemedim." Kullanıcı ekran görüntüsüyle sorun bildirir.
+- **Mobil öncelik:** Asıl hedef iPad ve iPhone (Safari). Her değişiklikte bellek ve hız düşünülmeli. iPad'de bellek taşınca Safari sayfayı kapatıp "birçok kez sorun oluştu" der (bkz. §7.1).
+- **Özgün tasarım kuralı (çok önemli):**
+  - Kokpitler, paneller, panel yazıları, havayolu boyaları ve logolar CinAir'in kendi tasarımıdır.
+  - Kullanıcının gönderdiği gerçek kokpit veya uygulama fotoğrafları yalnızca genel ilham içindir.
+  - Gerçek panel çizimlerini, birebir düzenleri, üretici adlarını veya logolarını, havayolu markalarını kopyalama.
+  - Yanıtta bunu baştan belirt: "kokpit bizim kendi tasarımımız".
+- **Lisanslar:**
+  - Uçak dış modelleri GPLv2'dir (FlightGear ve Flightradar24 kaynaklı). `u/KAYNAK.md` ve `u/LICENSE-GPL2.txt` korunmalı.
+  - Harita kaynaklarının atıfları ekranda görünür. Atıf satırlarını silme.
+- **Gizli bilgi:**
+  - Depoya parola, token veya API anahtarı koyma.
+  - Oyuncunun girdiği Google veya Cesium anahtarı yalnızca tarayıcıda kalır (localStorage `ufuk.tok`).
+- **Yayın:**
+  - Kullanıcı bir geliştirme isteyince kodu değiştir, testleri çalıştır ve siteyi yayınla (`kaynak/dagit.sh`). Kullanıcı bu akışa alışık.
+  - Deneme sayfası açarsan (`deneme/` gibi) iş bitince sil.
+  - Büyük ve geri dönüşü zor değişikliklerden önce sor.
+
+## 3. Depo yapısı
+
+```
+/ (depo kökü = GitHub Pages sitesi)
+├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
+├─ manifest.webmanifest, ikon-*.png
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), KAYNAK.md, lisans
+├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
+├─ CLAUDE.md               ← bu belge
+└─ kaynak/
+   ├─ build.py             ← tek HTML'e birleştirici
+   ├─ yap.sh               ← derle (site + Claude sayfası)
+   ├─ dagit.sh             ← derle + commit + push + Pages'i bekle
+   ├─ package.json         ← cesium 1.147.0, yazı tipleri, gltf-transform, terser
+   ├─ requirements.txt     ← playwright, pillow, numpy (+ bpy notu)
+   ├─ src/                 ← BÜTÜN UYGULAMA KODU (aşağıda §6)
+   ├─ veri/                ← air.b64 (havaalanları), geoid.b64, earth4k/2k.jpg, bm.jpg, airports.csv, runways.csv, waterNormalsSmall.jpg
+   ├─ modeller/            ← ucak_meta.json (uçak ölçüleri/kamera), kokpit/k_<id>.json (kokpit meta)
+   ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
+   ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
+   ├─ test/                ← Playwright test düzeneği (harness.py, mock.js) ve testler
+   └─ cikti/               ← (git'e girmez) web derlemesi, işçi kodu
+```
+
+## 4. Kurulum
+
+```bash
+cd kaynak
+npm ci || npm install               # cesium 1.147.0 (testlerde yerel), yazı tipleri, gltf-transform, terser
+pip install -r requirements.txt
+python3 -m playwright install chromium   # /usr/bin/google-chrome varsa onu kullanır
+```
+
+- **Test tarayıcısı:**
+  - Testler Chromium'u SwiftShader (yazılım WebGL) ile açar.
+  - Sahte bir HTTPS sunucusu harita karolarını, yazı tiplerini ve Cesium'u yerelden verir; internet gerekmez.
+  - Sertifika ilk çalıştırmada `test/cert/` altında `openssl` ile kendiliğinden üretilir.
+- **Kokpit üretimi (isteğe bağlı):**
+  - Python 3.11 gerekir: `python3.11 -m venv .bvenv && .bvenv/bin/pip install bpy==4.2.0 opencv-python-headless pillow numpy`
+  - Blender'ın kendisi gerekmez; `bpy` paketi yeter.
+
+## 5. Derleme ve yayın
+
+```bash
+bash kaynak/yap.sh                       # index.html (site) + kaynak/cikti/web/index.html (Claude sayfası)
+bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pages bitince "canli" yazar
+```
+
+- `build.py`, `src/index.src.html` içindeki yer tutucuları doldurur:
+
+  | Yer tutucu | İçine giren |
+  |---|---|
+  | `/*AIR*/` | havaalanları |
+  | `/*GEO*/` | geoid |
+  | `/*EARTH*/` | gömülü dünya görüntüsü |
+  | `/*CFG*/`, `/*LIVE*/` | ayar, canlı veri |
+  | `/*PLANES*/` | uçak tanımları |
+  | `/*LOGO*/` | logolar + uçak kartı küçük resimleri |
+  | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
+  | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
+  | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
+  | `/*APP*/` | ses.js + kokpit.js + app.js (+ studyo.js) |
+  | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
+
+- Arka plan işçisi (`isci.js`), app/yer/gece/yapı modüllerinden kesitler alır (`ortak()`). O modüllerde fonksiyon adlarını değiştirirsen `build.py`'daki kesme noktalarını da güncelle: `async function elevTile`, `const sampleT`, `async function denizMaske(`, `function denizli(`, `function ozelKatman(`, `const EYFEL=`, `function kopruSil(`.
+- **CSS dönüşümü:** `build.py`, her `@media(...)` kuralını iki kopyaya çevirir:
+  - normal hali `:where(html:not(.dondu))` önekiyle;
+  - aynısının `@container ek (...)` kopyası.
+
+  Bu, ekran yönü kilidi içindir (§7.6). Yeni `@media` boyut sorguları yazmakta özgürsün; dönüşüm otomatik. `prefers-*` sorgularına dokunulmaz.
+- Site yaklaşık 5,1 MB tek HTML. Cesium jsDelivr CDN'den yüklenir (`cesium@1.147.0`); sürümü değiştirme, testler bu sürüme göre.
+- **Kontrol:** Derleme deterministiktir. Bir değişiklik yapmadan `yap.sh` çalıştırınca `index.html` aynı kalmalı.
+
+## 6. Mimari: modüller
+
+Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` olur. Adlar ve yorumlar Türkçe; bu üslubu sürdür.
+
+| Dosya | Görevi |
+|---|---|
+| `index.src.html` | Arayüz iskeleti, bütün CSS, menüler, HUD, ayarlar, stüdyo |
+| `app.js` | Çekirdek. Havaalanı verisi ve arama, arazi yüksekliği, Cesium kurulumu, görüntü katmanları, kalite ve çözünürlük, uçuş fiziği (`step`), otopilot (`pilot`), plan, kamera ve görünümler, HUD, dokunmatik kol ve gaz, eğim kumandası, ekran yönü kilidi, ekranı açık tutma, çökme koruması |
+| `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
+| `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
+| `ses.js` | Motor, rüzgâr, teker, uyarı sesleri. Hepsi WebAudio ile anında sentezlenir, dosya yok |
+| `yer.js` | Görüntü karolarını işçiye yönlendiren `denizli()` sarmalayıcısı, deniz maskesi |
+| `isci.js`, `harita.js` | Arka plan işçileri: karo indirme ve çözme, arazi karoları, bina geometrisi |
+| `gece.js` | Gece katmanları ve şehir ışıkları |
+| `bina.js`, `bina2.js` | OpenFreeMap bina izlerinden 3B şehirler, kendi WebGL shader'ları |
+| `yapi.js` | Simge yapılar (asma köprüler, Eyfel) |
+| `mvt.js` | Mapbox Vector Tile okuyucu |
+| `airport.js` | OSM/OpenFreeMap'ten pist, taksi yolu, park yeri geometrisi; taksi grafiği |
+| `scenery.js` | Havaalanı zemini, pist kaplaması, ışıklar, gün zamanı |
+| `studyo.js` | Havayolu stüdyosu: oyuncu kendi havayolu adını ve logosunu (yükleme dahil) oluşturur |
+| `planes.js` | 13 uçak tipinin ölçüleri, performansı, yedek basit modelleri, silüetleri |
+| `logolar.js`, `kucuk.js` | CinAir logosu; uçak kartı küçük resimleri (base64 webp) |
+| `kulak.min.js` | earcut 3.0.2 (ISC), `kulak.js`'den terser ile küçültülmüş |
+| `pack.py` | `veri/airports.csv` + `runways.csv` → `air.b64`. `cd kaynak/veri && python3 ../src/pack.py` |
+| `icon.py` | Logo → `ikon-*.png` |
+
+**Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
+
+**Görünümler:**
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş']`; menü sırası `VSIRA = [0,1,5,4,2,3]`.
+- Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
+- Kuşbakışı 3: gerçek 3B uçak modeli.
+
+**Klavye:** oklar (kumanda), W/S (gaz), C, G (teker), P, Boşluk, Enter, Escape.
+
+**Uçuş akışı:**
+- `startFlight(from,to,P,mode)` uçuşu başlatır; mode `park`, `pist` veya `hava`.
+- Otopilot evreleri: `taksi > roll > climb > nav > final > stop`.
+- `goHome()` ana ekrana döner.
+
+## 7. Önemli teknik ayrıntılar ve tuzaklar
+
+### 7.1 Bellek ve çözünürlük (iPad çökmesi)
+- **Ölçek:**
+  - `CesiumWidget` `useBrowserRecommendedResolution:false` ile kurulur; Cesium çizim ölçeğini ayrıca `devicePixelRatio` ile çarpar.
+  - `KAL.s` gerçek piksel oranıdır. `olcek(n)` bunu `n/devicePixelRatio` olarak uygular.
+  - Eskiden retina ekranda 4–6 kat piksel çiziliyordu ve iPad'de sayfa çöküyordu. `W.resolutionScale`'e doğrudan değer yazma, `olcek()` kullan.
+- **Dinamik kalite:**
+  - `kaliteTick` kare süresine göre çözünürlüğü 0.95…`KAL.en` arasında ayarlar. Bina yoğunluğu `BINA.r` ve SSE (`kaliteSse`, hıza göre) de değişir.
+  - Kalite seçenekleri: `opt.q` 1 Akıcı, 2 Dengeli, 3 En yüksek.
+- **Önbellek:** `tileCacheSize` dokunmatik telefonda 320, tablette 400, masaüstünde 700, Akıcı'da 300.
+- **Çökme koruması (`COKTU`):**
+  - Sayfa ekrandayken `localStorage 'ufuk.acik'` işareti konur; normal kapanışta silinir.
+  - İşaret duruyorsa önceki açılış çökmüş demektir. O zaman kalite "Akıcı"ya düşer ve kullanıcıya bildirilir.
+- **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı.
+
+### 7.2 Uydu görüntüsü ve arazi
+- **Katmanlar (alttan üste):**
+  - Gömülü Blue Marble tek karo.
+  - EOX `s2cloudless-2025` (z≤14). Hep açık, alttaki yedek; keskin karo gelene dek düz kahverengi yerine bulutsuz mozaik görünsün diye.
+  - Esri World Imagery (en çok z17 telefonda, z18 tablet ve masaüstünde).
+  - Gece katmanları `koyu` ve `city`.
+- **Karışım:** `blend(agl)`: 3000–6400 m AGL arasında Esri'ye geçiş.
+- **Karo işleme:**
+  - Karolar `denizli()` ile işçiye gider (`isle(...,{t:'karo'})`): indirme, çözme, deniz maskesi.
+  - En çok 26 eşzamanlı iş, iki işçiye `((x>>2)+(y>>2))&1` ile paylaştırılır.
+  - Deniz maskesi arazi karosunu en çok 1,4 s bekler.
+- **Arazi:** AWS Terrarium karoları; `araziKur` (CustomHeightmapTerrainProvider), `elevTile` ve `elevGrid`.
+- **Önden yükleme (`onYukle(from,to)`):**
+  - Uçuş başında iki havaalanının çevresini ve büyük daire rotasını tarayıcı önbelleğine düşük öncelikle önceden indirir.
+  - 3 eşzamanlı istek, en çok 900 karo.
+
+### 7.3 Uçak modelleri
+- **Dosyalar:** `u/<id>.glb`, eksenler +z burun, +y yukarı, +x sol kanat. `modelMatrix` sütunları `(f, −r, u)`.
+- **Ölçüler:** `modeller/ucak_meta.json` uzunluk, teker, kamera noktalarını taşır (`kam`, `tz`, `tx`, `eye`).
+- **Önbellek tuzağı:** Cesium bir typed-array glTF'i önbellekte `basePath` ile ayırt eder. Her model benzersiz `basePath` almalı: uçak `'ucak/'+id+'/'`, kokpit `'kokpit/'+id+'/'`. Yoksa kokpit yerine uçağın kendisi yüklenir.
+- **Üretim:** `araclar/ucak/yap.py`. Ham modeller depoda yok (FlightGear FGMEMBERS ve Flightradar24 fr24-3d-models, GPLv2); `CINAIR_MODEL` klasörüne indirilmeli. Liste `u/KAYNAK.md`'de.
+- **Marka:** Havayolu işaretleri modellerden temizlendi; geri ekleme.
+
+### 7.4 Kokpitler
+- **Yapım:** `araclar/kokpit/` (Blender bpy) ile basit parçalardan, CinAir tasarımı.
+- **Aileler (`k3d_aileler.py`):**
+  - `yolcu`: dar ve geniş gövde, dev, kargo, turboprop, iş jeti, süpersonik.
+  - `savas`, `ga` (eğitim, deniz), `kabarcik` (planör, çift kanatlı), `heli`.
+  - Tip ayarları `k3d_yap.py`'daki `T` tablosunda.
+- **Kapalı kabin:**
+  - `kabuk()` (k3d_cekirdek.py) yan duvar, tavan, taban, arka bölme ve ön cam levhasını kurar.
+  - Pencereler boolean ile oyulur. Dışarısı yalnız camlardan görünür; kullanıcı bunu özellikle istedi.
+  - Kabuk dış yüzleri pişirmeden önce silinir (`kabuk_temizle`). Doku alanında küçültülürler (`kb_` malzemeleri).
+- **Dokular:**
+  - Cycles ile AO ve renk tek atlasa pişirilir: yolcu uçaklarında 2048, diğerlerinde 1024.
+  - Panel yüzleri Pillow ile çizilir (`k3d_doku.py`) ve gece ışıyan ayrı bir atlasa konur.
+  - Bake margin 16, UV pack margin .005. Daha küçüğü dikiş izi bırakıyordu.
+- **Komutlar:**
+  - Üret: `cd kaynak/araclar/kokpit && ../../.bvenv/bin/python k3d_yap.py dargovde,egitim`. Çıktı `modeller/kokpit/`. Yolcu uçağı ≈1,5–2 dk, küçükler ≈30 sn.
+  - Yalnız panel yazısı değiştiyse `PISMIS=1` ile pişirmeyi atla (pişmiş jpg aynı klasörde olmalı).
+  - Paketle: `bash k3d_paket.sh`. gltf-transform ile sıkıştırır, `u/`'ya ve `cikti/web/u/`'ya koyar. Sonra `yap.sh` (meta derlemeye girer).
+- **Meta (`k_<id>.json`):**
+  - Göz noktası (`gozGltf`), hareketli düğümlerin dönme noktaları (`dugum`), canlı gösterge yerleri (`ins`), teker kolu, bakış açısı (`bp`).
+  - Geniş görünüm kamerası (`genis`, `genisBp`), koltuk engel kutuları (`engel`).
+- **Çalışma anı (`kokpit.js`):**
+  - `kModelKur` model yalnız kokpit görünümüne geçince yüklenir.
+  - Gece ışıması `u_g` uniform'u ile, düğüm döndürme `kDon` ile yapılır.
+  - CSS 3B gösterge katmanı perspektifle kameraya kilitlidir; canvas'lar karede 3'er sırayla çizilir.
+  - `kOrtu`, geniş görünümde koltuk arkasında kalan göstergeyi gizler.
+- **Gölge (`kGolge`):** Yalnız kokpitteyken ayrı, tek kademeli, yumuşak kenarlı bir `ShadowMap` açılır: 2048, dokunmatikte 1024, 4,5 m. Pencereden giren güneş ışığını verir.
+- **Web derlemesi:** Claude sayfasında 3B kokpit meta'sı yoktur; CSS yedek kokpiti kullanılır.
+
+### 7.5 Yer kuralları
+- **Taksi sınırı:** `zeminSinir` ile uçak yerde yalnız pist, taksi yolu, apron ve park yerinde kalır. Kenara gelince kayar ve hız keser.
+- **Hız sınırı:** Taksi hızı pist dışında 70 km/sa.
+- **Havaalanı dışı:** İnişten sonra havaalanı dışında taksi yapılamaz.
+- Helikopter, deniz uçağı ve otopilot bu kuraldan muaftır.
+
+### 7.6 Dokunmatik, eğim, ekran yönü, ekranı açık tutma
+- **Kol ve gaz:** `grab()` her öğede kendi `pointerId`'sini izler; kol ve gaz aynı anda kullanılabilir.
+- **Çoklu dokunuş:**
+  - iOS, ekranda başka parmak varken yeni dokunuşa `click` üretmez.
+  - Bu yüzden bütün `button`'lar dokunuşun `pointerup`'ından tetiklenir (belge düzeyinde, capture).
+  - Ardından gelen gerçek click yutulur; tuş iki kez çalışmaz.
+  - Yeni tuşları normal `onclick` ile yaz, bu düzenek onları da kapsar.
+- **Eğim kumandası (`EGIM`):**
+  - `deviceorientation` kullanır; iOS'ta izin `DeviceOrientationEvent.requestPermission`.
+  - Direksiyon gibi döndürme yatış verir (tam sapma ≈26°), öne-arkaya eğme yunuslama verir.
+  - Kola dokunmak ortalar.
+- **Ekran yönü kilidi (`EKR`):**
+  - Safari web sayfasına yön kilidi vermez.
+  - Eğim açıkken cihaz dönerse `<body>` ters yöne döndürülür (`html.dondu`, `rotate(R)`). Görüntü cihaza bağlı kalır.
+  - Dokunuş koordinatları (`clientX/Y`) ve `getBoundingClientRect` gövdenin eksenine çevrilir.
+  - Düzen gövde boyutuna göre `@container ek` ile çalışır.
+  - Bilinen sınır: iOS önce kısa bir dönme animasyonu yapar.
+- **Ekranı açık tutma (`UYAN`):** Wake Lock API kullanılır; iOS 16.4+ Safari, ana ekran uygulamasında 18.4+.
+
+### 7.7 Diğer
+- **Ayarlar:** `localStorage` anahtarları `ufuk.*`. Örnekler: `opt` (ayarlar), `plane`, `mode`, `renk`, `tok`, havayolu stüdyosu verisi.
+- **Google 3B:** Kullanıcı anahtar girerse Google Photorealistic 3D Tiles kullanılabilir (`applyImg`); varsayılan kapalı.
+
+## 8. Testler
+
+Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
+
+| Test | Ne denetler | Beklenen |
+|---|---|---|
+| `t20.py` | 14 rota × park/pist, bütün uçak tipleriyle uçuş | `sorunsuz 28` |
+| `t26.py` | Her uçak tipi, farklı havaalanları | `sorunsuz 40` |
+| `t27.py` | Kalkış koşusu, pistte kalma | Satırlar `kosuda en fazla 18.5` civarı, hata yok |
+| `t28.py` | Otopilot taksi>roll>climb>nav, elle iniş, otopilotla bitiş | `otopilot bitti true` |
+| `t90.py` | Teker düğmesi, uçak tipine göre görünürlük | planörde gizli, jetlerde görünür |
+| `t91.py` | Telefon, tablet ve yatay ekranda HUD ve görünümler | Hata yok |
+| `t93.py <id,id>` | Kokpit ekran görüntüleri. `VIEWS='[(yaw,pitch,mod),...]' BEKLE=3000` | `m2.png` kolajı; gözle kontrol et |
+| `t101.py` | Taksi sınırı | `enUzak=0.00m`, `tepeHiz=70` |
+| `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
+
+- Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
+- Başsız tarayıcı yavaştır; ekran görüntüsünde boş gösterge görürsen `BEKLE`'yi artır.
+- Yeni özelliğe küçük bir test yaz. Örnek: dokunuş testleri CDP `Input.dispatchTouchEvent` ile çok parmak taklit edebilir. Bir parmağı bırakmak için `touchEnd` içinde yalnız o parmağı ver.
+
+## 9. Claude sayfası (claude.ai)
+
+`python3 kaynak/build.py kaynak/cikti/web/index.html kaynak/veri/earth2k.jpg web` daha küçük bir derleme üretir. Bu derleme yerel Cesium dosyası, yerel havaalanı CSV'si ve JSON modeller kullanır. claude.ai'deki paylaşılan sayfa bu dosyayla güncellenir, ama yalnızca claude.ai sohbetinden. O sayfanın yanındaki dosyalar (`cesium-1.147.0.js`, `havaalanlari.csv`, `u/*.json`, `t/` karoları) depoda yok; Claude Code'da web derlemesi yalnız `index.html` üretir. Kullanıcı o sayfanın da güncellenmesini isterse bunu söyle.
+
+## 10. Kullanıcının bugüne kadarki istekleri (hepsi yapıldı)
+
+- Bütün havaalanları, çok sayıda uçak tipi, gerçek ve bulutsuz uydu görüntüsü; harita uçakla birlikte akar.
+- Mini dünya haritasında yakınlaştırma; zaman hızı ×1, ×3, ×5, ×10 ve fazlası; A380 tarzı çift katlı uçak.
+- Pist ışıkları, gece uçuşu, şehir ışıkları; uçak renk seçenekleri.
+- Pistte kalma, hız kesip taksi; taksi yalnız havaalanı içinde.
+- Gerçekçi uçak modelleri (çizgi film gibi olmasın). CinAir adı ve çınar logosu.
+- Oyuncunun kendi havayolu adı ve logosu (yükleme dahil).
+- 3B şehirler (bozulmadan), şehir üstündeki çizgilerin giderilmesi, akıcılık.
+- Teker açma/kapama düğmesi (inişte ve kalkışta elle), uçak sesleri.
+- Her uçağa ayrı ve gerçekçi kokpit (özgün stil), teker kamerası, eğimle kumanda.
+- Kuşbakışında 3B uçak, kokpit geniş görünümü.
+- Kapalı kokpit (dışarısı yalnız camdan), küçük uçak kokpitlerinin ayrıntılandırılması.
+- Daha hızlı uydu görüntüsü; iPad çökmesinin giderilmesi.
+- Eğim modunda ekranın dönmemesi; oyun açıkken ekranın kararmaması.
+- Kol tutulurken ve eğim modundayken diğer tuşların çalışması.
+
+## 11. Bilinen sınırlar ve açık fikirler
+
+- Gerçek cihazda test edilemiyor. iPad'deki bellek ve hız davranışını kullanıcıdan gelen ekran görüntüleriyle izle.
+- Uydu karolarının hızı bağlantıya bağlı. Yüksek zaman hızında alçakta keskin karolar geç gelebilir; altta s2 mozaiği görünür.
+- Kokpit camlarında cam yüzeyi yok, açıklık var. Gece kokpit aydınlatması basit.
+- Ekran yönü kilidinde iOS'un kısa dönme animasyonu engellenemiyor.
+- Wake Lock, pil tasarrufu modunda reddedilebilir.
