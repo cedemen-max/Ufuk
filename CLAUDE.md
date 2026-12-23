@@ -266,7 +266,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 
 ### 7.8 Uzay istasyonu (`uzay.js`)
 - **Yer:** `UCAKLAR` seçim listesindedir (`ISSP`), `PLANES`'te değildir. `F.uzay` doluyken `tick()` yalnız `uzTick()`'i çağırır; uçuş fiziği, kokpit, ses ve havaalanı kodu çalışmaz.
-- **Konum:** `uzVeri()` güncel TLE'yi indirir (CelesTrak, olmazsa wheretheiss.at, olmazsa ivanstanojevic.me), `localStorage ufuk.tle`'de 6 saat saklar. Hiçbiri yoksa gömülü `UZ_TLE` kullanılır ve ekranda "yaklaşık" yazar. `sgp4Kur` SGP4'ün yakın yörünge halidir; satellite.js ile aynı sonucu verir. Gömülü veriyi ara sıra tazele.
+- **Konum:** `uzVeri()` güncel TLE'yi indirir (CelesTrak, olmazsa wheretheiss.at), `localStorage ufuk.tle`'de 6 saat saklar. Hiçbiri yoksa gömülü `UZ_TLE` (23 Aralık 2026) kullanılır; 3 günden eskiyse ekranda "yaklaşık" yazar. `sgp4Kur` SGP4'ün yakın yörünge halidir; satellite.js ile aynı sonucu verir. Gömülü veriyi ara sıra tazele.
 - **Zaman:** ×1'de saat hep gerçek saattir. İleri sarınca ayrılır, ×1 seçilince şu ana döner. "Gün zamanı" ayarı burada geçmez.
 - **Sahne (`uzSahne`):** Dünya aydınlatması, güneş, ay, yıldızlar açılır; şehir ışıkları yalnız karanlık yarıda görünür (`dayAlpha`/`nightAlpha`). `goHome()` → `uzBitir()` hepsini geri alır; yeni bir sahne ayarı eklersen orada da geri al.
 - **Model:** `araclar/ucak/iss.py` üretir (`pip install trimesh embreex numpy`). CinAir'in kendi çizimidir, GPL değildir. Doku yoktur; malzemeleri `uzShader` çizer. `kanat0..7` ve `dis0/1` düğümleri güneşe döner. Kart resmi: `t106.py kart`.

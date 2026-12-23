@@ -2,14 +2,14 @@
    Konum gerçek zamanlıdır: güncel yörünge verisi (TLE) indirilir, SGP4 ile o anki yer hesaplanır. Veri alınamazsa son saklanan ya da gömülü veri kullanılır.
    Uçuş fiziğinden bağımsızdır: F.uzay doluyken tick() yalnız uzTick()'i çağırır. Model bizimdir: araclar/ucak/iss.py → u/iss.glb */
 const ISSP={id:'iss',name:'Uzay İstasyonu (ISS)',sub:'Gerçek zamanlı, 420 km yukarıda',uzay:1,len:73,span:109,cruise:7660,max:7660,vr:0,bank:0,ceil:4.2e5};
-const UZ_TLE=/*TLE*/['1 25544U 98067A   19156.50900463  .00003075  00000-0  59442-4 0  9992','2 25544  51.6433  59.2583 0008217  16.4489 347.6017 15.51174618173442'];
+const UZ_TLE=['1 25544U 98067A   26357.51045748  .00004187  00000+0  81399-4 0  9990','2 25544  51.6328  83.0428 0006747 159.0065 201.1202 15.49964450601105'];
 const UZ={y:null,tle:null,taze:0,al:null,ms:0,m:null,veri:null,gun:1,ev:null,ab:0,at:0,iz:null,izT:0,nok:null};
 const UZ_SIRA=[0,6,7,3], UZ_AD={0:'Dışarıdan',6:'Kubbe penceresi',7:'Kiriş kamerası',3:'Kuşbakışı'};
 
 /* --- SGP4, yakın yörünge (Vallado 2006, WGS72). Çıktı TEME: km ve km/sn --- */
 function tleGecerli(l){ const t=s=>typeof s==='string'&&s.length>=69&&[...s.slice(0,68)].reduce((a,c)=>a+(c==='-'?1:+c||0),0)%10===+s[68]; return !!l&&t(l[0])&&t(l[1])&&l[0][0]==='1'&&l[1][0]==='2'&&l[0].slice(2,7)==='25544'; }
 function sgp4Kur([a,b],bosSurtunme){
-  const yy=+a.slice(18,20), ep=Date.UTC((yy<57?2000:1900)+yy,0,1)+(+a.slice(20,32)-1)*864e5, us=a.slice(53,61), bs=bosSurtunme?0:+(us[0]==='-'?'-':'')*0+(us[0]==='-'?-1:1)*(+('.'+us.slice(1,6).trim()))*10**(+us.slice(6,8));
+  const yy=+a.slice(18,20), ep=Date.UTC((yy<57?2000:1900)+yy,0,1)+(+a.slice(20,32)-1)*864e5, us=a.slice(53,61), bs=bosSurtunme?0:(us[0]==='-'?-1:1)*(+('.'+us.slice(1,6).trim()))*10**(+us.slice(6,8));
   const R=6378.135, xke=60/Math.sqrt(R**3/398600.8), J2=.001082616, J3=-.00000253881, J4=-.00000165597, J32=J3/J2, x23=2/3, inc=+b.slice(8,16)*D2R, node=+b.slice(17,25)*D2R, e=+('.'+b.slice(26,33).trim()), w=+b.slice(34,42)*D2R, M=+b.slice(43,51)*D2R, nk=+b.slice(52,63)*2*Math.PI/1440;
   const c=Math.cos(inc), s=Math.sin(inc), c2=c*c, e2=e*e, om=1-e2, rt=Math.sqrt(om), ak=(xke/nk)**x23, d1=.75*J2*(3*c2-1)/(rt*om); let del=d1/(ak*ak); const adel=ak*(1-del*del-del*(1/3+134*del*del/81)); del=d1/(adel*adel); const n=nk/(1+del), ao=(xke/n)**x23, po=ao*om, con42=1-5*c2, con41=-con42-2*c2, rp=ao*(1-e);
   let sf=78/R+1, q4=((120-78)/R)**4; const per=(rp-1)*R; if (per<156) { let h=per<98?20:per-78; q4=((120-h)/R)**4; sf=h/R+1; }
@@ -34,12 +34,12 @@ function gunPay(r,s){ const d=dot3(r,s); if (d>0) return 1; return smooth(6.352e
 const yerNokta=r=>{ const c=C.Cartographic.fromCartesian(c3(r)); return {lat:c.latitude,lon:c.longitude,h:c.height}; };
 
 /* --- güncel yörünge verisi --- */
-function uzKur(l,taze){ const eski=Date.now()-sgp4Kur(l).ep; UZ.tle=l; UZ.taze=taze&&Math.abs(eski)<10*864e5; UZ.y=sgp4Kur(l,Math.abs(eski)>20*864e5); UZ.ev=null; }   // çok eskiyse sürtünme payı kullanılmaz: yörünge biçimi korunur
+function uzKur(l,taze){ const eski=Date.now()-sgp4Kur(l).ep; UZ.tle=l; UZ.taze=Math.abs(eski)<(taze?10:3)*864e5; UZ.y=sgp4Kur(l,Math.abs(eski)>20*864e5); UZ.ev=null; }   // çok eskiyse sürtünme payı kullanılmaz: yörünge biçimi korunur
 function uzVeri(){
   if (!UZ.y) { const s=store.get('tle',null); uzKur(s&&tleGecerli(s.l)?s.l:UZ_TLE,!!s); UZ.at=s&&s.t||0; }
-  if (UZ.al||(Date.now()-UZ.at<6*36e5&&UZ.taze)) return UZ.al||Promise.resolve(); const son=f=>{ const k=new AbortController(), t=setTimeout(()=>k.abort(),9000); return f(k.signal).finally(()=>clearTimeout(t)); };
+  if (UZ.al||Date.now()-UZ.at<6*36e5) return UZ.al||Promise.resolve(); const son=f=>{ const k=new AbortController(), t=setTimeout(()=>k.abort(),9000); return f(k.signal).finally(()=>clearTimeout(t)); };
   const K=[s=>fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE',{signal:s}).then(r=>r.ok?r.text():'').then(t=>t.split('\n').map(x=>x.trimEnd()).filter(x=>/^[12] 25544/.test(x))),
-    ...['https://api.wheretheiss.at/v1/satellites/25544/tles','https://tle.ivanstanojevic.me/api/tle/25544'].map(u=>s=>fetch(u,{signal:s}).then(r=>r.json()).then(j=>[j.line1,j.line2]))];
+    s=>fetch('https://api.wheretheiss.at/v1/satellites/25544/tles',{signal:s}).then(r=>r.json()).then(j=>[j.line1,j.line2])];
   return UZ.al=(async()=>{ for (const f of K) try { const l=await son(f); if (!tleGecerli(l)) continue; UZ.at=Date.now(); store.set('tle',{l,t:UZ.at}); uzKur(l,true); return; } catch {} })().finally(()=>{ UZ.al=null; if (!F&&sel.plane.uzay) homeInfo(); });
 }
 const uzModelGet=()=>UZ.veri||(UZ.veri=fetch('u/iss.glb').then(r=>{ if (!r.ok) throw new Error('iss '+r.status); return r.arrayBuffer(); }).then(a=>new Uint8Array(a)).catch(e=>{ UZ.veri=null; throw e; }));
@@ -145,8 +145,8 @@ function uzYakin(){
   const a=uzAlt(F); $('near').textContent=a.join(': '); labs.removeAll(); pts.removeAll(); if (opt.lab!=='1'||view.mode===3) return; const al=[];
   for (const [,q] of nearAir(F,1500,a=>a.t==='L'&&a.iata&&a.city)) { if (al.length>13) break; if (al.some(b=>dist(b,q)<1.9e5)) continue; al.push(q); pts.add({position:v3(q,q.el+40),pixelSize:5,color:C.Color.WHITE,outlineColor:C.Color.fromCssColorString('#04121e'),outlineWidth:2}); label(q,cityOf(q).split(/[,(]/)[0].trim().slice(0,22),false); }
 }
-function uzMini(g,sx,sy,w,h){   // karanlık yarı ve bir turluk yer izi
-  const s=gunesYon(UZ.ms), dec=Math.asin(s[2]), l0=Math.atan2(s[1],s[0]), t=Math.tan(Math.abs(dec)<.002?.002:dec), st=6; g.fillStyle='rgba(2,8,22,.55)'; const px0=sx(.5);
+function uzMini(g,sx,sy,w,h,cx){   // karanlık yarı ve bir turluk yer izi
+  const s=gunesYon(UZ.ms), dec=Math.asin(s[2]), l0=Math.atan2(s[1],s[0]), t=Math.tan(Math.abs(dec)<.002?.002:dec), st=6; g.fillStyle='rgba(2,8,22,.55)'; const px0=w/2+(.5-cx)*UZ.S;
   for (let x=0;x<w;x+=st) { const lon=((x+st/2-px0)/UZ.S)*2*Math.PI, y=sy(mercY(Math.atan(-Math.cos(lon-l0)/t))); if (t>0) g.fillRect(x,y,st,h-y); else g.fillRect(x,0,st,y); }
   if (!UZ.iz||Math.abs(UZ.ms-UZ.izT)>3e4) { UZ.izT=UZ.ms; UZ.iz=[]; for (let i=-46;i<=93;i++) { const r=issAt(UZ.ms+i*6e4).r; UZ.iz.push([i,Math.atan2(r[1],r[0])/(2*Math.PI)+.5,mercY(Math.asin(r[2]/Math.hypot(...r)))]); } }
   g.lineJoin='round'; for (const [ge,rk,kl] of [[1,'#ffffff66',3],[0,'#ff5a14',4]]) { g.strokeStyle=rk; g.lineWidth=kl; g.beginPath(); let o=null; for (const [i,X,Y] of UZ.iz) { if (ge?i>0:i<0) continue; const x=sx(X), y=sy(Y); if (o===null||Math.abs(x-o)>w*.4) g.moveTo(x,y); else g.lineTo(x,y); o=x; } g.stroke(); }
