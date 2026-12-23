@@ -186,14 +186,17 @@ const KCIZ={gPFD,gND,gMotor,gBilgi,gMFD,gAI,gASI,gALT,gVSI,gHI,gTC,gRPM,gVario,g
 /* ---------- 3B kokpit modeli (Blender ile hazırlandı, bizim tasarım) ---------- */
 const KMETA=/*KOKMETA*/{}, KMOD={};
 function kModelGetir(id){ if (!KMETA[id]) return Promise.reject(new Error('kokpit yok')); return KMOD[id]||(KMOD[id]=fetch('u/k_'+id+(window.LOCAL_TILES?'.json':'.glb')).then(r=>{ if (!r.ok) throw new Error('kokpit '+r.status); return window.LOCAL_TILES?r.json():r.arrayBuffer().then(a=>new Uint8Array(a)); }).catch(e=>{ delete KMOD[id]; throw e; })); }
-function kModelSil(){ const K=KOK; if (K.m) { try { scene.primitives.remove(K.m); } catch {} } K.m=null; K.mid=null; K.mhazir=false; }
+function kModelSil(){ const K=KOK; kCamSil(); K.camId=null; if (K.m) { try { scene.primitives.remove(K.m); } catch {} } K.m=null; K.mid=null; K.mhazir=false; }
 async function kModelKur(){
   const K=KOK, id=F.P.id, me=F; if (!KMETA[id]||!(F.model&&F.model._gercek)||K.myukle) return; if (K.m&&K.mid===id) return;
   kModelSil(); K.myukle=1; K.mid=id;
   try { const veri=await kModelGetir(id); if (F!==me) throw 0;
-    const sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_g:{type:C.UniformType.FLOAT,value:0},u_a:{type:C.UniformType.FLOAT,value:.1}},fragmentShaderText:`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){ m.specular=vec3(.03); m.roughness=.8; m.emissive*=(.05+u_g*1.15); m.emissive+=m.diffuse*(u_a+u_g*.16)+vec3(.010,.008,.005)*u_g; }`});
+    const sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_g:{type:C.UniformType.FLOAT,value:0},u_a:{type:C.UniformType.FLOAT,value:.1},u_k:{type:C.UniformType.FLOAT,value:1},u_r:{type:C.UniformType.VEC3,value:new C.Cartesian3()},u_t:{type:C.UniformType.VEC3,value:new C.Cartesian3()},u_l0:{type:C.UniformType.VEC3,value:new C.Cartesian3()},u_l1:{type:C.UniformType.VEC3,value:new C.Cartesian3()},u_l2:{type:C.UniformType.VEC3,value:new C.Cartesian3()}},fragmentShaderText:`float lamba(vec3 l,vec3 p,vec3 n,float w){ vec3 d=l-p; float r=dot(d,d)+.004; return clamp((dot(n,d)/sqrt(r)+w)/(1.+w),0.,1.)/(.05+r); }
+void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){ m.specular=vec3(.03); m.roughness=.8; m.emissive*=(.05+u_g*1.15*mix(1.,u_k,.55));
+  vec3 is=vec3(0.); if(u_g>.01){ vec3 p=fsInput.attributes.positionEC, n=normalize(m.normalEC); if(dot(n,p)>0.) n=-n; is=u_r*(lamba(u_l0,p,n,.25)+.6*lamba(u_l1,p,n,.25))+u_t*min(lamba(u_l2,p,n,.1),4.); }
+  m.emissive+=m.diffuse*(u_a*(1.-.75*u_g)+is)+vec3(.004,.004,.005)*u_g; m.diffuse*=1.-.72*u_g; }`});
     const m=await C.Model.fromGltfAsync({url:veri,basePath:'kokpit/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.ENABLED});
-    if (F!==me) { m.destroy(); throw 0; } m._sh=sh; m.show=false; scene.primitives.add(m); K.m=m;
+    if (F!==me) { m.destroy(); throw 0; } m._sh=sh; K.kutu=kKutu(veri); m.show=false; scene.primitives.add(m); K.m=m;
     m.readyEvent.addEventListener(()=>{ if (K.m!==m) return; K.mhazir=true; if (m.imageBasedLighting&&typeof ambient==='function') { m.imageBasedLighting.imageBasedLightingFactor=new C.Cartesian2(1,0); ambient(m); } if (F&&view.mode===1) { K.id=null; kGoster(true); } });
   } catch (e) { if (e) { console.warn('kokpit modeli',e); K.mhata=id; } K.mid=null; }
   K.myukle=0;
@@ -208,7 +211,7 @@ function kKurMeta(P,M){
   }
   if (M.tekerTus) { const t=M.tekerTus, e=kYuz(t.o,t.a,t.b,t.w,t.h,null,{tam:1,cls:'kdok'}); e.onclick=()=>teker(); }
   if (M.ipi) { K.ipi=kGrup(M.ipi); kYuz([-.003,0,0],[1,0,0],[0,0,-1],.006,.08,'linear-gradient(#e02a2a,#ff6a4a)',{ana:K.ipi.e,tam:1}); }
-  K.isik=-1;
+  K.isik=-1; kLambaKur(M);
 }
 function kGolge(on){   // kokpit içi güneş gölgesi: tek kademeli, yumuşak kenarlı ayrı gölge haritası; yalnız kokpitteyken kurulur
   if (!on) { if (!KOK.gacik) return; KOK.gacik=false; scene.shadowMap.enabled=false; if (KOK.gs0!==undefined) scene.globe.shadows=KOK.gs0; if (KOK.sm0) scene.shadowMap=KOK.sm0; return; }
@@ -217,14 +220,81 @@ function kGolge(on){   // kokpit içi güneş gölgesi: tek kademeli, yumuşak k
   const sm=KOK.sm1||KOK.sm0; if (sm===KOK.sm0) { sm.maximumDistance=6; sm.softShadows=true; sm.darkness=.42; sm.size=1024; }
   KOK.gs0=scene.globe.shadows; scene.globe.shadows=C.ShadowMode.DISABLED; scene.shadowMap=sm; sm.enabled=true; KOK.gacik=true;
 }
+/* ---------- kokpit camı: kabini dıştan saran görünmez kutu; kabuk önünü kapattığı için yalnız pencerelerden görünür ----------
+   Desenler gözden bakış yönüne göre çizilir (kutunun köşeleri belli olmaz). u_s güneş yönü (+x sol, +y yukarı, +z burun), u_n renk ve güç, u_w gökyüzü yansıması, u_e gece ekran yansıması, u_c koltuk ekseni */
+const CAM_FS=`
+float kh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float kn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(kh(i),kh(i+vec2(1.,0.)),f.x),mix(kh(i+vec2(0.,1.)),kh(i+vec2(1.,1.)),f.x),f.y); }
+float kk(vec2 q,vec2 c,vec2 h){ vec2 d=abs(q-c)-h; return smoothstep(.035,-.02,max(d.x,d.y)); }
+czm_material czm_getMaterial(czm_materialInput g){
+  czm_material m=czm_getDefaultMaterial(g); vec3 d=normalize(g.normalEC); vec2 q=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.,1.)));
+  float c=max(dot(d,u_s),0.), c4=c*c*c*c, gun=u_n.w;
+  float leke=kn(q*5.)*.6+kn(q*17.)*.4, kir=smoothstep(.45,.8,leke);
+  float parla=(c4*c*.10+pow(c,60.)*.34)*gun;                                   // güneşe bakınca yayılan parıltı
+  vec2 t=q*58., ti=floor(t); float r=kh(ti), toz=step(.8,r)*smoothstep(.20,.05,length(fract(t)-.5-(vec2(kh(ti+7.),kh(ti+13.))-.5)*.6));   // toz taneleri
+  vec2 z=q*9., zi=floor(z), zf=fract(z)-.5; float a=kh(zi+3.)*6.283; vec2 y=vec2(cos(a),sin(a)), n=vec2(-y.y,y.x);
+  float ciz=step(.45,kh(zi+5.))*smoothstep(.011,.002,abs(dot(zf,n)))*smoothstep(.4,.15,abs(dot(zf,y)));                                        // ince çizikler: güneşe dik olan parlar
+  vec2 gs=vec2(atan(u_s.x,u_s.z),asin(clamp(u_s.y,-1.,1.)))-q; float dik=pow(abs(dot(n,normalize(gs+1e-4))),5.);
+  float isl=parla*(.75+.5*kir)+toz*(.035+.30*c4)*gun+ciz*(.02+.55*dik*c4)*gun+kir*.018*gun;
+  float gk=(.035+.05*smoothstep(.35,-.15,q.y)+.07*smoothstep(.55,1.25,abs(q.x)))*u_w;                                                       // gökyüzü ve ön panel yansıması
+  float x=q.x+u_c; vec3 e=vec3(.35,.6,.95)*(kk(vec2(x,q.y),vec2(.16,.12),vec2(.085,.06))+kk(vec2(x,q.y),vec2(-.10,.12),vec2(.085,.06)))*.55+vec3(1.,.62,.3)*kk(vec2(x,q.y),vec2(-.42,.13),vec2(.10,.05))*.4;
+  e+=vec3(.30,.42,.55)*.22*smoothstep(.5,-.1,q.y); e*=u_e;                                                                                  // gece: ekranların camdaki silik yansıması
+  vec3 k=u_n.rgb*isl+vec3(.74,.84,.93)*gk+e; float al=clamp(max(k.r,max(k.g,k.b)),0.,.6); m.diffuse=k/max(al,1e-3); m.alpha=al; return m; }`;
+function kKutu(v){   // kokpit gövdesinin model eksenindeki sınırları (GLB başlığından)
+  try { const g=v instanceof Uint8Array?JSON.parse(new TextDecoder().decode(v.subarray(20,20+new DataView(v.buffer,v.byteOffset).getUint32(12,true)))):v, n=g.nodes.find(n=>n.name==='kokpit'), a=g.accessors[g.meshes[n.mesh].primitives[0].attributes.POSITION], b=a.normalized?(a.componentType===5122?32767:127):1, s=n.scale||[1,1,1], t=n.translation||[0,0,0];
+    return [0,1,2].map(i=>[a.min[i]/b*s[i]+t[i],a.max[i]/b*s[i]+t[i]]); } catch { return null; }
+}
+function kCamSil(){ const K=KOK; if (K.cam) { try { scene.primitives.remove(K.cam); } catch {} } K.cam=null; }
+function kCamKur(){
+  const K=KOK, k=K.kutu, g=KMETA[K.mid].gozGltf; K.camId=K.mid; kCamSil(); if (!k||!g||K.mid==='akrobasi') return;   // çift kanatlının kokpiti açık: camı yok. Cesium model ekseni: (burun, sol, yukarı)
+  const v=(i,p)=>new C.Cartesian3(...[2,0,1].map(j=>k[j][i]-g[j]+p));
+  try { K.cam=scene.primitives.add(new C.Primitive({asynchronous:false,allowPicking:false,shadows:C.ShadowMode.DISABLED,
+    geometryInstances:new C.GeometryInstance({geometry:new C.BoxGeometry({minimum:v(0,-.04),maximum:v(1,.04),vertexFormat:C.VertexFormat.POSITION_ONLY})}),
+    appearance:new C.Appearance({translucent:true,closed:false,renderState:{depthTest:{enabled:true},depthMask:false,cull:{enabled:false},blending:C.BlendingState.ALPHA_BLEND},
+      material:new C.Material({translucent:true,fabric:{uniforms:{u_s:new C.Cartesian3(0,1,0),u_n:new C.Cartesian4(1,1,1,1),u_w:1,u_e:0,u_c:0},source:CAM_FS}}),
+      vertexShaderSource:'in vec3 position3DHigh; in vec3 position3DLow; in float batchId; out vec3 v_p; void main(){ vec4 p=czm_computePosition(); v_p=position3DHigh+position3DLow; gl_Position=czm_modelViewProjectionRelativeToEye*p; }',
+      fragmentShaderSource:'in vec3 v_p; void main(){ czm_materialInput i; i.normalEC=v_p.yzx; czm_material m=czm_getMaterial(i); out_FragColor=vec4(m.diffuse,m.alpha); }'})})); } catch (e) { console.warn('kokpit camı',e); K.cam=null; }
+}
+function kCamTick(on){
+  const K=KOK; on=on&&opt.q!=='1'; if (!on) { if (K.cam) K.cam.show=false; return; } if (K.camId!==K.mid) kCamKur(); const p=K.cam; if (!p) return; p.show=true;
+  const g=KMETA[K.mid].gozGltf, x=F.ax, L=scene.light.direction, C3=(a,l)=>-(L.x*a[0]+L.y*a[1]+L.z*a[2])*l, u=p.appearance.material.uniforms, d=NIGHT.d;
+  p.modelMatrix=C.Matrix4.multiplyByTranslation(K.m.modelMatrix,new C.Cartesian3(g[2],g[0],g[1]),p._mm||(p._mm=new C.Matrix4()));
+  u.u_s.x=C3(x.r,-1); u.u_s.y=C3(x.u,1); u.u_s.z=C3(x.f,1); const c=scene.light.color; u.u_n.x=c.red; u.u_n.y=c.green; u.u_n.z=c.blue; u.u_n.w=d>.8?.04:lerp(1,.8,d*2); u.u_w=lerp(1,.03,smooth(0,.8,d)); u.u_e=smooth(.4,.9,d)*.14*kIsik(); u.u_c=0;
+}
+/* gece aydınlatması: ekranlardan ve tavandan gelen ışık, oyuncunun seçtiği kısıklıkta */
+const KISIK=[['kısık',.4,.62],['normal',1,.88],['parlak',1.8,1]], kIsik=()=>(KISIK[+opt.kisik]||KISIK[1])[1];
+function kLambaKur(M){   // ekran ışığının çıktığı iki nokta (pilot tarafı, orta), tavan lambası; göz ekseninde sağ, yukarı, ileri
+  const K=KOK, s=[[],[]]; for (const g of M.ins||[]) if (g.w>.06&&g.h>.06) { const c=[0,1,2].map(i=>g.o[i]+g.a[i]*g.w/2+g.b[i]*g.h/2); s[Math.abs(c[0])<.27?0:1].push(c); }
+  const ort=l=>{ const a=[0,1,2].map(i=>l.reduce((t,c)=>t+c[i],0)/l.length); a[2]-=.10; return a; }; const a=s[0].length?ort(s[0]):[0,-.25,.45], b=s[1].length?ort(s[1]):a, ust=K.kutu?K.kutu[1][1]-M.gozGltf[1]:.5;
+  K.lam=[a,b,[M.cl||0,Math.min(.5,ust-.12),-.05]]; const ac=['ga','kanat','planor'].includes(M.aile); K.lamR=ac?[1,.62,.34]:[.42,.66,1]; K.lamG={planor:.35,savas:1,heli:1.4,kanat:2,yolcu:3.6}[M.aile]||1;   // koyu kabinlerde lamba daha güçlü
+}
+function kLambaTick(Rv,Uv,Fv,pos){
+  const K=KOK, h=K.m&&K.m._sh; if (!h||!K.lam||!K.m.show) return; const g=smooth(.3,.8,NIGHT.d), k=kIsik(), q=g*k*K.lamG;
+  K.lam.forEach((l,i)=>{ const d=kSub(l,pos); h.setUniform('u_l'+i,new C.Cartesian3(kDot(d,Rv),kDot(d,Uv),-kDot(d,Fv))); });
+  h.setUniform('u_r',new C.Cartesian3(...K.lamR.map(v=>v*q*.055))); h.setUniform('u_t',new C.Cartesian3(...[1,.70,.42].map(v=>v*q*.22))); h.setUniform('u_k',k);
+}
+function kIsikBoya(){ const b=$('bIsik'), on=!!F&&(view.mode===1||view.mode===5)&&NIGHT.d>.3&&!!(KOK.m&&KOK.m.show), v=KISIK[+opt.kisik]||KISIK[1]; if (b.hidden===on) b.hidden=!on; if (KOK.kis!==v) { KOK.kis=v; b.dataset.k=opt.kisik; b.setAttribute('aria-label','Kokpit ışığı '+v[0]+', değiştirmek için dokun'); if (KOK.el) KOK.el.style.setProperty('--ek',v[2]); } }
+function kIsikDegis(){ opt.kisik=String(((+opt.kisik||0)+1)%3); store.set('opt',opt); kIsikBoya(); toast('Kokpit ışığı: '+KISIK[+opt.kisik][0]); }
+/* canlı kamera: pilotun başı hızlanmaya, dönüşe ve havaya tepki verir. p göz kayması (sağ, yukarı, ileri; metre), pit ve yaw bakış, rol baş yatması (radyan) */
+const AZHAREKET=matchMedia('(prefers-reduced-motion:reduce)');
+function kCanli(dt){
+  const K=KOK; if (!K.can||K.can.F!==F) K.can={F,v:F.v,g:F.gam,a:0,n:0,rl:0,t:Math.random()*99,p:[0,0,0],pit:0,yaw:0,rol:0}; const c=K.can;
+  if (opt.canli==='0'||AZHAREKET.matches) { c.p=[0,0,0]; c.pit=c.yaw=c.rol=0; c.v=F.v; c.g=F.gam; return c; } if (F.paused||!(dt>0)) return c; dt=Math.min(dt,.1);
+  const w=dt*Math.max(1,F.eff||1), y=(h,t)=>h+(t-h)*(1-Math.exp(-dt*3)), az=clamp((F.v-c.v)/w,-7,7), yk=clamp(F.v*(F.gam-c.g)/w/9.81,-1,1)+(F.ground?0:Math.min(1,1/Math.max(.4,Math.cos(F.roll))-1)); c.v=F.v; c.g=F.gam;
+  c.a=y(c.a,az); c.n=y(c.n,yk); c.rl=y(c.rl,F.roll); c.t+=dt;
+  const agl=F.alt-F.gs, s=F.ground?0:(.22+.78*(1-smooth(200,3500,agl)))*smooth(20,70,F.v)*(F.P.len<16?1.5:1)*(.45+.55*Math.sin(c.t*.31)*Math.sin(c.t*.17+1)), S=(f,o)=>Math.sin(c.t*f+o), t1=(S(8.3,0)+S(13.1,2)*.6+S(21.7,4)*.35)*s, t2=(S(7.1,1)+S(11.9,3)*.6+S(19.3,5)*.35)*s;
+  c.p=[clamp(c.rl*.03,-.02,.02)+t2*.0012,clamp(-c.n*.022,-.025,.025)+t1*.0018,clamp(-c.a*.010,-.045,.04)];
+  c.pit=clamp(c.a*.0055,-.03,.03)-clamp(c.n*.010,-.012,.012)+t1*.0011; c.yaw=clamp((F.trn||0)*.22,-.05,.05); c.rol=clamp(c.rl*.11,-.075,.075)+t2*.0014; return c;
+}
+
 const kM3=(R,p)=>C.Matrix4.fromRotationTranslation(R,new C.Cartesian3(p[0],p[1],p[2]));
 function kDon(n,R,g,off){   // düğümü kendi dönme noktası çevresinde döndür; sıkıştırma dönüşümünü korur
   const M0=n.originalMatrix, A=C.Matrix4.fromRotationTranslation(R,new C.Cartesian3(g[0]+(off?off[0]:0),g[1]+(off?off[1]:0),g[2]+(off?off[2]:0))), B=C.Matrix4.fromTranslation(new C.Cartesian3(-g[0],-g[1],-g[2]));
   n.matrix=C.Matrix4.multiply(C.Matrix4.multiply(A,B,A),M0,A);
 }
 function kModelTick(dt){
-  const K=KOK, m=K.m; if (!m) return; const on=(view.mode===1||view.mode===5)&&K.mid===F.P.id&&K.mhazir; m.show=on; kGolge(on); if (!on) return;
-  const x=F.ax, o=F.pos; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1);
+  const K=KOK, m=K.m; if (!m) return; const on=(view.mode===1||view.mode===5)&&K.mid===F.P.id&&K.mhazir; m.show=on; kGolge(on); if (!on) { kCamTick(false); return; }
+  const x=F.ax, o=F.pos; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1); kCamTick(true);
   m._sh.setUniform('u_g',smooth(.3,.8,NIGHT.d)); const M=KMETA[K.mid], D=M.dugum||{}, lx=K.lx||0, ly=K.ly||0, th=F.thrShow||0, I3=C.Matrix3.IDENTITY;
   for (const k in D) { const n=m.getNode(k); if (!n) continue; const g=D[k].gltf, t=D[k].tip;
     if (t==='lovye') kDon(n,C.Matrix3.fromRotationZ(lx*.6),g,[0,0,-ly*.05]);
@@ -388,7 +458,7 @@ function kHeli(P,t){ const cl=KOK.cl, R=t.renk;
 /* ---------- kare başına ---------- */
 function kGoster(on){
   const K=KOK; if (!K.el) { K.el=$('kok'); K.k3=K.el.firstElementChild; }
-  K.el.hidden=!on; if (K.m) K.m.show=on&&K.mid===F.P.id&&K.mhazir; if (!on) { kGolge(false); return; }
+  K.el.hidden=!on; if (K.m) K.m.show=on&&K.mid===F.P.id&&K.mhazir; if (!on) { kGolge(false); kCamTick(false); return; }
   const uc=K.m&&K.mid===F.P.id&&K.mhazir, id=F.P.id+'|'+(HY.on&&HY.kur?HY.ad:'')+'|'+(uc?'3b':'css'); if (K.id!==id) { K.id=id; if (uc) kKurMeta(F.P,KMETA[F.P.id]); else kKur(F.P,F.b); }
   if (!uc&&KMETA[F.P.id]&&K.mhata!==F.P.id) kModelKur();
 }
@@ -398,8 +468,8 @@ function kOrtu(o,cs,eng){   // geniş bakışta koltuğun arkasında kalan göst
   for (const b of eng) { let t0=0,t1=1, ok=true; for (let i=0;i<3&&ok;i++) { const lo=b[i]-b[i+3], hi=b[i]+b[i+3]; if (Math.abs(d[i])<1e-9) { if (o[i]<lo||o[i]>hi) ok=false; } else { let a=(lo-o[i])/d[i], z=(hi-o[i])/d[i]; if (a>z) [a,z]=[z,a]; t0=Math.max(t0,a); t1=Math.min(t1,z); if (t0>t1) ok=false; } } if (ok&&t1>0&&t0<1) return true; }
   return false;
 }
-function kTick(dt,Rv,Uv,Fv,pos){
-  KOK.genis=!!pos; pos=pos||KOK0;
+function kTick(dt,Rv,Uv,Fv,pos,genis){
+  KOK.genis=!!genis; pos=pos||KOK0;
   const K=KOK; if (!K.el||K.el.hidden) return;
   if (!F.paused) { F.trn=clamp((F.trn||0)+(wrap(F.hdg-(K.hp??F.hdg))/Math.max(dt,1e-3)/Math.max(1,F.warp||1)-(F.trn||0))*.15,-.3,.3); } K.hp=F.hdg;
   const cam=scene.camera, H=scene.canvas.clientHeight||innerHeight, D=(H/2)/Math.tan(cam.frustum.fovy/2); if (Math.abs(D-K.D)>.5) { K.D=D; K.el.style.perspective=D.toFixed(1)+'px'; }
@@ -416,7 +486,7 @@ function kTick(dt,Rv,Uv,Fv,pos){
   if (K.gaz) { const th=F.thrShow||0; for (const g of K.gaz) { if (K.gazGA) { g.o2=g.o2||g.o.slice(); g.o=[g.o2[0],g.o2[1],g.o2[2]-.05+th*.05]; kGrupR(g,[[1,0,0],[0,1,0],[0,0,1]]); } else if (K.gazHeli) kGrupR(g,kRotX(-.1-th*.35)); else kGrupR(g,kRotX(-.4+th*.9)); } }
   if (K.tkKol) { const d=F.tk?F.gc:1; K.tkA=(K.tkA??0)+((d?0:Math.PI)-(K.tkA??0))*(1-Math.exp(-dt*9)); kGrupR(K.tkKol,kRotX(K.tkA)); const s=F.tk?(F.gp>=1?'y':F.gp!==F.gc?'k':''):'y'; if (s!==K.tkS) { K.tkS=s; for (const e of K.tkIs) e.dataset.s=s; } }
   if (K.ipi) { K.ipa=(K.ipa||0)+((clamp(-(F.trn||0)*3+(F.auto?0:(input.x+input.kx+(input.tx||0))*.25),-.9,.9))-(K.ipa||0))*(1-Math.exp(-dt*3)); kGrupR(K.ipi,kMM(kRotY(K.ipa+Math.sin(performance.now()/90)*.04*clamp(F.v/30,0,1)),kRotX(.25))); }
-  kModelTick(dt);
+  kModelTick(dt); kLambaTick(Rv,Uv,Fv,pos); kIsikBoya();
   // göstergeler: sırayla, kendi hızlarında
   const now=performance.now()/1000, L2=K.ins.length; let n=0, d=null; for (let j=0;j<L2&&n<3;j++) { const i=(K.i+j)%L2, g=K.ins[i]; if (now-g.t>=1/g.hz) { d=d||kVeri(); g.t=now; n++; K.i=i+1; g.ciz(g.x,g.c.width,g.c.height,d); } }
 }

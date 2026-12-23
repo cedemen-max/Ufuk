@@ -213,6 +213,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - CSS 3B gösterge katmanı perspektifle kameraya kilitlidir; canvas'lar karede 3'er sırayla çizilir.
   - `kOrtu`, geniş görünümde koltuk arkasında kalan göstergeyi gizler.
 - **Gölge (`kGolge`):** Yalnız kokpitteyken ayrı, tek kademeli, yumuşak kenarlı bir `ShadowMap` açılır: 2048, dokunmatikte 1024, 4,5 m. Pencereden giren güneş ışığını verir.
+- **Kokpit camı (`kCamKur`, `kCamTick`, `CAM_FS`):**
+  - Kabini dıştan saran yarı saydam bir kutudur; kabuk önünü kapattığı için yalnız pencerelerden görünür. Ayrı cam geometrisi gerekmez.
+  - Parıltı, toz, çizik ve gece ekran yansıması gölgelendiricide bakış yönüne göre çizilir. Doku kullanmaz.
+  - Cesium model ekseni (burun, sol, yukarı) sırasındadır; glTF (sol, yukarı, burun) noktaları buna göre çevrilir.
+  - "Akıcı" kalitede ve kokpiti açık `akrobasi`de kapalıdır.
+- **Gece ışığı (`kLambaKur`, `kLambaTick`):** İki ekran lambası ve bir tavan lambası. Aile gücü `lamG`. Oyuncu `#bIsik` tuşuyla kısık, normal, parlak seçer (`opt.kisik`).
+- **Canlı kamera (`kCanli`):** Hızlanma, dönüş ve sarsıntıya göre baş hareketi. Ayar: `opt.canli`. Cihazda "hareketi azalt" açıksa çalışmaz.
 - **Web derlemesi:** Claude sayfasında 3B kokpit meta'sı yoktur; CSS yedek kokpiti kullanılır.
 
 ### 7.5 Yer kuralları
@@ -258,7 +265,8 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t91.py` | Telefon, tablet ve yatay ekranda HUD ve görünümler | Hata yok |
 | `t93.py <id,id>` | Kokpit ekran görüntüleri. `VIEWS='[(yaw,pitch,mod),...]' BEKLE=3000` | `m2.png` kolajı; gözle kontrol et |
 | `t101.py` | Taksi sınırı | `enUzak=0.00m`, `tepeHiz=70` |
-| `t102.py` | Harita kaynak yazısı ve alttaki tuşlar, 11 ekran boyutunda çakışmasın ve kesilmesin | `cakisma 0` |
+| `t102.py [gun\|gece]` | Harita kaynak yazısı ve alttaki tuşlar, 11 ekran boyutunda çakışmasın ve kesilmesin | `cakisma 0` |
+| `t103.py <id,id> [ek]` | Kokpit camı, gece ışığı, canlı kamera; `s<ek>.png` kolajı | `cam True` (akrobasi `False`), dış görünümde `False`, `ok1..3 true` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
@@ -290,6 +298,5 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 
 - Gerçek cihazda test edilemiyor. iPad'deki bellek ve hız davranışını kullanıcıdan gelen ekran görüntüleriyle izle.
 - Uydu karolarının hızı bağlantıya bağlı. Yüksek zaman hızında alçakta keskin karolar geç gelebilir; altta s2 mozaiği görünür.
-- Kokpit camlarında cam yüzeyi yok, açıklık var. Gece kokpit aydınlatması basit.
 - Ekran yönü kilidinde iOS'un kısa dönme animasyonu engellenemiyor.
 - Wake Lock, pil tasarrufu modunda reddedilebilir.
