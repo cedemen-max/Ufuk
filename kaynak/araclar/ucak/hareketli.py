@@ -57,7 +57,25 @@ T={'dargovde':[
   (18,'irtifa',22,0,0,.17,0,[(1.04,5.41,-32.59,-28.24)]),
   (19,'irtifa',22,0,0,.12,0,[(5.41,13.44,-35.48,-30.15)]),
   (20,'istikamet',24,0,0,.25,0,[(-.25,.23,-31.92,-26.34),(-.18,.16,-36.28,-28.90),(-.14,.12,-36.34,-34.76)]),
-  *[(21+i,'flap',-22,0,0,-1,1,[('bol','ray%d'%i)]) for i in range(5)]]}
+  *[(21+i,'flap',-22,0,0,-1,1,[('bol','ray%d'%i)]) for i in range(5)]],
+ 'isjeti':[
+  (1,'flap',-35,-.04,-.10,.06,0,[(1.55,4.42,-1.26,-.34)]),
+  (2,'yatis',20,0,0,.06,0,[(4.42,6.95,-.78,-.08)]),
+  (3,'irtifa',22,0,0,.03,0,[(.02,2.77,-6.14,-5.14)]),
+  (4,'istikamet',24,0,0,.03,0,[(-.07,.02,-7.09,-5.53)])],
+ 'kargo':[   # kutular 'kargo_kes' içinde
+  (1,'flap',-33,-.22,-.80,.3,0,['kes']),
+  (2,'yatis',22,0,0,.10,0,['kes']),
+  (3,'fren',42,0,0,-2,1,['kes']),
+  (4,'yfren',42,0,0,-2,1,['kes']),
+  (5,'yfren',42,0,0,-2,1,['kes']),
+  (6,'yfren',42,0,0,-2,1,['kes']),
+  (7,'slat',17,-.15,.22,.05,0,['kes']),
+  (8,'slat',17,-.14,.20,.05,0,['kes']),
+  (9,'slat',17,-.12,.18,.05,0,['kes']),
+  (10,'irtifa',20,0,0,.08,0,['kes']),
+  (11,'istikamet',22,0,0,.12,0,['kes']),
+  *[(12+i,'flap',-20,0,0,.05,1,['kes']) for i in range(4)]]}
 ZON={'dev':(0,1,2,4)}   # aranan bölgeler (öbürlerinde 1,2,4)
 # çift katlı dev uçak: flap, fren ve kanatçıklar kanatla tek parça; arka kiriş (SP) ve fren kapağı arka kenarı (TE) çizgilerine göre ayrılır
 SP=np.array([(3.56,2.28),(7.16,1.38),(10.08,.65),(11.3,.36),(14.06,-.95),(19.52,-3.66),(26.43,-7.09),(27.02,-7.39),(34.29,-11.18)])
@@ -119,18 +137,116 @@ def deri(V,Z,x0,x1,z0,yan):   # ana kanada bağlı ince slat kabuğu: hemen arka
     for i in f:
         if abs(n[i,0])<.75 and n[i,2]>-.1 and isin(m[i],-n[i])<.035 and isin(m[i],n[i])>.05: R.append(i)
     return np.array(R,int)
+# kargo: kanat, kuyruk ve dümen kaplaması tek parça; menteşe çizgisinden kesilir, açılan yerlere iç duvar konur
+KL={'flap':((3.41,6.67),(19.05,2.67)),'yatis':((19.13,2.05),(25.16,.44)),'irtifa':((.38,-22.7),(4.37,-23.79)),'istikamet':((3.49,-16.92),(10.22,-21.82))}
+def kl(ad,u): (a,b),(c,d)=KL[ad]; return b+(u-a)*(d-b)/(c-a)
+def kargo_kes(S):   # S: {öznitelik: (üçgen,3,bileşen) dizi}; dönen: yeni S, parça no
+    S={k:v.astype(float) for k,v in S.items()}; P='POSITION'
+    def nrm(): t=S[P]; n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-12)
+    def kes(sec,f):   # f(V)=0 düzleminde ikiye ayır
+        d=f(S[P]); m=np.flatnonzero(sec&(d.min(1)<-.004)&(d.max(1)>.004)); ek={k:[] for k in S}
+        for i in m:
+            q=d[i]; u=[]
+            for a in range(3):
+                b=(a+1)%3; u.append((q[a],{k:S[k][i,a] for k in S}))
+                if (q[a]>1e-6 and q[b]<-1e-6) or (q[a]<-1e-6 and q[b]>1e-6): w=q[a]/(q[a]-q[b]); u.append((0.,{k:S[k][i,a]+(S[k][i,b]-S[k][i,a])*w for k in S}))
+            for y in(1,-1):
+                c=[v for e,v in u if e*y>=-1e-6]
+                for j in range(1,len(c)-1):
+                    for k in S: ek[k].append([c[0][k],c[j][k],c[j+1][k]])
+        t=np.ones(len(d),bool); t[m]=False
+        for k in S: S[k]=np.concatenate([S[k][t],np.array(ek[k]).reshape(-1,3,S[k].shape[2])])
+        return np.concatenate([sec[t],np.ones(len(ek[P]),bool)])
+    def kutu(*b):
+        l,_=bilesen(S[P]); m=np.zeros(len(l),bool); say=0
+        for k in np.unique(l):
+            q=S[P][l==k].reshape(-1,3); a,c=q.min(0),q.max(0)
+            if max(abs(a[0]-b[0]),abs(c[0]-b[1]),abs(a[2]-b[2]),abs(c[2]-b[3]))<.06: m|=l==k; say+=1
+        assert say,('bulunamadı',b); return m
+    ay=lambda y,a,b,*z:kutu(*((a,b) if y>0 else (-b,-a)),*z)
+    # bileşen etiketi (kesimden sonra da kalır): 1 spoyler, 2 kanat kaplaması, 3 flap kutusu, 4 sabit ray, 7-9 slat, 12-15 ray arka yarısı. Sağ kanat modelde 14 cm dışarıda
+    S['_T']=np.zeros((len(S[P]),3,1)); kay_={1:0.,-1:.14}
+    BB={1:[(3.41,15.14,2.64,6.67),(15.14,19.05,1.73,3.67)],2:[(-.11,25.22,-.37,14.04)],3:[(3.41,19.05,.65,6.67)],7:[(2.97,7.04,9.76,12.63)],8:[(8.29,12.35,7.53,10.20)],9:[(14.95,24.29,2.49,7.15)]}
+    BS={1:[(3.55,13.77,2.99,6.67),(13.77,19.19,1.72,4.06)],2:[(.03,25.36,-.37,14.04)],3:[(3.55,19.19,.65,6.67)],7:[(3.68,6.93,9.87,12.37)],8:[(8.95,12.18,7.66,9.96)],9:[(14.22,23.74,2.79,7.55)]}
+    ort={4:[(5.15,5.82,4.89,7.27),(8.81,9.48,4.28,6.66),(12.16,12.84,3.37,5.74),(16.15,16.78,2.45,4.55)],12:[(5.18,5.80,1.90,4.94)],13:[(8.83,9.46,1.29,4.33)],14:[(12.19,12.81,.77,3.51)],15:[(16.17,16.76,.02,2.50)]}
+    for y,B in((1,BB),(-1,BS)):
+        for t,L in(*B.items(),*ort.items()):
+            for b in L: S['_T'][ay(y,*b)]=t
+    T_=lambda:S['_T'][:,0,0]
+    for y in(1,-1):
+        X=lambda V:V[...,0]*y-kay_[y]; yan=lambda:X(S[P]).mean(1)>0
+        for x in(7.32,11.23,15.14): kes((T_()==1)&yan(),lambda V:X(V)-x)   # spoyler şeridini dört kapağa böl
+        m=(T_()==2)&yan()&(X(S[P]).max(1)>3.3)&(S[P][...,2].min(1)<7)&~((abs(nrm()[:,1])<.2)&(abs(S[P][...,2]-kl('flap',X(S[P]))).max(1)<.06))
+        m=kes(m,lambda V:X(V)-3.41); m=kes(m,lambda V:X(V)-19.05)
+        kes(m&(X(S[P]).min(1)>3.4)&(X(S[P]).max(1)<19.06),lambda V:V[...,2]-kl('flap',X(V))); kes((T_()==2)&(X(S[P]).min(1)>19.04)&(S[P][...,2].min(1)<2.2),lambda V:V[...,2]-kl('yatis',X(V)))
+        X=lambda V:V[...,0]*y; m=(S['_ZONE'][:,0,0]==1)&(S[P][...,1].min(1)>10.3)&(S[P][...,1].max(1)<11.35)&(X(S[P]).max(1)>.3)&(S[P][...,2].max(1)<-18.8)
+        m=kes(m,lambda V:X(V)-.29); kes(m&(X(S[P]).min(1)>.28),lambda V:V[...,2]-kl('irtifa',X(V)))
+    fin=lambda:(S['_ZONE'][:,0,0]==2)&(abs(S[P][...,0]).max(1)<.45)
+    Y=lambda V:V[...,1]
+    m=kes(fin()&(Y(S[P]).min(1)<10.2)&(Y(S[P]).max(1)>3.5)&(S[P][...,2].min(1)<-16),lambda V:Y(V)-3.49); m=kes(m,lambda V:Y(V)-10.22); kes(m&(Y(S[P]).min(1)>3.48)&(Y(S[P]).max(1)<10.23),lambda V:V[...,2]-kl('istikamet',Y(V)))
+    no=np.zeros(len(S[P]),int); V=S[P]; n=nrm(); z=S['_ZONE'][:,0,0]
+    t_=T_()
+    for y in(1,-1):
+        X=V[...,0]*y-kay_[y]; W=V[...,2]; yan=X.mean(1)>0
+        def ver(p,m): m=m&(no==0); no[m]=p; print('  kes',p,y,m.sum())
+        for p in(7,8,9,12,13,14,15): ver(p,(t_==p)&yan)
+        for i,x in enumerate((3.41,7.32,11.23,15.14)): ver(3+i,(t_==1)&yan&(X.mean(1)>x-.01)&(X.mean(1)<x+3.92))
+        wing=(z==1)&(V[...,1].min(1)>.2)&(V[...,1].max(1)<2.6)&(t_!=4); kut=(t_==3)&yan; duv=(abs(n[:,1])<.2)&(abs(W-kl('flap',X)).max(1)<.06)&~kut
+        ver(1,(wing&(X.min(1)>3.4)&(X.max(1)<19.07)&(W<kl('flap',X)+.004).all(1)&~duv)|kut)
+        ver(2,wing&(X.min(1)>19.04)&(X.max(1)<25.23)&(W<kl('yatis',X)+.004).all(1))
+        ver(10,(z==1)&(V[...,1].min(1)>10.3)&(V[...,0].min(1)*y>.28 if y>0 else V[...,0].max(1)<-.28)&(W<kl('irtifa',V[...,0]*y)+.004).all(1))
+    m=(z==2)&(V[...,1].min(1)>3.43)&(V[...,1].max(1)<10.24)&(V[...,2]<kl('istikamet',V[...,1])+.02).all(1)&(no==0); no[m]=11; print('  kes 11',m.sum())
+    # iç duvarlar
+    yeni={k:[] for k in S}; yno=[]
+    def ucgen(pts,yon,p,kay):
+        t=np.array(pts,float); m=np.cross(t[1]-t[0],t[2]-t[0]); L=np.linalg.norm(m)
+        if L<1e-6: return
+        if m@yon<0: t=t[::-1]; m=-m
+        for k in S:
+            v=kay[k]
+            yeni[k].append(t if k==P else np.repeat((m/L*127)[None],3,0) if k=='NORMAL' else np.repeat(v[None],3,0))
+        yno.append(p)
+    def duvar(ad,sec,ax,o,u0,u1,yan,ps,dx=0):
+        q=V[sec].reshape(-1,3)*[yan,1,1]-[dx,0,0]; qn=np.repeat(n[sec]*[yan,1,1],3,0); ii=np.repeat(np.flatnonzero(sec),3); jj=np.tile(range(3),sec.sum()); f=(abs(q[:,2]-kl(ad,q[:,ax]))<.004)&(q[:,ax]>u0-.01)&(q[:,ax]<u1+.01)&(abs(qn[:,o])>.5); q=q[f]; qn=qn[f]; kay={k:S[k][ii[f][0],jj[f][0]] for k in S}
+        e=[]
+        for c in(qn[:,o]>0,qn[:,o]<0): w=q[c]; sr=np.argsort(w[:,ax]); e.append((w[sr,ax],w[sr,o]))
+        us=np.unique(np.round(np.concatenate([e[0][0],e[1][0]]),3)); print('  duvar',ad,yan,len(us),'dilim')
+        def nk(u,k): p=np.zeros(3); p[ax]=u; p[o]=np.interp(u,*e[k]); p[2]=kl(ad,u); return (p+[dx,0,0])*[yan,1,1]
+        for a,b in zip(us[:-1],us[1:]):
+            for p,yn in ps: ucgen([nk(a,0),nk(a,1),nk(b,1)],(0,0,yn),p,kay); ucgen([nk(a,0),nk(b,1),nk(b,0)],(0,0,yn),p,kay)
+        return kay
+    for y in(1,-1):
+        X=V[...,0]*y-kay_[y]; duvar('yatis',(t_==2)&(X.min(1)>19.04)&(no==0),0,1,19.05,25.17,y,[(0,-1)],kay_[y]); X=V[...,0]*y; duvar('irtifa',(z==1)&(V[...,1].min(1)>10.3)&(X.min(1)>.28)&(no==0),0,1,.29,8.97,y,[(0,-1),(10,1)])
+    kay=duvar('istikamet',(z==2)&(V[...,1].min(1)>3.48)&(V[...,1].max(1)<10.23)&(no==0),1,0,3.49,10.22,1,[(0,-1),(11,1)])
+    for h,yn in((10.22,-1),(3.49,1)):   # dümen yuvasının tavanı ve tabanı
+        q=V[(z==2)&(no==0)].reshape(-1,3); q=q[(abs(q[:,1]-h)<.004)&(q[:,2]<kl('istikamet',h)+.004)&(abs(q[:,0])<.45)]; A=q[q[:,0]>-.001]; B=q[q[:,0]<.001]; zz=np.unique(np.round(q[:,2],3)); A=A[A[:,2].argsort()]; B=B[B[:,2].argsort()]
+        g=lambda Q,w:np.array([np.interp(w,Q[:,2],Q[:,0]),h,w])
+        for a,b in zip(zz[:-1],zz[1:]): ucgen([g(A,a),g(B,a),g(B,b)],(0,yn,0),0,kay); ucgen([g(A,a),g(B,b),g(A,b)],(0,yn,0),0,kay)
+        print('  yuva',h,len(zz),'nokta')
+    for k in S: S[k]=np.concatenate([S[k],np.array(yeni[k])])
+    del S['_T']; return S,np.r_[no,np.array(yno,int)]
 def yap(ad):
     b=open(U+ad+'.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; g=json.loads(b[20:20+n]); B=b[28+n:]
     def acc(k):
         a=g['accessors'][k]; v=g['bufferViews'][a['bufferView']]; d=np.dtype(DT[a['componentType']]); c=NC[a['type']]; return np.ndarray((a['count'],c),d,B,v.get('byteOffset',0)+a.get('byteOffset',0),(v.get('byteStride',0) or d.itemsize*c,d.itemsize)).copy()
+    acc0=acc; ust={}; acc=lambda k:ust[k].copy() if k in ust else acc0(k); kesik=g['asset'].get('extras',{}).get('kesik')
+    if ad=='kargo' and not kesik:
+        p=[p for nd in g['nodes'] if nd.get('name')=='govde' for p in g['meshes'][nd['mesh']]['primitives']][0]; ix=acc0(p['indices']).ravel().astype(int).reshape(-1,3); A={s:acc0(k) for s,k in p['attributes'].items()}; say=len(ix); S,no_=kargo_kes({s:a[ix] for s,a in A.items()}); S['_ZONE'][...,2]=no_[:,None]; H=[]
+        nn=S['NORMAL'][...,:3]; nn*=127/(np.linalg.norm(nn,axis=2,keepdims=True)+1e-9)
+        for s_ in S: v=S[s_].reshape(-1,S[s_].shape[2]); S[s_]=(v if A[s_].dtype.kind=='f' else np.rint(v)).astype(A[s_].dtype); H.append(np.ascontiguousarray(S[s_]).view('u1').reshape(len(v),-1))
+        _,f,iv=np.unique(np.concatenate(H,1),axis=0,return_index=True,return_inverse=True); sr=np.argsort(f,kind='stable'); rk=np.empty(len(sr),int); rk[sr]=np.arange(len(sr)); f=f[sr]
+        for s_,k in p['attributes'].items(): ust[k]=S[s_][f]
+        ust[p['indices']]=rk[iv.ravel()][:,None]; g['asset'].setdefault('extras',{})['kesik']=1; print('  ucgen',say,'->',len(no_))
     veri={}; PR=[p for nd in g['nodes'] if nd.get('name')=='govde' for p in g['meshes'][nd['mesh']]['primitives']]
     Vs=[]; yer=[]; Zt=[]
     for i,p in enumerate(PR):
         P=acc(p['attributes']['POSITION']).astype(float); Z=acc(p['attributes']['_ZONE']); ix=acc(p['indices']).ravel().astype(int).reshape(-1,3); m=np.flatnonzero(np.isin(Z[ix[:,0],0],ZON.get(ad,(1,2,4)))); Vs.append(P[ix[m]]); Zt.append(Z[ix[m,0],0]); yer+=[(i,t) for t in m]
     V=np.concatenate(Vs); Zt=np.concatenate(Zt); l,inv=bilesen(V); no=np.zeros(len(V),int); kos=np.ones((len(V),3),bool); ters=np.zeros(len(V),bool); BL={y:bol(V,Zt,y) for y in(1,-1)} if ad=='dev' else {}
     kutu={k:(V[l==k].reshape(-1,3).min(0),V[l==k].reshape(-1,3).max(0)) for k in np.unique(l)}
-    for pn,sur,der,ky,kz,pay,ust,L in T[ad]:
+    if ad=='kargo': no=np.concatenate([acc(p['attributes']['_ZONE'])[acc(p['indices']).ravel().astype(int).reshape(-1,3)[:,0],2] for p in PR])[[t+sum(g['accessors'][PR[j]['indices']]['count']//3 if PR[j]['indices'] not in ust else len(ust[PR[j]['indices']])//3 for j in range(i)) for i,t in yer]].astype(int)
+    for pn,sur,der,ky,kz,pay,ustte,L in T[ad]:
         for k0 in L:
+            if k0=='kes': continue
             if k0[0]=='bol':
                 for yan in(1,-1): d,m=BL[yan][k0[1]]; assert not no[d].any(),k0; no[d]=pn; print('  bol',pn,k0[1],yan,len(d)); m is not None and kos.__setitem__(d,m)
                 continue
@@ -156,10 +272,10 @@ def yap(ad):
                 m=l==k
                 if not no[m].any() and m.sum()<=6 and set(inv[m].ravel())<=s: no[m]=pn
     har=[]
-    for pn,sur,der,ky,kz,pay,ust,L in T[ad]:
-        q=V[no==pn]; kir=pay==-2; pay=pay if pay>0 else q[...,2].max()-sp(abs(q[...,0]).max()-.45); q=q if sur=='istikamet' else q[q[...,0].mean(1)>0]; o,e=mentese(q,1 if sur=='istikamet' else 0,pay,ust)
+    for pn,sur,der,ky,kz,pay,ustte,L in T[ad]:
+        q=V[no==pn]; kir=pay==-2; pay=pay if pay>0 else q[...,2].max()-sp(abs(q[...,0]).max()-.45); q=q if sur=='istikamet' else q[q[...,0].mean(1)>0]; o,e=mentese(q,1 if sur=='istikamet' else 0,pay,ustte)
         if kir:   # menteşe arka kiriş boyunca: kapağın ön kenarının iki ucu
-            w=q.reshape(-1,3); w=w[abs(w[:,2]-sp(w[:,0]))<.05]; ucu=lambda x:max(w[abs(w[:,0]-x)<.06],key=lambda t:t[1]); o=ucu(w[:,0].min()); e=ucu(w[:,0].max())-o; e/=np.linalg.norm(e)
+            w=q.reshape(-1,3); w=w[abs(w[:,2]-(kl('flap',w[:,0]) if ad=='kargo' else sp(w[:,0])))<.05]; ucu=lambda x:max(w[abs(w[:,0]-x)<.06],key=lambda t:t[1]); o=ucu(w[:,0].min()); e=ucu(w[:,0].max())-o; e/=np.linalg.norm(e)
         if sur!='istikamet' and np.ptp(q[...,0])<1.1: e=np.array([1.,0,0])   # dar kapak: ekseni düz
         har.append([pn,sur,der,ky,kz,*[round(float(x),4) for x in(*o,*e)]]); print(pn,sur,(no==pn).sum(),'ucgen, mentese',np.round(o,2),np.round(e,3))
     # köşeleri parça numarasına göre ayır, tamponu yeniden yaz

@@ -1,6 +1,6 @@
 # Uçak modelleri
 
-Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve GNU GPL sürüm 2 ile lisanslıdır (`LICENSE-GPL2.txt`). Değişiklikler (20 Aralık 2026): glTF 2.0'a çevrildi, iç mekân ve silah parçaları çıkarıldı, gerçek havayolu işaretleri silindi, iniş takımları eklendi, gölge ve boya bölgeleri işlendi. Hareketli yüzeyler (flap, kanatçık, dümen) `araclar/ucak/hareketli.py` ile işaretlendi (dargovde, genisgovde, dev); dev ön kenar kabuğunun yüz yönü düzeltildi. Çeviri betikleri `araclar/` klasöründedir.
+Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve GNU GPL sürüm 2 ile lisanslıdır (`LICENSE-GPL2.txt`). Değişiklikler (20 Aralık 2026): glTF 2.0'a çevrildi, iç mekân ve silah parçaları çıkarıldı, gerçek havayolu işaretleri silindi, iniş takımları eklendi, gölge ve boya bölgeleri işlendi. Hareketli yüzeyler (flap, kanatçık, dümen) `araclar/ucak/hareketli.py` ile işaretlendi (dargovde, genisgovde, dev, kargo, isjeti); kargo kaplaması menteşe çizgilerinden kesildi; dev ön kenar kabuğunun yüz yönü düzeltildi. Çeviri betikleri `araclar/` klasöründedir.
 
 | Dosya | Kaynak |
 | --- | --- |
