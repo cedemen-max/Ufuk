@@ -241,6 +241,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Havaalanı dışı:** İnişten sonra havaalanı dışında taksi yapılamaz.
 - Helikopter, deniz uçağı ve otopilot bu kuraldan muaftır.
 
+- **Pist geometrisi (`runwaysFrom`, `airport.js`):** Harita pistleri hem çizgi hem alan olarak, karo sınırlarında kesik verir. Eksen çizgiden, genişlik alandan alınır; alanın yönü köşelerden değil uzun kenarlardan okunur (`pistAlani`). Alanın çevre çizgileri atılır, üst üste binen ya da yanına çizilmiş kopyalar elenir (`pistUst`, `pistYan`). Değiştirirsen `t107.py` çalıştır.
+
 ### 7.6 Dokunmatik, eğim, ekran yönü, ekranı açık tutma
 - **Kol ve gaz:** `grab()` her öğede kendi `pointerId`'sini izler; kol ve gaz aynı anda kullanılabilir.
 - **Çoklu dokunuş:**
@@ -291,6 +293,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t104.py iz\|duman\|yansima [uçak]` | Uçuş efektleri; `e_<ad>_<uçak>.png` kolajı | iz: 5000 m `false`, 11000 m `true`, kokpit ve ana ekranda `false`; duman: `sonunda bulut 0`, akıcı `False` |
 | `t105.py bak\|ucus\|elle` | Hareketli kanatlar; `bak` → `k_<uçak>.png` kolajı | ucus: kalkışta `flap 0.3`, seyirde `0`, inişte `flap 1 ... fren 1`; elle: sağa/sola ters işaretli |
 | `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
+| `t107.py [bak CYYT,VAID]` | Pist geometrisi; gerçek haritadan zor örnekler (`pist_ornek.json`) | `sorunsuz 10` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

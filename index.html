@@ -570,14 +570,44 @@ function mkRunway(a,A,B,ref,w,hard){              // A→B, metre
   if (r1&&/^\d/.test(r1)) { if (!r2) r2=String((parseInt(r1)+17)%36+1).padStart(2,'0'); if (Math.cos(parseInt(r1)*10*D2R-hdg)<0) [r1,r2]=[r2,r1]; } else { r1=num(hdg); r2=num(hdg+Math.PI); }
   return {A,B,u,len,hdg,w:w||rwWidth(len),id:[r1,r2],hard,pa:frM(a,A),pb:frM(a,B)};
 }
+/* Pist alanları karo sınırında kesilmiş gelir; yönü köşelerden değil, uzun kenarlardan okunur.
+   Dönen: {u: yön, m: orta nokta, lo, hi: boyuna uçlar, w: genişlik} ya da null */
+function pistAlani(p){
+  const n=p.length, e=[]; for (let i=0;i<n;i++) { const d=V2.sub(p[(i+1)%n],p[i]), l=V2.len(d); if (l>1) e.push({a:p[i],d,l}); } if (e.length<3) return null;
+  let u=null, en=0; for (const x of e) { const k=[x.d[0]/x.l,x.d[1]/x.l]; let t=0; for (const y of e) if (Math.abs(V2.cr(k,y.d))<.035*y.l) t+=y.l; if (t>en) { en=t; u=k; } }
+  let s=[0,0]; for (const x of e) if (Math.abs(V2.cr(u,x.d))<.035*x.l) s=V2.add(s,x.d,Math.sign(V2.dot(u,x.d))); u=V2.unit(s);
+  const pr=p.map(q=>V2.dot(q,u)), lo=Math.min(...pr), hi=Math.max(...pr), yan=[0,0], uz=[0,0];   // genişlik: karşılıklı uzun kenarların arası
+  let c0=0, tl=0; for (const x of e) if (Math.abs(V2.cr(u,x.d))<.035*x.l) { c0+=V2.cr(u,V2.add(x.a,x.d,.5))*x.l; tl+=x.l; } c0/=tl;
+  for (const x of e) if (Math.abs(V2.cr(u,x.d))<.035*x.l) { const c=V2.cr(u,V2.add(x.a,x.d,.5)), k=c<c0?0:1; yan[k]+=c*x.l; uz[k]+=x.l; }
+  const iki=uz[0]>30&&uz[1]>30, c1=iki?yan[0]/uz[0]:c0, c2=iki?yan[1]/uz[1]:c0; return {u,lo,hi,c:(c1+c2)/2,w:c2-c1,l:Math.min(uz[0],uz[1])};
+}
+/* iki pistin ne kadarı üst üste (küçüğünün oranı) */
+function pistUst(r,s){
+  const n=[-s.u[1],s.u[0]]; let t=0; const N=24; for (let i=0;i<N;i++) for (const k of [-.33,0,.33]) { const p=V2.add(V2.add(s.A,s.u,s.len*(i+.5)/N),n,s.w*k), d=V2.sub(p,r.A), al=V2.dot(d,r.u); if (al>-5&&al<r.len+5&&Math.abs(V2.cr(r.u,d))<r.w/2+2) t++; } return t/(N*3);
+}
+/* r, s pistinin yanına çizilmiş kopyası mı: kenar çizgisi ya da aynı adla ikinci çizim */
+function pistYan(s,r){
+  const d=V2.sub(V2.add(r.A,r.u,r.len/2),s.A), k=V2.dot(d,s.u), y=Math.abs(V2.cr(s.u,d)), ac=Math.abs(V2.cr(s.u,r.u)), ayni=r.rf&&s.rf&&r.id.slice().sort().join()===s.id.slice().sort().join();
+  return k>0&&k<s.len&&(ayni?ac<.26&&y<60:ac<.12&&y<(s.w+r.w)/2+(r.rf?0:8));
+}
 function runwaysFrom(a,raw){
-  const segs=[]; for (const f of raw) if (f.c==='runway') { if (f.t===2) segs.push({p:[f.p[0],f.p[f.p.length-1]],all:f.p,ref:f.ref}); else if (f.t===3&&f.p.length>3) { let m=[0,0]; f.p.forEach(q=>m=V2.add(m,q,1/f.p.length)); let xx=0,yy=0,xy=0; for (const q of f.p) { const d=V2.sub(q,m); xx+=d[0]*d[0]; yy+=d[1]*d[1]; xy+=d[0]*d[1]; } const th=.5*Math.atan2(2*xy,xx-yy), u=[Math.cos(th),Math.sin(th)], pr=f.p.map(q=>V2.dot(V2.sub(q,m),u)), w=f.p.map(q=>Math.abs(V2.cr(u,V2.sub(q,m)))); const lo=Math.min(...pr),hi=Math.max(...pr); if (hi-lo>200) segs.push({p:[V2.add(m,u,lo),V2.add(m,u,hi)],all:[V2.add(m,u,lo),V2.add(m,u,hi)],ref:f.ref,poly:1,w:Math.max(...w)*2}); } }
-  let gr=[], src=segs; for (let pass=0;pass<6;pass++) { const before=src.length; gr=[]; src.sort((x,y)=>(x.poly||0)-(y.poly||0)||V2.dist(...y.p)-V2.dist(...x.p));
-  for (const s of src) { const us=V2.unit(V2.sub(s.p[1],s.p[0])); if (V2.dist(...s.p)<15) continue; let hit=null;
-    for (const g of gr) { const u=V2.unit(V2.sub(g.B,g.A)), L=V2.dist(g.A,g.B), c=s.p.map(q=>{const d=V2.sub(q,g.A);return [V2.dot(d,u),V2.cr(u,d)];}); const lat=Math.max(Math.abs(c[0][1]),Math.abs(c[1][1])), lo=Math.min(c[0][0],c[1][0]), hi=Math.max(c[0][0],c[1][0]); if (Math.abs(V2.cr(u,us))<.06&&lat<(s.poly?40:18+Math.max(0,-lo,hi-L)*.02)&&lo<L+260&&hi>-260) { hit=[g,u,lo,hi,L,c]; break; } }
-    if (hit) { const [g,u,lo,hi,L]=hit; if (s.poly) { g.w=g.w||clamp(s.w,12,75); continue; } g.w=g.w||s.w||0; if (lo<0) g.A=s.p[0][0]===undefined?g.A:(V2.dot(V2.sub(s.p[0],g.A),u)<V2.dot(V2.sub(s.p[1],g.A),u)?s.p[0]:s.p[1]); if (hi>L) g.B=V2.dot(V2.sub(s.p[0],g.B),u)>V2.dot(V2.sub(s.p[1],g.B),u)?s.p[0]:s.p[1]; g.ref=g.ref||s.ref; } else gr.push({A:s.p[0],B:s.p[1],ref:s.ref,w:s.poly?clamp(s.w,12,75):s.w||0}); }
-  if (gr.length===before) break; src=gr.map(g=>({p:[g.A,g.B],ref:g.ref,w:g.w})); }   // aradaki parça sonradan eklenince kalanları da birleştir
-  return gr.map(g=>mkRunway(a,g.A,g.B,g.ref,g.w,true)).filter(r=>r.len>250).sort((x,y)=>y.len-x.len);
+  const cz=[], al=[], cev=raw.filter(f=>f.c==='runway'&&f.t===3), uzak=(p,a,b)=>{ const d=V2.sub(b,a), t=clamp(V2.dot(V2.sub(p,a),d)/(V2.dot(d,d)||1),0,1); return V2.dist(p,V2.add(a,d,t)); };
+  /* harita, alanın çevresini ayrıca çizgi olarak da verir: bunlar pist ekseni değildir */
+  const kenar=l=>{ const P=[]; l.forEach((p,i)=>{ P.push(p); if (i) P.push(V2.add(V2.add([0,0],p,.5),l[i-1],.5)); }); return cev.some(f=>P.every(p=>f.p.some((q,i)=>uzak(p,q,f.p[(i+1)%f.p.length])<2.5))); };
+  for (const f of raw) if (f.c==='runway') { if (f.t===2) { if (kenar(f.p)) continue; for (let i=0,j=1;j<f.p.length;j++) if (j===f.p.length-1||Math.abs(V2.cr(V2.unit(V2.sub(f.p[j],f.p[i])),V2.unit(V2.sub(f.p[j+1],f.p[j]))))>.09) { cz.push({A:f.p[i],B:f.p[j],ref:f.ref}); i=j; } } else if (f.t===3&&f.p.length>3) { const q=pistAlani(f.p); if (q) al.push({...q,ref:f.ref}); } }
+  /* aynı doğru üstündeki parçaları uç uca ekle */
+  const birles=(L,pay)=>{ let gr=L; for (let tur=0;tur<8;tur++) { const src=gr.sort((x,y)=>V2.dist(y.A,y.B)-V2.dist(x.A,x.B)), once=src.length; gr=[]; for (const s of src) { const ls=V2.dist(s.A,s.B); if (ls<3) continue; const us=V2.unit(V2.sub(s.B,s.A)); let g=null; for (const h of gr) { const u=V2.unit(V2.sub(h.B,h.A)), L=V2.dist(h.A,h.B), c=[s.A,s.B].map(q=>{ const d=V2.sub(q,h.A); return [V2.dot(d,u),V2.cr(u,d)]; }), lo=Math.min(c[0][0],c[1][0]), hi=Math.max(c[0][0],c[1][0]); if (h.ref&&s.ref&&h.ref!==s.ref&&(lo>L-30||hi<30)&&Math.abs(V2.cr(u,us))>.02) continue;
+      if ((ls<60||Math.abs(V2.cr(u,us))<.05)&&Math.max(Math.abs(c[0][1]),Math.abs(c[1][1]))<pay(h,s)+Math.max(0,-lo,hi-L)*.02&&lo<L+(h.ref&&h.ref===s.ref?700:200)&&hi>-(h.ref&&h.ref===s.ref?700:200)) { g=h; if (lo<0) h.A=c[0][0]<c[1][0]?s.A:s.B; if (hi>L) h.B=c[0][0]>c[1][0]?s.A:s.B; h.ref=h.ref||s.ref; h.gl=(h.gl||0)+(s.gl||0); h.wt=(h.wt||0)+(s.wt||0); break; } }
+    if (!g) gr.push({...s}); } if (gr.length===once) break; } return gr; };
+  const gr=birles(cz,()=>18);
+  /* çizgisi olan pistin alanı yalnız genişlik verir; çizgisiz alan kendi pistini kurar */
+  const bos=[]; for (const q of al) { let g=null; for (const h of gr) { const u=V2.unit(V2.sub(h.B,h.A)), L=V2.dist(h.A,h.B); if (L<150&&!h.ref) continue; const n=[-q.u[1],q.u[0]], m=V2.add(V2.add([0,0],q.u,(q.lo+q.hi)/2),n,q.c), d=V2.sub(m,h.A), k=V2.dot(d,u); if (Math.abs(V2.cr(u,d))<Math.max(25,q.w*.6)&&k>-(q.hi-q.lo)/2-150&&k<L+(q.hi-q.lo)/2+150&&(Math.abs(V2.cr(u,q.u))<.05||q.hi-q.lo<250||q.l<120)) { g=h; if (Math.abs(V2.cr(u,q.u))<.05&&q.l>30&&q.w>5&&q.w<90) { g.gl=(g.gl||0)+q.l; g.wt=(g.wt||0)+q.l*q.w; g.kc=(g.kc||0)+q.l*V2.cr(u,d); } break; } }
+    if (!g&&q.w>5&&q.w<130&&q.l>30&&(q.ref||!gr.some(h=>h.ref))) { const n=[-q.u[1],q.u[0]], P=t=>V2.add(V2.add([0,0],q.u,t),n,q.c); bos.push({A:P(q.lo),B:P(q.hi),ref:q.ref,gl:q.l,wt:q.l*q.w}); } }
+  for (const g of gr) if (g.gl>300) { const k=g.kc/g.gl; if (Math.abs(k)>4&&Math.abs(k)<45) { const u=V2.unit(V2.sub(g.B,g.A)), n=[-u[1],u[0]]; g.A=V2.add(g.A,n,k); g.B=V2.add(g.B,n,k); } }   // çizgi pistin kenarından geçiyorsa alanın ortasına al
+  const R=[...gr.map(g=>({...g,cz:1})),...birles(bos,(h,s)=>Math.max(12,h.wt/h.gl*.4))].map(g=>Object.assign(mkRunway(a,g.A,g.B,g.ref,g.gl?clamp(g.wt/g.gl,12,61):a.t==='L'&&g.ref&&V2.dist(g.A,g.B)>1200?Math.max(45,rwWidth(V2.dist(g.A,g.B))):0,true),{cz:g.cz||0,rf:g.ref?1:0})).filter(r=>r.len>250);
+  /* üst üste binen kopyaları at: çizgili, adı olan ve uzun olan kalır */
+  R.sort((x,y)=>y.cz-x.cz||y.rf-x.rf||y.len-x.len); const son=[]; for (const r of R) if (!son.some(s=>Math.max(pistUst(s,r),pistUst(r,s))>.3||pistYan(s,r))) son.push(r);
+  return son.sort((x,y)=>y.len-x.len);
 }
 /* taksi ağı: parçaları kesişimlerden böl, 2,5 m içindeki uçları birleştir */
 function taxiGraph(raw,rws){
@@ -998,7 +1028,7 @@ function runwayLayer(I){
   const prov={tileWidth:256,tileHeight:256,minimumLevel:0,maximumLevel:20,tilingScheme:new C.WebMercatorTilingScheme(),rectangle:new C.Rectangle(sw.lon,sw.lat,ne.lon,ne.lat),tileDiscardPolicy:undefined,errorEvent:new C.Event(),credit:new C.Credit('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, OpenFreeMap',true),proxy:undefined,hasAlphaChannel:true,ready:true,getTileCredits(){},pickFeatures(){},
     requestImage(x,y,z){ const n=2**z; if (z<11) { if (!blank) { blank=document.createElement('canvas'); blank.width=blank.height=256; blank.getContext('2d'); } return Promise.resolve(blank); } const cv=document.createElement('canvas'); cv.width=cv.height=256; const g=cv.getContext('2d'), k=256*n/(2*Math.PI*RE*Math.cos(a.lat)), pad=14*k/256/n;
       if (z>=13) { g.lineJoin='round'; g.lineCap='round'; const P=new Path2D(); let any=false; const x0=x/n-tw/(2*Math.PI*RE),x1=(x+1)/n+tw/(2*Math.PI*RE),y0=y/n-tw/(2*Math.PI*RE),y1=(y+1)/n+tw/(2*Math.PI*RE); for (const f of I.lines) { if (f.b[0]>x1+1e-6||f.b[1]<x0-1e-6||f.b[2]>y1+1e-6||f.b[3]<y0-1e-6) continue; any=true; f.m.forEach((m,i)=>{ const X=(m[0]*n-x)*256, Y=(m[1]*n-y)*256; if (i) P.lineTo(X,Y); else P.moveTo(X,Y); }); } if (any) { g.strokeStyle='rgba(86,90,93,.62)'; g.lineWidth=Math.max(1,tw*k); g.stroke(P); if (k>.45) { g.strokeStyle='rgba(244,196,36,.95)'; g.lineWidth=Math.max(.9,.35*k); g.stroke(P); } } }
-      for (const r of I.rws) { const c=frM(a,V2.add(r.A,r.u,r.len/2)), X=((c.lon/(2*Math.PI)+.5)*n-x)*256, Y=(mercY(c.lat)*n-y)*256, R=(r.len/2+60)*k; if (X<-R||X>256+R||Y<-R||Y>256+R) continue; g.save(); g.translate(X,Y); g.rotate(Math.atan2(-r.u[1],r.u[0])); g.scale(k,k); paintRunway(g,r,k); g.restore(); }
+      for (const r of [...I.rws].reverse()) { const c=frM(a,V2.add(r.A,r.u,r.len/2)), X=((c.lon/(2*Math.PI)+.5)*n-x)*256, Y=(mercY(c.lat)*n-y)*256, R=(r.len/2+60)*k; if (X<-R||X>256+R||Y<-R||Y>256+R) continue; g.save(); g.translate(X,Y); g.rotate(Math.atan2(-r.u[1],r.u[0])); g.scale(k,k); paintRunway(g,r,k); g.restore(); }
       return Promise.resolve(cv); } };
   I.layer=scene.globe.imageryLayers.addImageryProvider(prov); I.layer.brightness=lerp(1,.5,NIGHT.d); shown.push(I); while (shown.length>4) { const o=shown.shift(); if (F&&(o.a===F.from||o.a===F.to)) { shown.push(o); if (shown.length>6) break; continue; } dropAirport(o); }
 }
