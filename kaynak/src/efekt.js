@@ -68,7 +68,7 @@ function kanatTick(dt){
     const in_=!k.kalk&&!F.ground&&(F.phase==='final'||(F.tk&&F.gc>0));   // iniş hazırlığı: teker açıldı ya da son yaklaşma
     const fl=F.ground?(F.landed?(F.v>14?1:0):.3):k.kalk?.3:in_?(F.v<vr*1.3||agl<250?1:F.v<vr*1.7?.6:.3):0;
     k.fl=git(k.fl,fl,.11); k.sl=git(k.sl,fl>0||k.fl>.06?1:0,.22);
-    const fren=F.ground?(F.landed&&F.v>14&&k.yt>.35?1:0):!in_&&agl>500&&F.vs<-2&&k.a<-.55&&(F.auto||F.thr<.12)?.42:0; k.sp=git(k.sp,fren,F.ground?1.3:.5);
+    const fren=F.ground?(F.landed&&F.v>14&&k.yt>.35?1:0):P.id==='planor'&&in_&&agl<400?.6:!in_&&agl>500&&F.vs<-2&&k.a<-.55&&(F.auto||F.thr<.12)?.42:0; k.sp=git(k.sp,fren,F.ground?1.3:.5);
     k.ai=yum(k.ai,F.ground?-x*.5:clamp(-dr*6-x*.45,-1,1),7);   // + sola yatış
     k.el=yum(k.el,F.ground?(F.rot?.75:F.landed?0:y*.6):clamp(dp*9+y*.4+(F.flare?.25:0)-k.fl*.08,-1,1),6);   // + burun yukarı
     k.ru=yum(k.ru,F.ground?clamp(dh*2.2,-1,1):clamp(dr*1.2,-.35,.35),5);   // + sağa
