@@ -6,6 +6,8 @@ Elle uçarken iniş takımı oyuncudadır: inmeden önce Teker düğmesiyle teke
 
 Görünüm düğmesinden kokpit (her uçak tipine Blender ile yaptığımız ayrı 3B kokpit ve canlı göstergeler), teker kamerası, pencere ve kuşbakışı seçilir. Uçak sesleri cihazda anında üretilir; ayarlardan kapatılabilir. Telefonda Kumanda ayarından ya da kolun yanındaki düğmeden eğimle uçulur.
 
+Uçak listesinin sonunda Uluslararası Uzay İstasyonu (ISS) da var: güncel yörünge verisiyle o an gerçekte neredeyse orada görünür ve Dünya'nın çevresinde durmadan döner. Dışarıdan, kubbe penceresinden, kiriş kamerasından ya da kuşbakışı izlenir; karanlık yarıda şehir ışıkları yanar.
+
 Ticari olmayan kişisel bir projedir.
 
 ## Kaynaklar
@@ -19,6 +21,7 @@ Ticari olmayan kişisel bir projedir.
 - Yakın plan görüntü: Esri World Imagery (Esri, Vantor, Earthstar Geographics ve GIS User Community)
 - Arazi yüksekliği: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - Yedek harita: NASA Blue Marble
+- Uzay istasyonunun yörünge verisi: [CelesTrak](https://celestrak.org), yedekte [Where the ISS at?](https://wheretheiss.at) ve [TLE API](https://tle.ivanstanojevic.me). İstasyonun 3B modeli bizim çizimimizdir
 - 3B motor: [CesiumJS](https://cesium.com/platform/cesiumjs/) (Apache 2.0)
 
 Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.

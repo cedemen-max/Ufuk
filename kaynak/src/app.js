@@ -119,12 +119,13 @@ const COKTU=(()=>{ let v=null; try { v=localStorage.getItem('ufuk.acik'); } catc
   if (v&&opt.q!=='1') { opt.q='1'; store.set('opt',opt); setTimeout(()=>toast('Sayfa geçen sefer kapandı; görüntüyü "Akıcı" kalitede açtım. Ayarlar → Görüntü kalitesi bölümünden değiştirebilirsin.',7000),3500); return true; }
   return false; })();
 const DOKUNMA=matchMedia('(pointer:coarse)').matches;
-const sel = {from:null,to:null,plane:PLANES.find(p=>p.id===store.get('plane','dargovde'))||PLANES[0],mode:store.get('mode','pist')};
+const UCAKLAR=window.LOCAL_TILES?PLANES:[...PLANES,ISSP];   // uzay istasyonu yalnız seçim listesinde; uçuş kodu PLANES ile çalışır
+const sel = {from:null,to:null,plane:UCAKLAR.find(p=>p.id===store.get('plane','dargovde'))||PLANES[0],mode:store.get('mode','pist')};
 const LIV=store.get('renk',{}), livery=P=>{ const [b,t]=renkler(P); return {...P,col:[b,t,mixHex(b,'#e6eaee')]}; }, mixHex=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)*2+parseInt(b.slice(i,i+2),16))/3).toString(16).padStart(2,'0')).join('');
 /*STUDYO*/
 let C=null, W=null, scene=null, layers={}, gTiles=null, live=null, ready=false;
 let F=null;                                    // uçuş
-const view={mode:0,yaw:0,pitch:0,zoom:1,hdg:0,idle:0}, VIEWS=['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş'], VSIRA=[0,1,5,4,2,3], WARPS=[1,3,5,10,20,60,200];
+const view={mode:0,yaw:0,pitch:0,zoom:1,hdg:0,idle:0}, VIEWS=['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası'], VSIRA=[0,1,5,4,2,3], gorSira=()=>F&&F.uzay?UZ_SIRA:VSIRA, gorAd=i=>F&&F.uzay?UZ_AD[i]:VIEWS[i], WARPS=[1,3,5,10,20,60,200];
 const input={x:0,y:0,kx:0,ky:0,kt:0,tx:0,ty:0};
 
 /* ---------- dünya ---------- */
@@ -161,7 +162,7 @@ async function boot(){
   scene.preUpdate.addEventListener(tick);
   new ResizeObserver(()=>W.resize()).observe($('globe'));
   if (live&&HT._createMeshSync) araziIsci(HT,asilOrgu,merc);
-  ready=true; $('fly').disabled=false; $('fly').textContent='Uç'; homeInfo(); homeView(true);
+  ready=true; if (sel.plane.uzay) uzSec(); $('fly').disabled=false; $('fly').textContent='Uç'; homeInfo(); homeView(true);
 }
 /* çözünürlük kare hızına göre kendini ayarlar: cihaz yetişiyorsa keskin, zorlanırsa akıcı */
 const KAL={s:0,tavan:9,ort:.02,t:0,sse:1.2,hed:.0285,kap:0,son:0,ak:.0167};
@@ -190,7 +191,7 @@ async function applyImg(quiet){
     } catch (e) { const s=e&&(e.statusCode||(e.cause&&e.cause.statusCode)); toast(s===403?'Google bu hesaba 3B karoları vermiyor. Cesium ion anahtarını dene.':s===401?'Anahtar kabul edilmedi.':'Google 3B açılamadı.',6000); opt.img='oto'; store.set('opt',opt); paintSet(); }
     gBusy=false;
   }
-  const on=opt.img==='google'&&!!gTiles; if (gTiles) gTiles.show=on; scene.globe.show=!on; if (scene.skyAtmosphere) scene.skyAtmosphere.show=true;
+  const on=opt.img==='google'&&!!gTiles&&!(F&&F.uzay); if (gTiles) gTiles.show=on; scene.globe.show=!on; if (scene.skyAtmosphere) scene.skyAtmosphere.show=true;
 }
 const isG = () => !!(gTiles&&gTiles.show);
 function blend(agl){                              // yükseklikte bulutsuz mozaik, yakında en keskin görüntü
@@ -222,17 +223,18 @@ function drawArc(a,b,lift){
   arc.add({positions:pp,width:4,material:C.Material.fromType('Color',{color:C.Color.fromCssColorString('#ff5a14')})});
 }
 function homeMarks(){
-  if (!ready) return; pts.removeAll(); labs.removeAll();
+  if (!ready) return; pts.removeAll(); labs.removeAll(); if (sel.plane.uzay&&UZ.y) { uzAnaYol(); return; }
   for (const a of [sel.from,sel.to]) if (a) { pts.add({position:v3(a,a.el+300),pixelSize:13,color:C.Color.fromCssColorString('#ff5a14'),outlineColor:C.Color.WHITE,outlineWidth:3,disableDepthTestDistance:2e6}); const l=label(a,a.code,true); l.disableDepthTestDistance=2e6; l.position=v3(a,a.el+300); }
   drawArc(sel.from,sel.to,.06);
 }
 const home={lat:.6,lon:.5,r:1.6e7,tlat:.6,tlon:.5,tr:1.6e7,spin:true,drag:0};
 function homeView(jump){
-  homeMarks(); const a=sel.from,b=sel.to; home.spin=!a&&!b;
+  homeMarks(); const a=sel.from,b=sel.to; home.spin=!a&&!b; home.izle=0; if (sel.plane.uzay) { home.spin=false; home.izle=1; home.tr=innerWidth<820?2.3e7:1.5e7; if (jump) home.r=home.tr*1.25; return; }
   if (a||b) { const m=a&&b?dest(a,course(a,b),dist(a,b)/2):a||b, d=a&&b?dist(a,b):6e5; home.tlat=clamp(m.lat,-1.35,1.35); home.tlon=m.lon; const vis=innerWidth<820?Math.min(innerWidth,innerHeight*.3)/innerHeight:Math.min(innerWidth-470,innerHeight)/innerHeight; home.tr=clamp(d*(innerWidth<820?1.45:1.75)/vis/1.15,4e5,2.1e7); }
   if (jump) { home.lat=home.tlat; home.lon=home.tlon+.35; home.r=home.tr*1.25; }
 }
 function homeTick(dt){
+  uzAna(dt);
   if (home.spin&&!home.drag) home.tlon=wrap(home.tlon+dt*.04); const k=1-Math.exp(-dt*3);
   home.lat+=(home.tlat-home.lat)*k; home.lon+=wrap(home.tlon-home.lon)*k; home.r*=Math.exp(Math.log(home.tr/home.r)*k);
   const wide=innerWidth>=820, cam=scene.camera; cam.setView({destination:C.Cartesian3.fromRadians(home.lon,home.lat,home.r),orientation:{heading:0,pitch:-Math.PI/2,roll:0}});
@@ -442,6 +444,7 @@ function tick(){
   const now=performance.now(), ham=Math.min(.1,(now-last)/1000||.016); last=now; KAL.ak+=(ham-KAL.ak)*(Math.abs(ham-KAL.ak)>.012?.6:.2); const dt=KAL.ak;   // ölçüm titremesini yumuşat
   if (!F) { homeTick(dt); nightTick(dt,{lat:home.lat,lon:home.lon},2e4); binaTick(dt); if (nav) nav.show=false; return; }
   if (!F.paused) kaliteTick(ham);
+  if (F.uzay) { uzTick(dt); return; }
   if (!F.paused&&!F.over) {
     gT-=dt; if (gT<=0||F.ground||F.alt-F.gs<400) { gT=isG()?.25:.1; F.gNow=groundAt(F); }
     if (F.hold>0&&F.phase==='roll'&&F.auto&&scene.globe.show&&!scene.globe.tilesLoaded&&(F.wait=(F.wait||0)+dt)<9) F.hold=.8;   // pist görüntüsü gelmeden kalkma
@@ -498,6 +501,7 @@ function camera(dt){
 const eta=s=>{ if (!isFinite(s)) return ''; s=Math.max(0,s); const h=Math.floor(s/3600), m=Math.round(s%3600/60); return h?`${h} sa ${m} dk`:m<1?'1 dk':`${m} dk`; };
 const km=d=>opt.unit==='m'?(d<10000?(d/1000).toFixed(1).replace('.',','):n0(d/1000))+' km':n0(d/1852)+' nm';
 function hud(){
+  if (F.uzay) return uzHud();
   tekerBoya();
   const m=opt.unit==='m', agl=Math.max(0,F.alt-F.gs-F.b.ground), hd=((F.hdg*R2D)%360+360)%360;
   $('iS').textContent=n0(m?F.v*3.6:F.v/KT); $('uS').textContent=m?'km/sa':'knot'; const A=F.ground?0:(agl<900?agl:F.alt); $('iA').textContent=n0(m?A:A/.3048); $('uA').textContent=(m?'m ':'ft ')+(agl<900?'yerden':'yükseklik');
@@ -526,7 +530,7 @@ function mini(){
   const cv=$('mini'); if (!F||!cv.offsetWidth) return; const r=2, w=cv.offsetWidth*r, h=cv.offsetHeight*r; if (cv.width!==w||cv.height!==h) { cv.width=w; cv.height=h; } const g=cv.getContext('2d');
   /* rotayı sığdıran temel yakınlık */
   const N=96, crs=F.to?course(F.from,F.to):0, R=[]; if (F.to) for (let i=0,x0=null;i<=N;i++) { const q=dest(F.from,crs,F.total*i/N); let x=q.lon/(2*Math.PI)+.5; if (x0!==null) x=x0+((x-x0+1.5)%1-.5); x0=x; R.push([x,mercY(q.lat)]); }
-  let base=5.2+Math.log2(w/420), cx, cy; const px=F.lon/(2*Math.PI)+.5, py=mercY(F.lat);
+  let base=F.uzay?Math.log2(w/256):5.2+Math.log2(w/420), cx, cy; const px=F.lon/(2*Math.PI)+.5, py=mercY(F.lat);
   if (R.length) { const X=R.map(p=>p[0]), Y=R.map(p=>p[1]), x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y); base=clamp(Math.log2(Math.min(w*.74/Math.max(1e-7,x1-x0),h*.7/Math.max(1e-7,y1-y0))/256),Math.log2(w/256),13); cx=(x0+x1)/2; cy=(y0+y1)/2; }
   MM.max=(live===false?7.5:15.5)-base; MM.min=Math.log2(w/256)-base; const zf=clamp(base+MM.z,base+MM.min,base+MM.max), S=256*2**zf; MM.zf=zf; if (MM.z||!R.length) { cx=px; cy=py; }
   cy=clamp(cy,h/2/S,1-h/2/S); if (S<=h) cy=.5; const sx=x=>w/2+(((x-cx+1.5)%1+1)%1-.5)*S, sy=y=>h/2+(y-cy)*S;
@@ -534,6 +538,7 @@ function mini(){
   const top=cy-h/2/S, left=cx-w/2/S;
   if (live) { const z=clamp(Math.round(zf-.35),0,14), n=2**z, s=S/n; for (let y=Math.max(0,Math.floor(top*n));y<=Math.min(n-1,Math.floor((top+h/S)*n));y++) for (let x=Math.floor(left*n);x<=Math.floor((left+w/S)*n);x++) { const t=miniTile(z,((x%n)+n)%n,y); if (t) g.drawImage(t[0],t[1],t[2],t[3],t[3],w/2+(x/n-cx)*S,h/2+(y/n-cy)*S,s+.6,s+.6); } }
   else if (mImg.complete&&mImg.width) { const iw=mImg.width, ih=mImg.height, st=4; for (let y=0;y<h;y+=st) { const a=mercLat(clamp(top+y/S,0,1)), b=mercLat(clamp(top+(y+st)/S,0,1)), v0=(.5-a/Math.PI)*ih, v1=(.5-b/Math.PI)*ih; if (v1-v0<1e-6) continue; for (let k=Math.floor(left);k<=Math.floor(left+w/S);k++) g.drawImage(mImg,0,v0,iw,v1-v0,w/2+(k-cx)*S,y,S,st+.5); } }
+  if (F.uzay) { UZ.S=S; uzMini(g,x=>x*S+w/2-cx*S,sy,w,h); }
   if (R.length) { g.lineWidth=5; g.lineJoin='round'; g.strokeStyle='#ff5a14'; g.beginPath(); for (const off of [-1,0,1]) R.forEach((p,i)=>{ const x=w/2+(p[0]+off-cx)*S, y=sy(p[1]); if (i) g.lineTo(x,y); else g.moveTo(x,y); }); g.stroke(); }
   if (zf>11.5) for (const I of shown) { if (dist(I.a,F)>2e4) continue; const T=p=>{ const q=frM(I.a,p); return [sx(q.lon/(2*Math.PI)+.5),sy(mercY(q.lat))]; }, ln=(p,c,k)=>{ g.strokeStyle=c; g.lineWidth=k; g.beginPath(); p.forEach((m,i)=>{ const q=T(m); if (i) g.lineTo(...q); else g.moveTo(...q); }); g.stroke(); }; for (const f of I.lines) { g.strokeStyle='#ffffff88'; g.lineWidth=1.5; g.beginPath(); f.m.forEach((m,i)=>{ const X=sx(m[0]), Y=sy(m[1]); if (i) g.lineTo(X,Y); else g.moveTo(X,Y); }); g.stroke(); } for (const r of I.rws) ln([r.A,r.B],'#fff',Math.max(5,r.w*S/(2*Math.PI*RE*Math.cos(I.a.lat)))); if (F.path&&F.pI===I&&F.ground) ln(F.path.p.filter((_,i)=>i%3===0),'#35ff7a',4); }
   /* yakınken çevredeki havaalanları */
@@ -545,7 +550,7 @@ function mini(){
 }
 function miniZoom(d){ MM.z=clamp(MM.z+d,Math.min(0,MM.min),Math.max(0,MM.max)); if (Math.abs(MM.z)<.04) MM.z=0; miniT=0; }
 let toT; function toast(s,ms=2600){ const t=$('toast'); if ($('hud').hidden) { $('homeInfo').textContent=s; return; } t.textContent=s; t.classList.add('on'); clearTimeout(toT); toT=setTimeout(()=>t.classList.remove('on'),ms); }
-function paintHud(){ if (!F) return; tekerBoya(); const a=$('bAuto'); a.setAttribute('aria-pressed',F.auto); a.lastElementChild.textContent=F.auto?'açık':'kapalı'; $('hud').classList.toggle('auto',F.auto); $('bView').lastElementChild.textContent=VIEWS[view.mode]; $('cabin').hidden=view.mode!==2; egimBoya(); kGoster(view.mode===1||view.mode===5); $('hud').classList.toggle('kok',view.mode===1||view.mode===5); kIsikBoya(); $('hud').classList.toggle('alt',view.mode===4); $('planeIcon').hidden=view.mode!==3||!!(F.model&&F.model._gercek); $('hud').classList.toggle('win',view.mode===2); paintThr(); hudT=0; }
+function paintHud(){ if (!F) return; tekerBoya(); const a=$('bAuto'); a.setAttribute('aria-pressed',F.auto); a.lastElementChild.textContent=F.auto?'açık':'kapalı'; $('hud').classList.toggle('auto',F.auto); $('bView').lastElementChild.textContent=gorAd(view.mode); $('cabin').hidden=view.mode!==2; egimBoya(); kGoster(view.mode===1||view.mode===5); $('hud').classList.toggle('kok',view.mode===1||view.mode===5); kIsikBoya(); $('hud').classList.toggle('alt',view.mode===4); $('planeIcon').hidden=F.uzay||view.mode!==3||!!(F.model&&F.model._gercek); $('hud').classList.toggle('win',view.mode===2); paintThr(); hudT=0; }
 function paintThr(){ $('thr').firstElementChild.style.height=F.thr*100+'%'; }
 function nearNode(I,p){ let b=-1,d=1e9; I.G.N.forEach((n,i)=>{ const q=V2.dist(n.p,p); if (q<d&&n.e.length) { d=q; b=i; } }); return [b,d]; }
 function groundPlan(){                           // yerdeyken park yerine ya da piste rota (otopilot ve elle taksi kılavuzu)
@@ -555,11 +560,11 @@ function groundPlan(){                           // yerdeyken park yerine ya da 
   if (!F.path) return false; F.pI=I; F.ps=0; F.pd=fwd; return true;
 }
 function manualGuide(){ if (groundPlan()) showGuide(); }
-function setAuto(on){ if (!F||F.over) return; if (on&&F.belly) { toast('Uçak gövdesinin üstünde duruyor'); return; } if (on) { F.auto=true; if (!F.ground) { F.phase='nav'; setPlan(); } else if (F.phase!=='stop') { const w=rwAt(F), al=w&&Math.abs(Math.sin(F.hdg-w.r.hdg))<.12&&(Math.cos(F.hdg-w.r.hdg)>0?w.r.len-w.al:w.al)>Math.min(900,w.r.len*.5);
+function setAuto(on){ if (!F||F.over||F.uzay) return; if (on&&F.belly) { toast('Uçak gövdesinin üstünde duruyor'); return; } if (on) { F.auto=true; if (!F.ground) { F.phase='nav'; setPlan(); } else if (F.phase!=='stop') { const w=rwAt(F), al=w&&Math.abs(Math.sin(F.hdg-w.r.hdg))<.12&&(Math.cos(F.hdg-w.r.hdg)>0?w.r.len-w.al:w.al)>Math.min(900,w.r.len*.5);
       if (w&&al&&!F.landed) { F.phase='roll'; const g=Math.cos(F.hdg-w.r.hdg)>0; F.rwHdg=g?w.r.hdg:wrap(w.r.hdg+Math.PI); F.len=g?w.r.len-w.al:w.al; F.path=null; showGuide(); } else if (F.P.heli) { F.phase='roll'; } else if (groundPlan()) { F.phase='taksi'; showGuide(); } else { F.phase='roll'; F.rwHdg=F.hdg; F.len=Math.max(600,F.len); } } toast(F.to?'Otopilot açık':'Otopilot düz uçuyor'); } else { F.auto=false; F.thr=F.ground?F.phase==='stop'?0:.0:clamp((F.v-F.P.vr*.95)/(F.P.max-F.P.vr*.95),.05,1); if (F.P.heli) F.thr=clamp(F.v/F.P.max,0,1); toast(F.phase==='taksi'?'Kumanda sende. Gazı az aç, yeşil ışıkları izle.':F.ground&&F.phase!=='stop'?'Kumanda sende. Gazı sonuna kadar aç, hızlanınca tırman.':'Kumanda sende'); if (F.phase==='stop'||F.phase==='taksi') F.phase='yer'; } paintHud(); }
 function setView(i){ view.mode=(i+VIEWS.length)%VIEWS.length; viewMenu(false); view.yaw=view.pitch=0; view.zoom=1; if (view.mode===1&&F) view.hdg=F.hdg; paintHud(); }
-function setWarp(w){ F.warp=w; hudT=0; if (w>1&&maxWarp()<w) toast(F.auto?`Yere yakınken en çok ×${maxWarp()}. Yükselince ×${w} olur.`:`Elle uçarken en çok ×${maxWarp()}`); warpMenu(false); }
-function viewMenu(on){ const m=$('views'); if (on) { warpMenu(false); m.innerHTML=VSIRA.map(i=>`<button data-v="${i}" aria-pressed="${i===view.mode}">${VIEWS[i]}</button>`).join(''); } m.hidden=!on; $('bView').setAttribute('aria-expanded',on); }
+function setWarp(w){ if (F.uzay) return uzWarp(w); F.warp=w; hudT=0; if (w>1&&maxWarp()<w) toast(F.auto?`Yere yakınken en çok ×${maxWarp()}. Yükselince ×${w} olur.`:`Elle uçarken en çok ×${maxWarp()}`); warpMenu(false); }
+function viewMenu(on){ const m=$('views'); if (on) { warpMenu(false); m.innerHTML=gorSira().map(i=>`<button data-v="${i}" aria-pressed="${i===view.mode}">${gorAd(i)}</button>`).join(''); } m.hidden=!on; $('bView').setAttribute('aria-expanded',on); }
 function warpMenu(on){ if (on) viewMenu(false); const m=$('warps'); if (on) m.innerHTML=WARPS.map(w=>`<button data-w="${w}" aria-pressed="${w===F.warp}">×${w}</button>`).join(''); m.hidden=!on; $('bWarp').setAttribute('aria-expanded',on); }
 function skip(){ if (!F) return; if (F.phase==='taksi'&&F.auto) { F.ps=Math.max(F.ps,F.path.len-30); F.v=Math.min(F.v,4); taxiPose(); view.hdg=F.hdg; showGuide(); return; } if (!F.plan||F.ground) return; $('fade').style.opacity=1; setTimeout(()=>{ const pl=F.plan, d=dist(F,pl.iaf), s=pl.D*1.1, c=course(pl.iaf,F), q=d>s?dest(pl.iaf,c,s):F; F.dist+=Math.max(0,d-s); F.t+=Math.max(0,d-s)/F.P.cruise; F.lat=q.lat; F.lon=q.lon; F.hdg=course(F,pl.iaf); view.hdg=F.hdg; F.left=s+pl.D*1.3; F.alt=Math.min(Math.max(F.alt,pl.el+600),pl.el+F.left*.0524); F.v=Math.min(F.v,Math.sqrt(pl.vapp**2+.9*Math.max(0,F.left-pl.D*.62))); F.gam=0; F.roll=0; F.phase='nav'; F.warp=1; F.gNow=undefined; nearT=0; safeV=-1e9; setTimeout(()=>{$('fade').style.opacity=0;},500); },380); }
 function card(t,p,rows,btns){ const c=$('card'); c.querySelector('h2').textContent=t; c.querySelector('p').textContent=p; c.querySelector('dl').innerHTML=rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join(''); const b=$('cardB'); b.innerHTML=''; btns.forEach(([s,f],i)=>{ const e=document.createElement('button'); e.className=i?'alt':'big'; e.textContent=s; e.onclick=()=>{ c.hidden=true; f(); }; b.append(e); }); c.hidden=false; b.firstElementChild.focus({preventScroll:true}); }
@@ -582,23 +587,24 @@ function tekerBoya(){ const b=$('bTeker'); if (!F||!F.tk) { b.hidden=true; retur
   b.classList.toggle('uyar',!F.auto&&!F.ground&&F.gp<1&&!F.gc&&F.alt-F.gs-F.b.ground<300&&F.vs<-.8); }
 function karinBitti(){ F.over=true; F.v=0; card('Gövde üstü indin','Tekerlekleri açmayı unuttun. Piste yaklaşırken Teker düğmesine bas, yeşil yanınca inebilirsin.',[],[['Yeniden yaklaş',()=>{ const s=4000, q=dest(F,F.hdg+Math.PI,s); Object.assign(F,{over:false,belly:false,ground:false,landed:false,lat:q.lat,lon:q.lon,gam:-3*D2R,roll:0,pit:0,v:F.P.vr*1.3,thr:.15,gp:1,gc:1,auto:false,phase:'nav',told:0,still:0,uyT:0}); F.alt=F.gs+F.b.ground+s*.0524; F.vs=F.v*Math.sin(F.gam); view.hdg=F.hdg; paintHud(); paintThr(); }],['Ana ekran',goHome]]); }
 function crash(){ F.over=true; card('Yere çarptın','Biraz yukarıdan devam edebilir ya da baştan başlayabilirsin.',[],[['600 m yukarıdan devam et',()=>{ F.over=false; F.alt=F.gs+600; F.gam=0; F.roll=0; F.v=Math.max(F.v,F.P.vr*1.4); F.thr=.5; F.auto=true; F.phase='nav'; setPlan(); paintHud(); }],['Ana ekran',goHome]]); }
-function goHome(){ if (F&&F.model) scene.primitives.remove(F.model); F=null; kGoster(false); efSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
-function menu(){ if (F.over) { card('Uçuş bitti',F.to?F.to.name:'',[],[['Ana ekran',goHome],['Etrafa bakmaya devam',()=>{}]]); return; } F.paused=true; hudT=0; card('Mola',F.to?`${F.from.code} → ${F.to.code}, ${F.P.name}`:`Serbest uçuş, ${F.P.name}`,[],[['Uçuşa dön',()=>{F.paused=false;}],['Ayarlar',()=>openSheet('settings')],['Uçuşu bitir',goHome]]); }
+function goHome(){ if (F&&F.uzay) uzBitir(); if (F&&F.model) scene.primitives.remove(F.model); F=null; applyImg(true); kGoster(false); efSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
+function menu(){ if (F.uzay) return uzMenu(); if (F.over) { card('Uçuş bitti',F.to?F.to.name:'',[],[['Ana ekran',goHome],['Etrafa bakmaya devam',()=>{}]]); return; } F.paused=true; hudT=0; card('Mola',F.to?`${F.from.code} → ${F.to.code}, ${F.P.name}`:`Serbest uçuş, ${F.P.name}`,[],[['Uçuşa dön',()=>{F.paused=false;}],['Ayarlar',()=>openSheet('settings')],['Uçuşu bitir',goHome]]); }
 
 /* ---------- ses ---------- */
-function snd(){ if (opt.snd==='1'&&F) sesAc(); else if (SES.ac&&SES.ac.state==='running') SES.ac.suspend().catch(()=>{}); }
-addEventListener('pointerdown',()=>{ if (F&&opt.snd==='1'&&(!SES.ac||SES.ac.state!=='running')) sesAc(); },true);
+function snd(){ if (opt.snd==='1'&&F&&!F.uzay) sesAc(); else if (SES.ac&&SES.ac.state==='running') SES.ac.suspend().catch(()=>{}); }
+addEventListener('pointerdown',()=>{ if (F&&!F.uzay&&opt.snd==='1'&&(!SES.ac||SES.ac.state!=='running')) sesAc(); },true);
 
 /* ---------- ana ekran ---------- */
 const PRE=[['Boğaz','IST','SAW','egitim'],['New York','LGA','EWR','helikopter'],['Paris','LBG','LFPN','helikopter'],['Alpler','GVA','INN','isjeti'],['Everest','KTM','LUA','turboprop'],['Kapadokya','ASR','NAV','akrobasi'],['Büyük Kanyon','LAS','GCN','deniz'],['Rio','GIG','SDU','helikopter'],['Norveç fiyortları','BGO','AES','turboprop'],['Maldivler','MLE','GAN','deniz'],['Atlantik','LIS','JFK','supersonik']];
 let field='from';
 function paintHome(){
+  $('home').classList.toggle('uz',!!sel.plane.uzay);
   for (const [k,id] of [['from','bFrom'],['to','bTo']]) { const a=sel[k], e=$(id).children; e[1].textContent=a?a.code:'···'; e[2].textContent=a?cityOf(a):'Havaalanı seç'; }
   document.querySelectorAll('#planes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===sel.plane.id));
   document.querySelectorAll('#startMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sel.mode)); paintLivery(); homeInfo();
 }
 function homeInfo(){
-  if (!ready) return; const a=sel.from,b=sel.to,P=sel.plane; let s='';
+  if (!ready) return; const a=sel.from,b=sel.to,P=sel.plane; let s=''; if (P.uzay) { $('homeInfo').textContent=uzBilgi(); return; }
   if (a&&b&&a!==b) { const d=dist(a,b); s=`${km(d)}, gerçek hızda yaklaşık ${eta(d/P.cruise+300)}`; if (!P.heli&&b.rw&&b.rw.len<P.vr*P.vr/5.2&&P.vr>45) s+=`. ${b.code} pisti bu uçak için kısa (${n0(b.rw.len)} m).`; }
   else if (a) s='Varış seçmezsen serbest uçuş başlar.'; $('warn').hidden=live!==false||!window.LIVE_URL; $('homeInfo').textContent=s;
 }
@@ -623,18 +629,20 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets); doc
 let qT; $('q').oninput=()=>{ clearTimeout(qT); qT=setTimeout(results,90); }; $('q').onkeydown=e=>{ if (e.key==='Enter') { clearTimeout(qT); results(); const b=$('res').querySelector('button'); if (b&&$('q').value.trim()) b.click(); } };
 $('res').onclick=e=>{ const b=e.target.closest('button'); if (b) choose(AIR[+b.dataset.i]); };
 $('presets').innerHTML=`<button data-p="-1">Şaşırt beni</button>`+PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
-$('presets').onclick=e=>{ const b=e.target.closest('button'); if (!b||!AIR.length) return; const i=+b.dataset.p; if (i<0) { const L=AIR.filter(a=>a.t==='L'&&a.rw); sel.from=L[Math.random()*L.length|0]; const N=nearAir(sel.from,1600,a=>(a.t==='L'||a.t==='M')&&a.rw&&a!==sel.from).filter(x=>x[0]>1.5e5); sel.to=N.length?N[Math.random()*N.length|0][1]:L[0]; } else { const p=PRE[i]; sel.from=byCode.get(p[1]); sel.to=byCode.get(p[2]); sel.plane=PLANES.find(x=>x.id===p[3]); } paintHome(); homeView(); $('planes').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'}); };
-$('planes').innerHTML=PLANES.map(P=>{ models[P.id]=buildPlane(livery(P)); return `<button data-id="${P.id}" aria-pressed="false"><canvas width="288" height="160" aria-hidden="true"></canvas><b>${P.name}</b><small><i>${P.sub}, </i>${n0(Math.round(P.cruise*.36)*10)} km/sa</small></button>`; }).join(''); PLANES.forEach(P=>kucukCiz(P).catch(()=>{}));
-$('planes').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; sel.plane=PLANES.find(p=>p.id===b.dataset.id); store.set('plane',sel.plane.id); paintHome(); };
+$('presets').onclick=e=>{ const b=e.target.closest('button'); if (!b||!AIR.length) return; const i=+b.dataset.p; if (i<0) { const L=AIR.filter(a=>a.t==='L'&&a.rw); sel.from=L[Math.random()*L.length|0]; const N=nearAir(sel.from,1600,a=>(a.t==='L'||a.t==='M')&&a.rw&&a!==sel.from).filter(x=>x[0]>1.5e5); sel.to=N.length?N[Math.random()*N.length|0][1]:L[0]; } else { const p=PRE[i]; sel.from=byCode.get(p[1]); sel.to=byCode.get(p[2]); sel.plane=PLANES.find(x=>x.id===p[3]); } if (sel.plane.uzay) sel.plane=PLANES[0]; uzAnaKapat(); paintHome(); homeView(); $('planes').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'}); };
+$('planes').innerHTML=UCAKLAR.map(P=>{ if (!P.uzay) models[P.id]=buildPlane(livery(P)); return `<button data-id="${P.id}" aria-pressed="false"><canvas width="288" height="160" aria-hidden="true"></canvas><b>${P.name}</b><small><i>${P.sub}, </i>${n0(Math.round(P.cruise*.36)*10)} km/sa</small></button>`; }).join(''); PLANES.forEach(P=>kucukCiz(P).catch(()=>{}));
+{ const c=document.querySelector('#planes [data-id=iss] canvas'); if (c) { const im=new Image(); im.onload=()=>c.getContext('2d').drawImage(im,0,0,288,160); im.src='data:image/webp;base64,'+UZ_KUCUK; } }
+const uzSec=()=>{ if (sel.plane.uzay) { uzVeri(); uzModelGet().catch(()=>{}); } else uzAnaKapat(); if (ready) homeView(); };
+$('planes').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; const uz=sel.plane.uzay; sel.plane=UCAKLAR.find(p=>p.id===b.dataset.id); store.set('plane',sel.plane.id); if (uz||sel.plane.uzay) uzSec(); paintHome(); };
 const RENK={0:['#ffffff','#f4c20d','#e4572e','#b3202c','#1c3f94','#0b7a75','#16191c','#e88fb4','#8f9aa3'],1:['#e4572e','#b3202c','#1c3f94','#0f8fd0','#0b7a75','#2f9e44','#f4c20d','#6b2d73','#16191c','#ffffff']};
 const ADI={'#ffffff':'Beyaz','#f4c20d':'Sarı','#e4572e':'Turuncu','#b3202c':'Kırmızı','#1c3f94':'Lacivert','#0b7a75':'Petrol','#16191c':'Siyah','#e88fb4':'Pembe','#8f9aa3':'Gri','#0f8fd0':'Mavi','#2f9e44':'Yeşil','#6b2d73':'Mor'};
-function paintLivery(){ const P=sel.plane, l=LIV[boyaAnahtar(P)]||[]; glbGet(P.id).catch(()=>{});
+function paintLivery(){ const P=sel.plane; if (P.uzay) return; const l=LIV[boyaAnahtar(P)]||[]; glbGet(P.id).catch(()=>{});
   hyKart(); for (const k of [0,1]) $('renk'+k).innerHTML=`<button data-c="" aria-pressed="${!l[k]}" class="oz">Marka</button>`+RENK[k].map(c=>`<button data-c="${c}" aria-label="${ADI[c]}" aria-pressed="${l[k]===c}"><i style="background:${c}"></i></button>`).join(''); }
 for (const k of [0,1]) $('renk'+k).onclick=e=>{ const b=e.target.closest('button'); if (!b) return; const P=sel.plane, i=boyaAnahtar(P), l=LIV[i]||['','']; l[k]=b.dataset.c; if (l[0]||l[1]) LIV[i]=l; else delete LIV[i]; store.set('renk',LIV); boyaYenile(P); };
 function boyaYenile(P){ for (const q of P?[P]:PLANES) { models[q.id]=buildPlane(livery(q)); kucukCiz(q); } paintLivery(); }
 stKur(); $('hLogo').innerHTML=logoSvg(CIN.mark,CIN.mb,CIN.col)+logoSvg(CIN.yazi,CIN.yb,CIN.col);
 $('startMode').onclick=e=>{ const v=e.target.dataset.v; if (v) { sel.mode=v; store.set('mode',v); paintHome(); } };
-$('fly').onclick=()=>{ if (!sel.from) return openSearch('from'); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); startFlight(sel.from,sel.to,sel.plane,sel.mode); };
+$('fly').onclick=()=>{ if (sel.plane.uzay) return uzBasla(); if (!sel.from) return openSearch('from'); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); startFlight(sel.from,sel.to,sel.plane,sel.mode); };
 for (const id in SETS) $(id).onclick=e=>{ const v=e.target.dataset.v; if (!v) return; const k=SETS[id]; opt[k]=v; if (k==='img') { if (v==='google'&&!store.get('tok','')) { paintSet(); $('tok').focus(); opt.img='oto'; return; } applyImg(); } store.set('opt',opt); if (k==='q'&&W) quality(); if (k==='tod') NIGHT.t=0; if (k==='snd') snd(); if (k==='ctl') { if (v==='egim') egimIste(); else egimKapat(); } if (k==='lab') nearT=0; paintSet(); homeInfo(); };
 $('tokSave').onclick=()=>{ const t=$('tok').value.trim(); store.set('tok',t); if (gTiles) { scene.primitives.remove(gTiles); gTiles=null; } opt.img=t?'google':'oto'; store.set('opt',opt); paintSet(); applyImg(); };
 const apTus=()=>{ const a=F.auto; setAuto(!F.auto); if (F.auto!==a) sesOlay(F.auto?'ap1':'ap0'); }; $('bAuto').onclick=apTus; $('bTeker').onclick=teker; $('bView').onclick=()=>viewMenu($('views').hidden); $('views').onclick=e=>{ const v=e.target.dataset.v; if (v!==undefined) setView(+v); }; $('bWarp').onclick=()=>warpMenu($('warps').hidden); $('warps').onclick=e=>{ const w=+e.target.dataset.w; if (w) setWarp(w); };
@@ -715,14 +723,14 @@ const ptr=new Map(); let pinch=0, moved=0; const gEl=$('globe');
 gEl.addEventListener('pointerdown',e=>{ if (!$('warps').hidden) warpMenu(false); if (!$('views').hidden) viewMenu(false); gEl.setPointerCapture(e.pointerId); ptr.set(e.pointerId,[e.clientX,e.clientY]); moved=0; pinch=0; if (!F) home.drag=1; });
 gEl.addEventListener('pointermove',e=>{ const p=ptr.get(e.pointerId); if (!p) return; const dx=e.clientX-p[0], dy=e.clientY-p[1]; p[0]=e.clientX; p[1]=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
   if (ptr.size>1) { const [a,b]=[...ptr.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if (pinch) zoom(pinch/d); pinch=d; return; }
-  if (F) { view.yaw+=dx*(view.mode?-.004:.006); view.pitch=clamp(view.pitch+dy*(view.mode?.004:.005),view.mode?-1.1:-.45,1.3); view.idle=0; } else { home.spin=false; const k=home.r/RE/innerHeight*1.1; home.tlon=home.lon=wrap(home.lon-dx*k/Math.max(.3,Math.cos(home.lat))); home.tlat=home.lat=clamp(home.lat+dy*k,-1.4,1.4); } });
+  if (F) { view.yaw+=dx*(view.mode?-.004:.006); view.pitch=clamp(view.pitch+dy*(view.mode?.004:.005),F.uzay?-1.8:view.mode?-1.1:-.45,1.3); view.idle=0; } else { home.spin=false; home.izle=0; const k=home.r/RE/innerHeight*1.1; home.tlon=home.lon=wrap(home.lon-dx*k/Math.max(.3,Math.cos(home.lat))); home.tlat=home.lat=clamp(home.lat+dy*k,-1.4,1.4); } });
 for (const t of ['pointerup','pointercancel']) gEl.addEventListener(t,e=>{ if (!F&&ptr.size===1&&moved<8&&t==='pointerup'&&ready) tapGlobe(e); ptr.delete(e.pointerId); pinch=0; home.drag=0; });
 gEl.addEventListener('wheel',e=>{ e.preventDefault(); zoom(Math.exp(e.deltaY*.0012)); },{passive:false});
 function zoom(k){ if (F) { view.zoom=clamp(view.zoom*k,.45,view.mode===3?12:6); view.idle=0; } else { home.tr=clamp(home.tr*k,1.5e5,2.4e7); home.spin=false; } }
-function tapGlobe(e){ const r=gEl.getBoundingClientRect(), p=scene.camera.pickEllipsoid(new C.Cartesian2(e.clientX-r.left,e.clientY-r.top)); if (!p) return; const c=C.Cartographic.fromCartesian(p), q={lat:c.latitude,lon:c.longitude}, N=nearAir(q,clamp(home.r/1000*.05,20,600),a=>home.r<1.2e6||a.t==='L'||a.t==='M'); if (!N.length) { $('homeInfo').textContent='Bu noktada havaalanı yok. Yakınlaştırıp tekrar dokun.'; return; } const a=N[0][1]; if (!sel.from||(sel.from&&sel.to)) { sel.from=a; sel.to=null; } else if (a!==sel.from) sel.to=a; paintHome(); homeMarks(); home.spin=false; }
+function tapGlobe(e){ if (sel.plane.uzay) return; const r=gEl.getBoundingClientRect(), p=scene.camera.pickEllipsoid(new C.Cartesian2(e.clientX-r.left,e.clientY-r.top)); if (!p) return; const c=C.Cartographic.fromCartesian(p), q={lat:c.latitude,lon:c.longitude}, N=nearAir(q,clamp(home.r/1000*.05,20,600),a=>home.r<1.2e6||a.t==='L'||a.t==='M'); if (!N.length) { $('homeInfo').textContent='Bu noktada havaalanı yok. Yakınlaştırıp tekrar dokun.'; return; } const a=N[0][1]; if (!sel.from||(sel.from&&sel.to)) { sel.from=a; sel.to=null; } else if (a!==sel.from) sel.to=a; paintHome(); homeMarks(); home.spin=false; }
 /* klavye */
 const KEY={ArrowLeft:['kx',-1],ArrowRight:['kx',1],ArrowUp:['ky',1],ArrowDown:['ky',-1],KeyW:['kt',1],KeyS:['kt',-1]};
-addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); return; } if (!F||e.target.tagName==='INPUT'||!$('settings').hidden) return; const k=KEY[e.code]; if (k) { e.preventDefault(); if (F.auto&&!e.repeat) setAuto(false); input[k[0]]=k[1]*(k[0]==='ky'&&opt.inv==='1'?-1:1); if (k[0]==='kt') requestAnimationFrame(function f(){ if (F&&input.kt) { paintThr(); requestAnimationFrame(f); } }); return; } if (e.repeat) return; if (!$('card').hidden) return; if (e.code==='KeyP') apTus(); else if (e.code==='KeyC') setView(VSIRA[(VSIRA.indexOf(view.mode)+1)%VSIRA.length]); else if (e.code==='KeyG') teker(); else if (e.code==='Space') { e.preventDefault(); $('bPause').click(); } else if (/^Digit[1-7]$/.test(e.code)) setWarp(WARPS[+e.code[5]-1]); });
+addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); return; } if (!F||e.target.tagName==='INPUT'||!$('settings').hidden) return; const k=KEY[e.code]; if (k) { e.preventDefault(); if (F.auto&&!e.repeat) setAuto(false); input[k[0]]=k[1]*(k[0]==='ky'&&opt.inv==='1'?-1:1); if (k[0]==='kt') requestAnimationFrame(function f(){ if (F&&input.kt) { paintThr(); requestAnimationFrame(f); } }); return; } if (e.repeat) return; if (!$('card').hidden) return; if (e.code==='KeyP') apTus(); else if (e.code==='KeyC') { const S=gorSira(); setView(S[(S.indexOf(view.mode)+1)%S.length]); } else if (e.code==='KeyG') teker(); else if (e.code==='Space') { e.preventDefault(); $('bPause').click(); } else if (/^Digit[1-7]$/.test(e.code)) setWarp(WARPS[+e.code[5]-1]); });
 addEventListener('keyup',e=>{ const k=KEY[e.code]; if (k) input[k[0]]=0; }); addEventListener('blur',()=>{ input.kx=input.ky=input.kt=0; });
 document.addEventListener('visibilitychange',()=>{ if (document.hidden&&F&&!F.over&&!F.paused&&F.warp===1&&!F.auto) F.paused=true; });
 

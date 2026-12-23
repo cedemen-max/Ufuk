@@ -38,7 +38,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 / (depo kökü = GitHub Pages sitesi)
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), uzay istasyonu (iss.glb), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -93,7 +93,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + efekt.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
 
 - Arka plan işçisi (`isci.js`), app/yer/gece/yapı modüllerinden kesitler alır (`ortak()`). O modüllerde fonksiyon adlarını değiştirirsen `build.py`'daki kesme noktalarını da güncelle: `async function elevTile`, `const sampleT`, `async function denizMaske(`, `function denizli(`, `function ozelKatman(`, `const EYFEL=`, `function kopruSil(`.
@@ -117,6 +117,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `app.js` | Çekirdek. Havaalanı verisi ve arama, arazi yüksekliği, Cesium kurulumu, görüntü katmanları, kalite ve çözünürlük, uçuş fiziği (`step`), otopilot (`pilot`), plan, kamera ve görünümler, HUD, dokunmatik kol ve gaz, eğim kumandası, ekran yönü kilidi, ekranı açık tutma, çökme koruması |
 | `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
+| `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
 | `ses.js` | Motor, rüzgâr, teker, uyarı sesleri. Hepsi WebAudio ile anında sentezlenir, dosya yok |
 | `yer.js` | Görüntü karolarını işçiye yönlendiren `denizli()` sarmalayıcısı, deniz maskesi |
@@ -263,6 +264,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Ayarlar:** `localStorage` anahtarları `ufuk.*`. Örnekler: `opt` (ayarlar), `plane`, `mode`, `renk`, `tok`, havayolu stüdyosu verisi.
 - **Google 3B:** Kullanıcı anahtar girerse Google Photorealistic 3D Tiles kullanılabilir (`applyImg`); varsayılan kapalı.
 
+### 7.8 Uzay istasyonu (`uzay.js`)
+- **Yer:** `UCAKLAR` seçim listesindedir (`ISSP`), `PLANES`'te değildir. `F.uzay` doluyken `tick()` yalnız `uzTick()`'i çağırır; uçuş fiziği, kokpit, ses ve havaalanı kodu çalışmaz.
+- **Konum:** `uzVeri()` güncel TLE'yi indirir (CelesTrak, olmazsa wheretheiss.at, olmazsa ivanstanojevic.me), `localStorage ufuk.tle`'de 6 saat saklar. Hiçbiri yoksa gömülü `UZ_TLE` kullanılır ve ekranda "yaklaşık" yazar. `sgp4Kur` SGP4'ün yakın yörünge halidir; satellite.js ile aynı sonucu verir. Gömülü veriyi ara sıra tazele.
+- **Zaman:** ×1'de saat hep gerçek saattir. İleri sarınca ayrılır, ×1 seçilince şu ana döner. "Gün zamanı" ayarı burada geçmez.
+- **Sahne (`uzSahne`):** Dünya aydınlatması, güneş, ay, yıldızlar açılır; şehir ışıkları yalnız karanlık yarıda görünür (`dayAlpha`/`nightAlpha`). `goHome()` → `uzBitir()` hepsini geri alır; yeni bir sahne ayarı eklersen orada da geri al.
+- **Model:** `araclar/ucak/iss.py` üretir (`pip install trimesh embreex numpy`). CinAir'in kendi çizimidir, GPL değildir. Doku yoktur; malzemeleri `uzShader` çizer. `kanat0..7` ve `dis0/1` düğümleri güneşe döner. Kart resmi: `t106.py kart`.
+- Claude sayfası derlemesinde yoktur (`LOCAL_TILES`).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -281,6 +290,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t103.py <id,id> [ek]` | Kokpit camı, gece ışığı, canlı kamera; `s<ek>.png` kolajı | `cam True` (akrobasi `False`), dış görünümde `False`, `ok1..3 true` |
 | `t104.py iz\|duman\|yansima [uçak]` | Uçuş efektleri; `e_<ad>_<uçak>.png` kolajı | iz: 5000 m `false`, 11000 m `true`, kokpit ve ana ekranda `false`; duman: `sonunda bulut 0`, akıcı `False` |
 | `t105.py bak\|ucus\|elle` | Hareketli kanatlar; `bak` → `k_<uçak>.png` kolajı | ucus: kalkışta `flap 0.3`, seyirde `0`, inişte `flap 1 ... fren 1`; elle: sağa/sola ters işaretli |
+| `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

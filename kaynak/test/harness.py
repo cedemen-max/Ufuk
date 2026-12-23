@@ -92,6 +92,12 @@ class S(http.server.BaseHTTPRequestHandler):
         elif 'fonts.gstatic.com' in u:
             f=s.path.lstrip('/'); p=NM+'@fontsource/'+f.split('-')[0]+'/files/'+f; t='font/woff2'
             if os.path.exists(p): body=open(p,'rb').read()
+        elif 'blackmarble' in u and os.environ.get('ISIK'):   # sahte şehir ışıkları
+            z,y,x=map(int,re.search(r'/g/(\d+)/(\d+)/(\d+)\.jpg',u).groups()); q=Image.new('RGB',(256,256),(6,8,20)); dr=ImageDraw.Draw(q); rn=np.random.default_rng(z*7+x*31+y*17); im0=BM.transform((256,256),Image.EXTENT,(x/2**z*4096,(90-merc(z,x,y)[3])/180*2048,(x+1)/2**z*4096,(90-merc(z,x,y)[1])/180*2048))
+            for _ in range(160):
+                a,c=map(int,rn.integers(0,250,2)); p0=im0.getpixel((a,c)); r=float(rn.random())**6*5
+                if p0[2]<p0[0]*1.25: dr.ellipse((a-r,c-r,a+r,c+r),fill=(255,214,140))
+            o=io.BytesIO(); q.save(o,'JPEG',quality=88); body=o.getvalue()
         elif m:=re.search(r'/g/(\d+)/(\d+)/(\d+)\.jpg',u): z,y,x=map(int,m.groups()); body=img(z,x,y,(255,255,255))
         elif m:=re.search(r'World_Imagery/MapServer/tile/(\d+)/(\d+)/(\d+)',u): z,y,x=map(int,m.groups()); body=img(z,x,y,(255,230,0))
         elif m:=re.search(r'terrarium/(\d+)/(\d+)/(\d+)',u): z,x,y=map(int,m.groups()); body=ter(z,x,y); t='image/png'
