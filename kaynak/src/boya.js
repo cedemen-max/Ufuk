@@ -17,7 +17,7 @@ function boyaShader(P,M){
   const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
   const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
   return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
-      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0),
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
       u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
       u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
       u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
@@ -62,7 +62,8 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   vec3 Nh=normalize(m.normalEC), Uh=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz); float gok=smoothstep(-1.,1.,dot(Nh,Uh));
   m.diffuse=c*mix(.42,1.,ao)*mix(.7,1.04,gok); m.specular*=mix(.3,1.,ao); m.occlusion=ao;
   vec3 E=normalize(-fsInput.attributes.positionEC), N=normalize(m.normalEC), up=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz), r=reflect(-E,N);
-  float F=pow(1.-clamp(dot(N,E),0.,1.),5.), sy=dot(r,up), par=(z>=7.&&z<9.)?1.:z==5.?.55:(z==0.||z==6.)?.12:.42; vec3 gk=mix(vec3(.10,.11,.10),mix(vec3(.72,.82,.92),vec3(.20,.38,.72),smoothstep(0.,.7,sy)),smoothstep(-.12,.06,sy));
+  float F=pow(1.-clamp(dot(N,E),0.,1.),5.), sy=dot(r,up), par=(z>=7.&&z<9.)?1.:z==5.?.55:(z==0.||z==6.)?.12:.42; vec3 gk=mix(u_yr,mix(u_uf,u_tp,smoothstep(0.,.7,sy)),smoothstep(-.12,.06,sy)); float gs=max(dot(r,u_gy),0.), g4=gs*gs*gs*gs; gk+=u_gr*(g4*.35+pow(gs,40.)*1.4)*smoothstep(-.10,.05,sy);   // güneşin çevresi ve parlak izi
+  m.emissive+=c*u_yr*max(-dot(N,up),0.)*.55*mix(.4,1.,ao)*(1.-.93*u_gece);   // yerden karına vuran renk
   m.emissive+=gk*(mix(.05,1.,F)*par)*mix(.35,1.,ao)*(1.-.93*u_gece)*.62;
   float pen=z==8.?1.:(z==1.&&u_k.w>.5&&l<.1&&abs(nm.x)>.6&&abs(nm.y)<.55&&p.z>u_s.x)?1.:0.; m.emissive+=vec3(1.,.66,.3)*pen*u_gece*.85;
 }` });

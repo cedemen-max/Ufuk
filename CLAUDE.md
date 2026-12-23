@@ -93,7 +93,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + efekt.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
 
 - Arka plan işçisi (`isci.js`), app/yer/gece/yapı modüllerinden kesitler alır (`ortak()`). O modüllerde fonksiyon adlarını değiştirirsen `build.py`'daki kesme noktalarını da güncelle: `async function elevTile`, `const sampleT`, `async function denizMaske(`, `function denizli(`, `function ozelKatman(`, `const EYFEL=`, `function kopruSil(`.
@@ -116,6 +116,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `index.src.html` | Arayüz iskeleti, bütün CSS, menüler, HUD, ayarlar, stüdyo |
 | `app.js` | Çekirdek. Havaalanı verisi ve arama, arazi yüksekliği, Cesium kurulumu, görüntü katmanları, kalite ve çözünürlük, uçuş fiziği (`step`), otopilot (`pilot`), plan, kamera ve görünümler, HUD, dokunmatik kol ve gaz, eğim kumandası, ekran yönü kilidi, ekranı açık tutma, çökme koruması |
 | `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
+| `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
 | `ses.js` | Motor, rüzgâr, teker, uyarı sesleri. Hepsi WebAudio ile anında sentezlenir, dosya yok |
 | `yer.js` | Görüntü karolarını işçiye yönlendiren `denizli()` sarmalayıcısı, deniz maskesi |
@@ -185,6 +186,12 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Önbellek tuzağı:** Cesium bir typed-array glTF'i önbellekte `basePath` ile ayırt eder. Her model benzersiz `basePath` almalı: uçak `'ucak/'+id+'/'`, kokpit `'kokpit/'+id+'/'`. Yoksa kokpit yerine uçağın kendisi yüklenir.
 - **Üretim:** `araclar/ucak/yap.py`. Ham modeller depoda yok (FlightGear FGMEMBERS ve Flightradar24 fr24-3d-models, GPLv2); `CINAIR_MODEL` klasörüne indirilmeli. Liste `u/KAYNAK.md`'de.
 - **Marka:** Havayolu işaretleri modellerden temizlendi; geri ekleme.
+
+- **Uçuş efektleri (`efekt.js`):**
+  - Motor izi (`izTick`): yalnız `EGZOZ` tablosundaki jetlerde, 7600–9000 m arasında belirir. Uçağa bağlı, kameraya dönük şerittir; dönüşte yaya bükülür. Yeni jet eklenirse egzoz yerini tabloya yaz.
+  - Teker dumanı (`efDegme`, `dumanTick`): `step()` içindeki değme anında başlar, 22 bulutçuk, en çok 4 s.
+  - İz ve duman "Akıcı" kalitede kapalıdır.
+  - Yansıma (`yansimaTick`): boya gölgelendiricisine ufuk, tepe, güneş ve yer rengi verir. Yer rengi gömülü dünya görüntüsünden 0,7 s'de bir okunur.
 
 ### 7.4 Kokpitler
 - **Yapım:** `araclar/kokpit/` (Blender bpy) ile basit parçalardan, CinAir tasarımı.
@@ -267,6 +274,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t101.py` | Taksi sınırı | `enUzak=0.00m`, `tepeHiz=70` |
 | `t102.py [gun\|gece]` | Harita kaynak yazısı ve alttaki tuşlar, 11 ekran boyutunda çakışmasın ve kesilmesin | `cakisma 0` |
 | `t103.py <id,id> [ek]` | Kokpit camı, gece ışığı, canlı kamera; `s<ek>.png` kolajı | `cam True` (akrobasi `False`), dış görünümde `False`, `ok1..3 true` |
+| `t104.py iz\|duman\|yansima [uçak]` | Uçuş efektleri; `e_<ad>_<uçak>.png` kolajı | iz: 5000 m `false`, 11000 m `true`, kokpit ve ana ekranda `false`; duman: `sonunda bulut 0`, akıcı `False` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
