@@ -13,23 +13,31 @@ let decalC=null; function decal(body,tail){                   // sol üst: yazı
   g.save(); g.scale(1/k,1); L.yazi(g,8*k,8,(W2-16)*k,W2/4-16,body); g.restore(); L.mark(g,8,W2/4+8,W2/4-16,W2/4-16,tail);
   const d=g.getImageData(0,0,W2,W2/2).data, o=new Uint8Array(d.length); for (let i=0;i<d.length;i+=4) { const a=d[i+3]/255; o[i]=d[i]*a; o[i+1]=d[i+1]*a; o[i+2]=d[i+2]*a; o[i+3]=d[i+3]; } return {typedArray:o,width:W2,height:W2/2};
 }
+/* hareketli yüzeyler: parça no _ZONE.z, menteşeler meta 'har' (araclar/ucak/hareketli.py). Sağ yan, sol yanın aynası */
+const HAR_K={flap:'u_h.x',slat:'u_h.y',irtifa:'u_h.z',istikamet:'u_h.w',yatis:'u_j.x*y',fren:'u_j.y',yfren:'max(u_j.y,clamp(u_j.z*y,0.,1.))'};
+function harVS(M){
+  if (!M.har) return ''; const v=a=>`vec3(${a.map(n=>n.toFixed(4)).join(',')})`;
+  return `float k=floor(vsInput.attributes.zone.z+.5); if(k>.5){ vec3 p=v_p, n=v_n, o=vec3(0.), e=vec3(1.,0.,0.), s=vec3(0.); float y=p.x<0.?-1.:1., a=0., t=0.;
+${M.har.map(([n,sr,d,ky,kz,...m])=>`if(k==${n}.){ t=${HAR_K[sr]}; a=t*${(d*D2R).toFixed(4)}; o=${v(m.slice(0,3))}; e=${v(m.slice(3))};${ky||kz?` s=${v([0,ky,kz])}*(1.-(1.-t)*(1.-t));`:''}${sr==='istikamet'?' y=1.;':''} }`).join('\n')}
+  p.x*=y; n.x*=y; p-=o; float c=cos(a), q=sin(a); p=p*c+cross(e,p)*q+e*dot(e,p)*(1.-c)+o+s; n=n*c+cross(e,n)*q+e*dot(e,n)*(1.-c); p.x*=y; n.x*=y; vsOutput.positionMC=p; v_n=n; v_h=1.; v_z.y=mix(v_z.y,max(v_z.y,205.),min(1.,abs(a)*3.)); }`;
+}
 function boyaShader(P,M){
   const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
   const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
   return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
-      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
       u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
       u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
       u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
-    varyings:{v_z:C.VaryingType.VEC2,v_p:C.VaryingType.VEC3,v_n:C.VaryingType.VEC3},
-    vertexShaderText:`void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vsInput.attributes.zone.xy; v_p=vsInput.attributes.positionMC; v_n=vsInput.attributes.normalMC; }`,
+    varyings:{v_z:C.VaryingType.VEC2,v_p:C.VaryingType.VEC3,v_n:C.VaryingType.VEC3,v_h:C.VaryingType.FLOAT},
+    vertexShaderText:`void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vsInput.attributes.zone.xy; v_p=vsInput.attributes.positionMC; v_n=vsInput.attributes.normalMC; v_h=0.; ${harVS(M)} }`,
     fragmentShaderText:`
 float cizgi(float v,float ar,float gn){ float f=fract(v/ar), e=min(f,1.-f)*ar, aa=fwidth(v)*1.3+1e-4; return 1.-smoothstep(gn-aa,gn+aa,e); }
 float hsh(float n){ return fract(sin(n)*43758.5453); }
 vec4 dk(vec2 q){ vec4 c=texture(u_d,q); return vec4(pow(min(c.rgb/max(c.a,.004),vec3(1.)),vec3(2.2)),c.a); }
 vec3 isaret(vec3 b, vec3 p){ float u=(p.z-u_l.x)/u_l.z+.5; if(p.x>0.&&u_l.w<.5) u=1.-u; float v=.5-(p.y-u_l.y)/u_l.z; if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 a=dk(vec2(u*.25,.5+v*.5)); return mix(b,a.rgb,a.a); } return b; }
 void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
-  float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n);
+  float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n); if(v_h>.5) m.normalEC=normalize(czm_normal*nm);
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
   if(z==1.){

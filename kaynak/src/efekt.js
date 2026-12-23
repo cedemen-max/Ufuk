@@ -57,6 +57,24 @@ function yansimaTick(dt){
   const n=NIGHT.d, g=EF_GB(n), L=scene.light.direction, c=scene.camera, D=a=>-(L.x*a.x+L.y*a.y+L.z*a.z), S=(k,v)=>m._boya.setUniform(k,new C.Cartesian3(...v)), K=(a,b)=>a.map((v,i)=>lerp(v,b[i],g));
   S('u_yr',K(EF.yer,EF.yer.map((v,i)=>v*[.75,.55,.5][i]))); S('u_uf',K([.72,.82,.92],[.86,.47,.27])); S('u_tp',K([.20,.38,.72],[.13,.20,.42])); S('u_gy',[D(c.rightWC),D(c.upWC),-D(c.directionWC)]); S('u_gr',K([.50,.48,.42],[1.9,.72,.22]).map(v=>v*(1-smooth(.6,.95,n))));
 }
-function efTick(dt){ if (EF.F!==F) { EF.F=F; EF.g=0; EF.eg=0; EF.h=undefined; EF.t=9; EF.yt=0; if (EF.du) EF.du.show=false; } izTick(dt); dumanTick(dt); yansimaTick(dt); }
+/* hareketli kanatlar: flap, slat, kanatçık, hız freni, irtifa ve istikamet dümeni. Yalnız görünüm; uçuş hesabını değiştirmez */
+function kanatTick(dt){
+  const m=F.model, P=F.P; if (!m||!m._boya||!UCAK[P.id]||!UCAK[P.id].har) return; const agl=F.alt-F.gs-F.b.ground, vr=P.vr; let k=F.kn;
+  if (!k) { const y=F.ground?.3:0; k=F.kn={fl:y,sl:y?1:0,ai:0,sp:0,el:0,ru:0,kalk:F.ground,r:F.roll,p:F.pit,h:F.hdg,v:F.v,a:0,yt:0}; }
+  if (!F.paused&&dt>0) {
+    const w=Math.min(8,Math.max(1,F.eff||1)), T=dt*Math.max(1,F.eff||1), x=F.auto?0:clamp(input.x+input.kx+input.tx,-1,1), y=F.auto?0:clamp(input.y+input.ky+input.ty,-1,1), git=(a,b,h)=>a+clamp(b-a,-h*dt*w,h*dt*w), yum=(a,b,h)=>a+(b-a)*(1-Math.exp(-dt*h));
+    const dr=(F.roll-k.r)/T, dp=(F.pit-k.p)/T, dh=wrap(F.hdg-k.h)/T; k.a=yum(k.a,(F.v-k.v)/T,2); k.r=F.roll; k.p=F.pit; k.h=F.hdg; k.v=F.v; k.yt=F.ground&&F.landed?k.yt+T:0;
+    if (F.ground&&!F.landed) k.kalk=true; else if (F.landed||F.v>vr*1.45||agl>1200) k.kalk=false;
+    const in_=!k.kalk&&!F.ground&&(F.phase==='final'||(F.tk&&F.gc>0));   // iniş hazırlığı: teker açıldı ya da son yaklaşma
+    const fl=F.ground?(F.landed?(F.v>14?1:0):.3):k.kalk?.3:in_?(F.v<vr*1.3||agl<250?1:F.v<vr*1.7?.6:.3):0;
+    k.fl=git(k.fl,fl,.11); k.sl=git(k.sl,fl>0||k.fl>.06?1:0,.22);
+    const fren=F.ground?(F.landed&&F.v>14&&k.yt>.35?1:0):!in_&&agl>500&&F.vs<-2&&k.a<-.55&&(F.auto||F.thr<.12)?.42:0; k.sp=git(k.sp,fren,F.ground?1.3:.5);
+    k.ai=yum(k.ai,F.ground?-x*.5:clamp(-dr*6-x*.45,-1,1),7);   // + sola yatış
+    k.el=yum(k.el,F.ground?(F.rot?.75:F.landed?0:y*.6):clamp(dp*9+y*.4+(F.flare?.25:0)-k.fl*.08,-1,1),6);   // + burun yukarı
+    k.ru=yum(k.ru,F.ground?clamp(dh*2.2,-1,1):clamp(dr*1.2,-.35,.35),5);   // + sağa
+  }
+  const b=m._boya; b.setUniform('u_h',new C.Cartesian4(k.fl,k.sl,k.el,k.ru)); b.setUniform('u_j',new C.Cartesian4(k.ai,k.sp,clamp((Math.abs(k.ai)-.25)*Math.sign(k.ai)*.8*(Math.abs(k.ai)>.25?1:0),-.6,.6),0));
+}
+function efTick(dt){ if (EF.F!==F) { EF.F=F; EF.g=0; EF.eg=0; EF.h=undefined; EF.t=9; EF.yt=0; if (EF.du) EF.du.show=false; } izTick(dt); dumanTick(dt); yansimaTick(dt); kanatTick(dt); }
 function efSil(){ EF.F=null; EF.g=0; EF.t=9; if (EF.iz) EF.iz.show=false; if (EF.du) EF.du.show=false; }
 

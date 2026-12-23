@@ -193,6 +193,11 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - İz ve duman "Akıcı" kalitede kapalıdır.
   - Yansıma (`yansimaTick`): boya gölgelendiricisine ufuk, tepe, güneş ve yer rengi verir. Yer rengi gömülü dünya görüntüsünden 0,7 s'de bir okunur.
 
+- **Hareketli kanatlar (şimdilik yalnız `dargovde`):**
+  - `araclar/ucak/hareketli.py <id>` hazır GLB'de parçaları kenar komşuluğuyla ayırır, `_ZONE.z`'ye parça numarası, `ucak_meta.json` içine `har` (sürücü, derece, kayma, menteşe) yazar. Yeniden çalıştırmak zararsızdır. Yeni uçak için `T` tablosuna satır ekle; parçası ayrı olmayan modeller önce kesilmelidir. `yap.py` ile model yeniden üretilirse bu araç da yeniden çalıştırılmalı.
+  - Döndürme `boya.js` `harVS` ile köşe gölgelendiricisinde yapılır; ek düğüm ve çizim çağrısı yoktur. `har` yoksa gölgelendirici değişmez.
+  - Konumları `efekt.js` `kanatTick` hesaplar (`F.kn`); uçuş fiziğini etkilemez.
+
 ### 7.4 Kokpitler
 - **Yapım:** `araclar/kokpit/` (Blender bpy) ile basit parçalardan, CinAir tasarımı.
 - **Aileler (`k3d_aileler.py`):**
@@ -275,6 +280,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t102.py [gun\|gece]` | Harita kaynak yazısı ve alttaki tuşlar, 11 ekran boyutunda çakışmasın ve kesilmesin | `cakisma 0` |
 | `t103.py <id,id> [ek]` | Kokpit camı, gece ışığı, canlı kamera; `s<ek>.png` kolajı | `cam True` (akrobasi `False`), dış görünümde `False`, `ok1..3 true` |
 | `t104.py iz\|duman\|yansima [uçak]` | Uçuş efektleri; `e_<ad>_<uçak>.png` kolajı | iz: 5000 m `false`, 11000 m `true`, kokpit ve ana ekranda `false`; duman: `sonunda bulut 0`, akıcı `False` |
+| `t105.py bak\|ucus\|elle` | Hareketli kanatlar; `bak` → `k_<uçak>.png` kolajı | ucus: kalkışta `flap 0.3`, seyirde `0`, inişte `flap 1 ... fren 1`; elle: sağa/sola ters işaretli |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
