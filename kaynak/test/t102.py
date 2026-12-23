@@ -15,8 +15,9 @@ with sync_playwright() as p:
     g.evaluate("sel.from=byCode.get('IST');sel.to=byCode.get('ADB');sel.plane=PLANES.find(p=>p.id==='dargovde');sel.mode='pist';startFlight(sel.from,sel.to,sel.plane,sel.mode)"); g.wait_for_timeout(5000)
     for v in (0,1):
         g.evaluate(f"setAuto(false);F.paused=true;setView({v})"); g.wait_for_timeout(2500)
-        for w,h in [(568,320),(667,375),(844,390),(932,430),(390,844),(820,1180),(1180,820)]:
-            g.set_viewport_size({'width':w,'height':h}); g.wait_for_timeout(500); r=g.evaluate(JS); hata+=bool(r[2]); print(['Takip','Kokpit'][v],f'{w}x{h}','yazi',r[0],'px','kesik' if r[1] else 'tam',r[2] or 'tamam')
-            if (w,h) in((844,390),(568,320),(820,1180)): g.screenshot(path=f'c{v}_{w}.png')
+        for w,h in [(568,320),(667,375),(844,390),(932,430),(320,568),(375,667),(390,844),(430,932),(744,1133),(820,1180),(1180,820)]:
+            g.set_viewport_size({'width':w,'height':h}); g.wait_for_timeout(500); r=g.evaluate(JS); hata+=bool(r[2]) or r[1]; print(['Takip','Kokpit'][v],f'{w}x{h}','yazi',r[0],'px','kesik' if r[1] else 'tam',r[2] or 'tamam')
+            if (w,h) in((390,844),(320,568),(744,1133),(844,390)): g.screenshot(path=f'c{v}_{w}.png')
+    g.evaluate('goHome()'); g.set_viewport_size({'width':390,'height':844}); g.wait_for_timeout(1500); g.screenshot(path='c_ana.png')
     b.close()
 print('cakisma',hata)

@@ -258,7 +258,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t91.py` | Telefon, tablet ve yatay ekranda HUD ve görünümler | Hata yok |
 | `t93.py <id,id>` | Kokpit ekran görüntüleri. `VIEWS='[(yaw,pitch,mod),...]' BEKLE=3000` | `m2.png` kolajı; gözle kontrol et |
 | `t101.py` | Taksi sınırı | `enUzak=0.00m`, `tepeHiz=70` |
-| `t102.py` | Harita kaynak yazısı ve alttaki tuşlar, 7 ekran boyutunda çakışmasın | `cakisma 0` |
+| `t102.py` | Harita kaynak yazısı ve alttaki tuşlar, 11 ekran boyutunda çakışmasın ve kesilmesin | `cakisma 0` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
