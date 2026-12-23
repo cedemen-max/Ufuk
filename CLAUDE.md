@@ -102,6 +102,8 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   - aynısının `@container ek (...)` kopyası.
 
   Bu, ekran yönü kilidi içindir (§7.6). Yeni `@media` boyut sorguları yazmakta özgürsün; dönüşüm otomatik. `prefers-*` sorgularına dokunulmaz.
+- **Yayın dalı:** Site `main` dalından yayınlanır. Claude Code bulut oturumu kendi dalında başlasa da `dagit.sh` değişikliği `main`'e rebase edip doğrudan `main`'e gönderir. Kullanıcıya PR açma veya birleştirme işi bırakma; kullanıcı yazılımcı değil.
+- **Bulut oturumu ortamı:** Chrome `/usr/bin/google-chrome` hazır (testler onu kullanır), npm ve PyPI açık, `gh` kurulu. `playwright install` gerekmez; `pip install -r kaynak/requirements.txt` ve `cd kaynak && npm install` yeter.
 - Site yaklaşık 5,1 MB tek HTML. Cesium jsDelivr CDN'den yüklenir (`cesium@1.147.0`); sürümü değiştirme, testler bu sürüme göre.
 - **Kontrol:** Derleme deterministiktir. Bir değişiklik yapmadan `yap.sh` çalıştırınca `index.html` aynı kalmalı.
 
