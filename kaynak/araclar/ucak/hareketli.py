@@ -391,4 +391,5 @@ def yap(ad):
     O+=b'\0'*(-len(O)%4); g['buffers'][0]['byteLength']=len(O); js=json.dumps(g,separators=(',',':'),ensure_ascii=False).encode(); js+=b' '*(-len(js)%4)
     open(U+ad+'.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(js)+len(O))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(O),0x4E4942)+bytes(O))
     f=K+'/modeller/ucak_meta.json'; h=open(f).read(); M=json.loads(h); M[ad]['har']=har; s=json.dumps(M,separators=(',',':') if '": ' not in h else None,ensure_ascii='\\u' in h or h.isascii()); open(f,'w').write(s+('\n' if h.endswith('\n') else '')); print(ad,len(b)//1024,'->',(28+len(js)+len(O))//1024,'KB')
-for ad in sys.argv[1:]: yap(ad)
+if __name__=='__main__':
+    for ad in sys.argv[1:]: yap(ad)
