@@ -193,8 +193,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - İz ve duman "Akıcı" kalitede kapalıdır.
   - Yansıma (`yansimaTick`): boya gölgelendiricisine ufuk, tepe, güneş ve yer rengi verir. Yer rengi gömülü dünya görüntüsünden 0,7 s'de bir okunur.
 
-- **Hareketli kanatlar (şimdilik yalnız `dargovde`):**
-  - `araclar/ucak/hareketli.py <id>` hazır GLB'de parçaları kenar komşuluğuyla ayırır, `_ZONE.z`'ye parça numarası, `ucak_meta.json` içine `har` (sürücü, derece, kayma, menteşe) yazar. Yeniden çalıştırmak zararsızdır. Yeni uçak için `T` tablosuna satır ekle; parçası ayrı olmayan modeller önce kesilmelidir. `yap.py` ile model yeniden üretilirse bu araç da yeniden çalıştırılmalı.
+- **Hareketli kanatlar (`dargovde`, `genisgovde`):**
+  - `araclar/ucak/hareketli.py <id>` hazır GLB'de parçaları kenar komşuluğuyla ayırır, `_ZONE.z`'ye parça numarası, `ucak_meta.json` içine `har` (sürücü, derece, kayma, menteşe) yazar. Yeniden çalıştırmak zararsızdır. Yeni uçak için `T` tablosuna satır ekle (`'deri'` satırı, ana kanada bağlı ince slat kabuğunu seçer); parçası ayrı olmayan modeller önce kesilmelidir. `yap.py` ile model yeniden üretilirse bu araç da yeniden çalıştırılmalı.
   - Döndürme `boya.js` `harVS` ile köşe gölgelendiricisinde yapılır; ek düğüm ve çizim çağrısı yoktur. `har` yoksa gölgelendirici değişmez.
   - Konumları `efekt.js` `kanatTick` hesaplar (`F.kn`); uçuş fiziğini etkilemez.
 
