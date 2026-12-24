@@ -304,7 +304,7 @@ def yap(ad):
     b=open(U+ad+'.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; g=json.loads(b[20:20+n]); B=b[28+n:]
     def acc(k):
         a=g['accessors'][k]; v=g['bufferViews'][a['bufferView']]; d=np.dtype(DT[a['componentType']]); c=NC[a['type']]; return np.ndarray((a['count'],c),d,B,v.get('byteOffset',0)+a.get('byteOffset',0),(v.get('byteStride',0) or d.itemsize*c,d.itemsize)).copy()
-    acc0=acc; ust={}; acc=lambda k:ust[k].copy() if k in ust else acc0(k); kesik=g['asset'].get('extras',{}).get('kesik')
+    acc0=acc; ust={}; acc=lambda k:ust[k].copy() if k in ust else acc0(k); kesik=g['asset'].get('extras',{}).get('kesik'); assert not g['asset'].get('extras',{}).get('kapak'),ad+': kapaklı model; önce kapaksız modeli git geçmişinden geri koy, sonra kapak.py çalıştır'
     if ad in KES and not kesik:
         for p in [p for nd in g['nodes'] if nd.get('name')=='govde' for p in g['meshes'][nd['mesh']]['primitives']]:
             ix=acc0(p['indices']).ravel().astype(int).reshape(-1,3); A={s:acc0(k) for s,k in p['attributes'].items()}; say=len(ix); S,no_=kesim({s:a[ix] for s,a in A.items()},ad); S['_ZONE'][...,2]=no_[:,None]; H=[]

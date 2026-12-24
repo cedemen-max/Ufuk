@@ -73,7 +73,7 @@ function kanatTick(dt){
     k.el=yum(k.el,F.ground?(F.rot?.75:F.landed?0:y*.6):clamp(dp*9+y*.4+(F.flare?.25:0)-k.fl*.08,-1,1),6);   // + burun yukarı
     k.ru=yum(k.ru,F.ground?clamp(dh*2.2,-1,1):clamp(dr*1.2,-.35,.35),5);   // + sağa
   }
-  const b=m._boya; b.setUniform('u_h',new C.Cartesian4(k.fl,k.sl,k.el,k.ru)); b.setUniform('u_j',new C.Cartesian4(k.ai,k.sp,clamp((Math.abs(k.ai)-.25)*Math.sign(k.ai)*.8*(Math.abs(k.ai)>.25?1:0),-.6,.6),0));
+  const b=m._boya; b.setUniform('u_h',new C.Cartesian4(k.fl,k.sl,k.el,k.ru)); b.setUniform('u_j',new C.Cartesian4(k.ai,k.sp,clamp((Math.abs(k.ai)-.25)*Math.sign(k.ai)*.8*(Math.abs(k.ai)>.25?1:0),-.6,.6),F.tk?1-smooth(0,.24,F.gp):0));   // son: teker kapakları, 1 kapalı
 }
 function efTick(dt){ if (EF.F!==F) { EF.F=F; EF.g=0; EF.eg=0; EF.h=undefined; EF.t=9; EF.yt=0; if (EF.du) EF.du.show=false; } izTick(dt); dumanTick(dt); yansimaTick(dt); kanatTick(dt); }
 function efSil(){ EF.F=null; EF.g=0; EF.t=9; if (EF.iz) EF.iz.show=false; if (EF.du) EF.du.show=false; }

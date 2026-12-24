@@ -15,7 +15,8 @@ let decalC=null; function decal(body,tail){                   // sol üst: yazı
 }
 /* hareketli yüzeyler: parça no _ZONE.z, menteşeler meta 'har' (araclar/ucak/hareketli.py). Sağ yan, sol yanın aynası */
 const HAR_K={flap:'u_h.x',slat:'u_h.y',irtifa:'u_h.z',istikamet:'u_h.w',yatis:'u_j.x*y',fren:'u_j.y',yfren:'max(u_j.y,clamp(u_j.z*y,0.,1.))',
-  elevon:'clamp(u_h.z*.7+u_j.x*y*.6,-1.,1.)',flaperon:'clamp(u_j.x*y*.8-u_h.x*.9,-1.2,1.)',stab:'clamp(u_h.z*.8+u_j.x*y*.25,-1.,1.)'};
+  elevon:'clamp(u_h.z*.7+u_j.x*y*.6,-1.,1.)',flaperon:'clamp(u_j.x*y*.8-u_h.x*.9,-1.2,1.)',stab:'clamp(u_h.z*.8+u_j.x*y*.25,-1.,1.)',
+  kapak:'u_j.w',kapakA:'(1.-u_j.w)'};
 function harVS(M){
   if (!M.har) return ''; const v=a=>`vec3(${a.map(n=>n.toFixed(4)).join(',')})`;
   return `float k=floor(vsInput.attributes.zone.z+.5); if(k>.5){ vec3 p=v_p, n=v_n, o=vec3(0.), e=vec3(1.,0.,0.), s=vec3(0.); float y=p.x<0.?-1.:1., a=0., t=0.;
