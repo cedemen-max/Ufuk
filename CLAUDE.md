@@ -279,9 +279,9 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Claude sayfası derlemesinde yoktur (`LOCAL_TILES`).
 
 ### 7.9 Yolcu kabini (`kabin.js`)
-- **Kapsam:** Kabini olan uçak `modeller/kabin/i_<id>.json` dosyası olandır; şimdilik `dargovde`. Diğer uçaklarda Pencere görünümü eski CSS çerçevesini (`#cabin`) kullanır. Model inmezse de o çerçeve kalır.
-- **Yapım:** `araclar/kabin/kabin.py <id> [hizli]` (bpy, CinAir'in kendi çizimi, GPL değil, dışarıdan doku yok). Kabinin 1,6 m'lik yarım bölmesi bir kez modellenir ve ışığı Cycles ile pişirilir. `hizli` ≈1,5 dk'da deneme çıktısı verir; `bak.py` onu oyunsuz gösterir. Yeni uçak için `T` tablosuna satır ekle; göz yerleri `kbGoz` içindedir.
-- **Paket:** `kabin_paket.py <id>` bölmeyi `EXT_mesh_gpu_instancing` ile aynalayıp dizer; uzak bölmeler sadeleştirilmiştir. Toplam ≈190 bin üçgen, 6 çizim. Çıktı `u/i_<id>.glb`. Sonra `yap.sh`.
+- **Kapsam:** Kabini olan uçak `modeller/kabin/i_<id>.json` dosyası olandır; şimdilik `dargovde` (ekonomi) ve `genisgovde` (business: ortada iki yataklı süit, cam kenarında birer koltuklu süit, iki koridor). Diğer uçaklarda Pencere görünümü eski CSS çerçevesini (`#cabin`) kullanır. Model inmezse de o çerçeve kalır.
+- **Yapım:** `araclar/kabin/kabin.py <id> [hizli]` (bpy, CinAir'in kendi çizimi, GPL değil, dışarıdan doku yok). Kabinin 1,6 m'lik yarım bölmesi bir kez modellenir ve ışığı Cycles ile pişirilir. `hizli` ≈1,5 dk'da deneme çıktısı verir; `bak.py` onu oyunsuz gösterir. `doku` pişmiş ışığı `/tmp/kabin_r`'den alıp yalnız dokuyu yeniler (saniyeler sürer; önce tam üretim gerekir). Tam üretim ≈8 dk. Yeni uçak için `T` tablosuna satır ekle: `goz` göz yerlerini (`k` koltuk, `c` cam, `d` uzak, `kor` koridor x, y, z ve ilk bakış açısı), `kx` yan duvarın dışa kaymasını, `ic` gizlenecek gövde yarıçapını, `poz` parlaklığı verir. Business parçaları `suit`, `bolme_b`, `uc_b` içindedir.
+- **Paket:** `kabin_paket.py <id>` bölmeyi `EXT_mesh_gpu_instancing` ile aynalayıp dizer; uzak bölmeler sadeleştirilmiştir. Kenarlar `--lock-border` ile kilitlidir; yoksa birleşimden gökyüzü sızar. Toplam ≈170–200 bin üçgen, 6 çizim. Çıktı `u/i_<id>.glb`. Sonra `yap.sh`.
 - **Işık:** baseColor gök ışığı, emissive kabin lambasıdır; `kbTick` saate göre karıştırır. Güneş lekeleri gölgelendiricide hesaplanır: ışın pencereden geçiyor mu diye bakılır, koltukların gölgesi hesaba katılmaz.
 - **Bellek:** Model kabine girince indirilir, çıkınca silinir (`kbSil`).
 - Kabindeyken uçağın gövdesi `u_ic` (boya.js) ile çizilmez, kanat ve motorlar kalır.

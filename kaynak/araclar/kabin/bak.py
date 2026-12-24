@@ -17,6 +17,7 @@ u.location=(0,-5*1.6,0); u2=bpy.data.objects.new('u2',u.data); bpy.context.colle
 sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=8; sc.cycles.max_bounces=0; sc.view_settings.view_transform='Standard'; w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.35,.55,.9,1); sc.render.resolution_x=960; sc.render.resolution_y=600
 c=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(co); sc.camera=co; c.clip_start=.02; im=[]
 B=lambda p:Vector((p[0],-p[2],p[1]))
-for p,h,f in[((0,1.62,-3.2),(0,1.2,2),80),((0,1.25,.35),(1.6,.85,1.3),75),((1.40,1.20,.18),(1.85,1.05,.62),70),((0,1.5,4.4),(0,1.15,8),75),((.75,1.35,1.55),(.95,.75,.6),70),((0,1.0,-.5),(1.3,1.75,1.2),75)]:
+KAM={'genisgovde':[((1.21,1.58,-2.6),(1.05,1.2,2),84),((2.12,1.18,.52),(1.5,.95,1.4),84),((2.12,1.2,.45),(2.7,1.0,1.1),75),((0,1.7,5.2),(0,1.4,8),80),((1.25,1.6,.9),(.35,.6,.75),80),((1.21,1.5,1.7),(2.2,.6,.5),75)]}
+for p,h,f in KAM.get(id) or[((0,1.62,-3.2),(0,1.2,2),80),((0,1.25,.35),(1.6,.85,1.3),75),((1.40,1.20,.18),(1.85,1.05,.62),70),((0,1.5,4.4),(0,1.15,8),75),((.75,1.35,1.55),(.95,.75,.6),70),((0,1.0,-.5),(1.3,1.75,1.2),75)]:
     co.location=B(p); co.rotation_euler=(B(h)-B(p)).to_track_quat('-Z','Y').to_euler(); c.angle=math.radians(f); sc.render.filepath='/tmp/kabin_r/o.png'; bpy.ops.render.render(write_still=True); im.append(cv2.imread('/tmp/kabin_r/o.png')[:,:,:3])
 cv2.imwrite(cik,np.vstack([np.hstack(im[i:i+2]) for i in(0,2,4)]))

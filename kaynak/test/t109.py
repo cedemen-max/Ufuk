@@ -15,10 +15,10 @@ with sync_playwright() as p:
         ucus('kargo'); g.evaluate("setView(2)"); g.wait_for_timeout(800); print('kabinsiz ucak',D(),'menude kabin',g.evaluate("gorSira().includes(8)"))
         ucus(ID); g.evaluate("KB.hata='x';window.fetch=(f=>(u,...a)=>String(u).includes('u/i_')?Promise.resolve(new Response('',{status:404})):f(u,...a))(window.fetch);setView(8)"); g.wait_for_timeout(1500); print('model gelmezse',D(),g.evaluate("[view.mode,KB.hata]"))
     else:
-        g.evaluate("""()=>{F.gNow=0;F.alt=9500;F.paused=true;view.idle=-1e9}"""); n=0
+        g.evaluate("""()=>{F.gNow=0;F.alt=9500;F.paused=true;view.idle=-1e9}"""); n=0; dn=ID=='genisgovde'
         def cek(js,ms=1500):
             global n; g.evaluate(js); g.wait_for_timeout(ms); g.screenshot(path=f'_i{n}.png'); n+=1
         cek("setView(2)",3500); cek("view.zoom=.45"); cek("view.zoom=1;view.yaw=1.5;view.pitch=0"); cek("setView(8)")
-        cek("opt.tod='aksam';NIGHT.t=0;setView(8);F.roll=0;F.hdg=NIGHT.az+1.2",2500); cek("F.hdg=NIGHT.az+1.2;setView(8);view.zoom=.5;view.yaw=2.6;view.pitch=-.15"); cek("F.hdg=NIGHT.az+1.2;setView(2)"); cek("F.hdg=NIGHT.az+2.2;setView(8);view.pitch=-.2;view.yaw=.4"); cek("opt.tod='gece';NIGHT.t=0;setView(2)",2500); cek("setView(8)")
+        cek("opt.tod='aksam';NIGHT.t=0;setView(8);F.roll=0;F.hdg=NIGHT.az+1.2",2500); cek("F.hdg=NIGHT.az+1.2;setView(8);view.zoom="+(".8;view.yaw=.35" if dn else ".5;view.yaw=2.6")+";view.pitch=-.2"); cek("F.hdg=NIGHT.az+1.2;setView(2)"); cek("F.hdg=NIGHT.az+2.2;setView(8);view.pitch=-.2;view.yaw="+("2.86" if dn else ".4")); cek("opt.tod='gece';NIGHT.t=0;setView(2)",2500); cek("setView(8)")
         im=[Image.open(f'_i{i}.png').convert('RGB').resize((844,390)) for i in range(n)]; o=Image.new('RGB',(1688,390*((n+1)//2))); [o.paste(v,(k%2*844,k//2*390)) for k,v in enumerate(im)]; o.save(f'i_{ID}.png'); [os.remove(f'_i{i}.png') for i in range(n)]
     print('hata',hata); b.close()
