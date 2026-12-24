@@ -46,6 +46,7 @@ function kbYer(){
 }
 function kbTick(){   // kamera yerleştikten sonra
   const bm=F.model&&F.model._gercek&&F.model._boya, ic=kbAcik()?kbM().ic||kbM().R+.16:0; if (bm&&F.model._ic!==ic) { F.model._ic=ic; bm.setUniform('u_ic',ic); }
+  if (bm&&ic) { const r=F.ax.r, k=scene.camera.positionWC, o=F.pos, e=C.Matrix4.multiplyByVector(scene.camera.viewMatrix,new C.Cartesian4(r[0],r[1],r[2],0),new C.Cartesian4()); bm.setUniform('u_or',new C.Cartesian4(e.x,e.y,e.z,(k.x-o.x)*r[0]+(k.y-o.y)*r[1]+(k.z-o.z)*r[2])); }   // uçağın orta düzlemi: pervane kendi merkezine göre değil gövdeye göre ölçülsün
   if (!kbIc()) { if (KB.m) kbSil(); return; } if (!kbVar()) return; if (!KB.m) { kbKur(); return; } if (KB.id!==kbId()) { if (!KB.yuk) kbSil(); return; }
   const x=F.ax, p=kbYer(), v=scene.camera.viewMatrix, S=KB.m._sh, y=(a,w)=>{ const c=new C.Cartesian4(a[0],a[1],a[2],w), r=C.Matrix4.multiplyByVector(v,c,new C.Cartesian4()); return new C.Cartesian3(r.x,r.y,r.z); };
   S.setUniform('u_o',y(p,1)); S.setUniform('u_x',y(x.r.map(a=>-a),0)); S.setUniform('u_y',y(x.u,0)); S.setUniform('u_z',y(x.f,0));
