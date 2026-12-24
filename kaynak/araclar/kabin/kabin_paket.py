@@ -25,15 +25,16 @@ for id in sys.argv[1].split(','):
     if 'salon' not in M: pr=m2['primitives'][0]; g['meshes'].append(dict(name='uzak',primitives=[dict(attributes={k:acc(v) for k,v in pr['attributes'].items()},indices=acc(pr['indices']),material=mat)]))
     def olcek(n): s=n.get('scale',[1,1,1]); t=n.get('translation',[0,0,0]); assert 'rotation' not in n,n; return np.array(s),np.array(t)
     def kop(ad,mesh,n,L):   # L: (z yeri, ayna x, ayna z)
-        s,t=olcek(n); T=np.array([[t[0]*x,t[1],z+t[2]*w] for z,x,w in L],np.float32); S=np.array([[s[0]*x,s[1],s[2]*w] for z,x,w in L],np.float32); at={}
+        # ölçek düğümde durur, kopyada yalnız ayna: Cesium sınır küresini kopya ölçeği olmadan hesaplar, yoksa kabin bazı açılarda çizilmez
+        s,t=olcek(n); T=np.array([[t[0]*x/s[0],t[1]/s[1],(z+t[2]*w)/s[2]] for z,x,w in L],np.float32); S=np.array([[x,1,w] for z,x,w in L],np.float32); at={}
         for k,v in(('TRANSLATION',T),('SCALE',S)): g['accessors'].append(dict(bufferView=ekle(v.tobytes()),componentType=5126,count=len(L),type='VEC3',min=v.min(0).tolist(),max=v.max(0).tolist())); at[k]=len(g['accessors'])-1
-        return dict(name=ad,mesh=mesh,extensions=dict(EXT_mesh_gpu_instancing=dict(attributes=at)))
+        return dict(name=ad,mesh=mesh,scale=s.tolist(),extensions=dict(EXT_mesh_gpu_instancing=dict(attributes=at)))
     im=lambda n:n['mesh']
-    if 'salon' in M: N=[kop('on',im(nb),nb,[(0,1,1),(0,-1,1)]),kop('arka',im(nu),nu,[(0,1,1)])]   # iş jeti: ön yarı aynalanır, gerisi tek parça
+    if 'salon' in M: N=[kop('on',im(nb),nb,[(0,1,1)]+([] if 'tek' in M else [(0,-1,1)])),kop('arka',im(nu),nu,[(0,1,1)])]   # iş jeti: ön yarı aynalanır, gerisi tek parça
     else: N=[kop('yakin',im(nb),nb,[(i*D,x,1) for i in YAKIN for x in(1,-1)]),kop('uzak',len(g['meshes'])-1,n2,[(i*D,x,1) for i in range(ARKA,ON) if i not in YAKIN for x in(1,-1)]),kop('uclar',im(nu),nu,[(ON*D,1,1),(ARKA*D,-1,-1)])]
     g['nodes']=N; g['scenes']=[dict(nodes=list(range(len(N))))]; g['scene']=0; g['extensionsUsed']=sorted(set(g.get('extensionsUsed',[])+['EXT_mesh_gpu_instancing'])); g['extensionsRequired']=sorted(set(g.get('extensionsRequired',[])+['EXT_mesh_gpu_instancing'])); g['asset']=dict(version='2.0',generator='CinAir kabin')
     for m in g['materials']: m['doubleSided']=True
     while len(buf)%4: buf.append(0)
     g['buffers']=[dict(byteLength=len(buf))]; j=json.dumps(g,separators=(',',':')).encode(); j+=b' '*(-len(j)%4); c=f'{K}/../u/i_{id}.glb'
     open(c,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(buf))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
-    tr=lambda p:g['accessors'][p['primitives'][0]['indices']]['count']//3; a=[tr(g['meshes'][n['mesh']]) for n in N]; print(id,'ucgen',a,'toplam',a[0]*2+a[1] if 'salon' in M else a[0]*8+a[1]*2*(ON-ARKA-4)+a[2]*2,os.path.getsize(c)//1024,'KB')
+    tr=lambda p:g['accessors'][p['primitives'][0]['indices']]['count']//3; a=[tr(g['meshes'][n['mesh']]) for n in N]; print(id,'ucgen',a,'toplam',a[0]*(1 if 'tek' in M else 2)+a[1] if 'salon' in M else a[0]*8+a[1]*2*(ON-ARKA-4)+a[2]*2,os.path.getsize(c)//1024,'KB')

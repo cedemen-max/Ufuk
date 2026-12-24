@@ -1665,7 +1665,7 @@ function kTitre(dt){ const K=KOK, a=(F.ground&&!F.paused&&F.v>1?.0022*clamp(F.v/
 /* ---------- 3B yolcu kabini (Blender ile hazırlandı, bizim tasarım) ----------
    Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.
    Model yalnız kabine girince indirilir, çıkınca bellekten silinir. Eksen: +x sol, +y yukarı, +z burun; başlangıç gövdenin ortasında, tabanda. */
-const KBMETA={"dargovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.9,"uc":0.77,"goz":{"k":[1.44,1.21,0.53],"c":[1.56,1.06,0.74],"d":[1.0,1.34,0.44],"kor":[0,1.6,-2.2]}},"genisgovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.12,1.18,0.52],"c":[2.38,1.06,0.74],"d":[1.21,1.42,0.5],"kor":[1.21,1.66,4.3,2.86]},"ic":3.05},"genisgovde_eko":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.32,1.21,0.53],"c":[2.42,1.06,0.74],"d":[1.88,1.36,0.44],"kor":[1.315,1.62,-2.6]},"ic":3.05,"kay":-7},"isjeti":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.28,"uc":0.8,"goz":{"k":[0.76,1.14,0.62],"c":[0.9,1.04,0.74],"d":[0.3,1.36,0.22],"kor":[0.02,1.55,2.75,2.98,-2.6,2.8]},"ic":1.62,"kay":0.62,"salon":3.2}}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
+const KBMETA={"dargovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.9,"uc":0.77,"goz":{"k":[1.44,1.21,0.53],"c":[1.56,1.06,0.74],"d":[1.0,1.34,0.44],"kor":[0,1.6,-2.2]}},"dev":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.75,"uc":0.2,"goz":{"k":[2.12,1.14,0.62],"c":[2.27,1.04,0.74],"d":[1.45,1.42,0.35],"kor":[0.1,1.62,2.35,3.04,-0.55,2.5]},"ic":3.75,"kay":15,"salon":3.2,"kat":3.02,"tek":1},"genisgovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.12,1.18,0.52],"c":[2.38,1.06,0.74],"d":[1.21,1.42,0.5],"kor":[1.21,1.66,4.3,2.86]},"ic":3.05},"genisgovde_eko":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.32,1.21,0.53],"c":[2.42,1.06,0.74],"d":[1.88,1.36,0.44],"kor":[1.315,1.62,-2.6]},"ic":3.05,"kay":-7},"isjeti":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.28,"uc":0.8,"goz":{"k":[0.76,1.14,0.62],"c":[0.9,1.04,0.74],"d":[0.3,1.36,0.22],"kor":[0.02,1.55,2.75,2.98,-2.6,2.8]},"ic":1.62,"kay":0.62,"salon":3.2}}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
 /* bir uçakta iki bölüm olabilir: <id> ve <id>_eko. Seçili bölüm F.bolum'da durur, yeni uçuşta sıfırlanır; bellekte hep tek bölüm vardır. */
 const kbId=()=>F.P.id+(F.bolum?'_eko':''), kbM=()=>KBMETA[kbId()], kbIki=()=>kbVar()&&!!KBMETA[F.P.id+'_eko'];
 const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata!==F.P.id), kbIc=()=>view.mode===2||view.mode===8, kbAcik=()=>kbIc()&&KB.hazir&&F&&KB.id===kbId();
@@ -1704,7 +1704,7 @@ function kbGoz(dt){
     pt=-.13+view.pitch; }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
-function kbTaban(){ const w=F.b.win, M=kbM(); return [0,w[1]-M.pu,w[2]+(M.kay||0)]; }
+function kbTaban(){ const w=F.b.win, M=kbM(); return [0,w[1]-M.pu+(M.kat||0),w[2]+(M.kay||0)]   /* kat: üst kat yüksekliği */; }
 function kbYer(){
   const x=F.ax, o=F.pos, t=kbTaban(), p=x.mix(x.mix([o.x,o.y,o.z],1,x.u,t[1]),1,x.f,t[2]), m=KB.m; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],p[0], x.f[1],-x.r[1],x.u[1],p[1], x.f[2],-x.r[2],x.u[2],p[2], 0,0,0,1); return p;
 }

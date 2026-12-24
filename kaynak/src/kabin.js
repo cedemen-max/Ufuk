@@ -40,7 +40,7 @@ function kbGoz(dt){
     pt=-.13+view.pitch; }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
-function kbTaban(){ const w=F.b.win, M=kbM(); return [0,w[1]-M.pu,w[2]+(M.kay||0)]; }
+function kbTaban(){ const w=F.b.win, M=kbM(); return [0,w[1]-M.pu+(M.kat||0),w[2]+(M.kay||0)]   /* kat: üst kat yüksekliği */; }
 function kbYer(){
   const x=F.ax, o=F.pos, t=kbTaban(), p=x.mix(x.mix([o.x,o.y,o.z],1,x.u,t[1]),1,x.f,t[2]), m=KB.m; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],p[0], x.f[1],-x.r[1],x.u[1],p[1], x.f[2],-x.r[2],x.u[2],p[2], 0,0,0,1); return p;
 }
