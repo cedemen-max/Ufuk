@@ -205,7 +205,7 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
 @media(max-height:480px){:where(html:not(.dondu)) #bEgim{bottom:calc(70px + 104px + var(--sb))}:where(html:not(.dondu)) #bIsik{left:calc(6px + var(--sl));bottom:calc(70px + 128px + var(--sb))}}@container ek (max-height:480px){#bEgim{bottom:calc(70px + 104px + var(--sb))}#bIsik{left:calc(6px + var(--sl));bottom:calc(70px + 128px + var(--sb))}}
 #planeIcon{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px}#planeIcon svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px #0008)}
 #cabin{position:absolute;inset:0;overflow:hidden}#cabin::before{content:"";position:absolute;left:50%;top:46%;width:min(78vw,56vh);height:min(104vw,76vh);transform:translate(-50%,-50%);border-radius:min(34vw,25vh);box-shadow:inset 0 0 0 10px #c9d1d6,inset 0 8px 26px 10px #0006,0 0 0 200vmax #e6eaec}
-#hud.win #near,#hud.win #prog{color:var(--ink)}#hud.win .scrim.t{display:none}#hud.win #track{background:#10222e33}#hud.win #track i{background:var(--ink)}#hud.win #miniBox{display:none}
+#hud.kabin .scrim{height:96px!important;opacity:.55}#hud.kabin :is(#prog,#near,#inst){text-shadow:0 1px 3px #000c,0 0 10px #0009}#hud.kabin #acts button:not([aria-pressed=true]){background:#04121ea6}#hud.win #near,#hud.win #prog{color:var(--ink)}#hud.win .scrim.t{display:none}#hud.win #track{background:#10222e33}#hud.win #track i{background:var(--ink)}#hud.win #miniBox{display:none}
 #credits{position:fixed;z-index:6;left:calc(6px + var(--sl));bottom:calc(3px + var(--sb));font-size:10px;line-height:1;color:#fff;pointer-events:none;opacity:.75;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden}#credits *{display:inline!important;font-size:10px!important;pointer-events:auto}#credits img{height:12px!important;vertical-align:middle}#credits a{color:#fff!important}
 body.home #credits{bottom:auto;top:calc(4px + var(--st))}
 #fade{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -467,7 +467,7 @@ function boyaShader(P,M){
   const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
   const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
   return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
-      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_ic:U(V.FLOAT,0), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
       u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
       u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
       u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
@@ -480,6 +480,7 @@ vec4 dk(vec2 q){ vec4 c=texture(u_d,q); return vec4(pow(min(c.rgb/max(c.a,.004),
 vec3 isaret(vec3 b, vec3 p){ float u=(p.z-u_l.x)/u_l.z+.5; if(p.x>0.&&u_l.w<.5) u=1.-u; float v=.5-(p.y-u_l.y)/u_l.z; if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 a=dk(vec2(u*.25,.5+v*.5)); return mix(b,a.rgb,a.a); } return b; }
 void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n); if(v_h>.5) m.normalEC=normalize(czm_normal*nm);
+  if(u_ic>0.&&abs(p.x)<u_ic) discard;   // yolcu kabinindeyken gövde kabuğu çizilmez, kanat ve motorlar kalır
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
   if(z==1.){
@@ -1121,7 +1122,7 @@ function sesKur(){
 function sesTek(f,sure,vol,tip='sine',f2){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(); o.type=tip; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+sure); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.setValueAtTime(vol,t+Math.max(.015,sure-.05)); g.gain.linearRampToValueAtTime(0,t+sure); o.connect(g).connect(S.n.ana); o.start(t); o.stop(t+sure+.02); }
 function sesPat(f,sure,vol,q=1,gec=0,tip='bandpass'){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime+gec, s=ac.createBufferSource(), b=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=tip==='lowpass'?S.n.kahve:S.n.beyaz; b.type=tip; b.frequency.value=f; b.Q.value=q; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0005,t+sure); s.connect(b).connect(g).connect(S.n.ana); s.start(t,Math.random()); s.stop(t+sure+.05); }
 function sesOlay(k,x=0){
-  if (opt.snd!=='1'||!SES.n||!F||(F.warp||1)>3&&k!=='carp') return; const ic=view.mode===1||view.mode===2||view.mode===5;
+  if (opt.snd!=='1'||!SES.n||!F||(F.warp||1)>3&&k!=='carp') return; const ic=view.mode===1||view.mode===2||view.mode===5||view.mode===8;
   if (k==='temas') { const s=clamp(x/4,.2,1); sesPat(150,.4,1.4*s,.7,0,'lowpass'); sesTek(58,.3,.4*s,'sine',38); if (!F.P.heli&&F.P.id!=='planor') { sesPat(1900,.18,2*s*(ic?.5:1),2.2); sesPat(2300,.14,1.5*s*(ic?.5:1),2.4,.09); } }
   else if (k==='tak') { sesPat(320,.18,ic?1.1:.6,.8,0,'lowpass'); sesTek(85,.12,ic?.3:.15,'sine',55); }
   else if (k==='ap1') { sesTek(880,.14,.12); setTimeout(()=>sesTek(1175,.2,.12),130); }
@@ -1658,6 +1659,54 @@ function kTick(dt,Rv,Uv,Fv,pos,genis){
 }
 /* sarsıntı: yerde tekerlek, iniş darbesi */
 function kTitre(dt){ const K=KOK, a=(F.ground&&!F.paused&&F.v>1?.0022*clamp(F.v/60,0,1):0)+(K.js||0); K.js=(K.js||0)*Math.exp(-dt*4); const r=()=>(Math.random()*2-1)*a; K.jt[0]+=(r()-K.jt[0])*.5; K.jt[1]+=(r()-K.jt[1])*.5; return K.jt; }
+/* ---------- 3B yolcu kabini (Blender ile hazırlandı, bizim tasarım) ----------
+   Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.
+   Model yalnız kabine girince indirilir, çıkınca bellekten silinir. Eksen: +x sol, +y yukarı, +z burun; başlangıç gövdenin ortasında, tabanda. */
+const KBMETA={"dargovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.9,"uc":0.77}}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
+const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata!==F.P.id), kbIc=()=>view.mode===2||view.mode===8, kbAcik=()=>kbIc()&&KB.hazir&&F&&KB.id===F.P.id;
+function kbSil(){ if (KB.m) { try { scene.primitives.remove(KB.m); } catch {} } KB.m=null; KB.id=null; KB.hazir=false; }
+const KB_FS=`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
+  vec3 q=fsInput.attributes.positionEC-u_o, n=normalize(cross(dFdx(q),dFdy(q))); if(dot(n,fsInput.attributes.positionEC)>0.) n=-n;
+  vec3 p=vec3(dot(q,u_x),dot(q,u_y),dot(q,u_z)), N=vec3(dot(n,u_x),dot(n,u_y),dot(n,u_z));
+  float gn=0.; float nl=dot(N,u_s);
+  if(u_gc.w>.001&&nl>0.){                                                          // güneşe doğru ışın: gövdeyi pencerede mi deliyor?
+    vec2 a=vec2(p.x,p.y-u_b.y), s=u_s.xy; float A=dot(s,s), B=dot(a,s), R=u_b.x+.13, D=B*B-A*(dot(a,a)-R*R);
+    if(D>0.&&A>1e-4){ float t=(sqrt(D)-B)/A; vec3 c=p+u_s*t; float z=mod(c.z,u_b.z)-u_b.z*.5; vec2 e=abs(vec2(z,c.y-u_b.w))/vec2(.112,.166); float k=pow(pow(e.x,3.2)+pow(e.y,3.2),1./3.2), w=.03+.05*min(t,3.); gn=smoothstep(1.+w,1.-w,k)*exp(-t*.28)*min(nl*1.6,1.); } }
+  vec3 gok=m.diffuse, lam=m.emissive; float yan=.5+.5*clamp(p.x*sign(u_s.x)/u_b.x,-1.,1.);        // güneşli yanın karşısı daha sıcak
+  vec3 c=gok*(u_g+u_gc.rgb*u_gc.w*(.10+.10*(1.-yan)))+lam*u_l; c+=(gok*1.5+.04)*u_gc.rgb*u_gc.w*gn*3.;
+  c=c/(1.+max(0.,max(c.r,max(c.g,c.b))-.6)*.55); m.diffuse=c; m.emissive=vec3(0.); }`;
+async function kbKur(){
+  if (!kbVar()||KB.yuk||(KB.m&&KB.id===F.P.id)) return; const id=F.P.id, me=F; kbSil(); KB.yuk=1; KB.id=id;
+  try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()) throw 0;
+    const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M=KBMETA[id];
+    const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)}},fragmentShaderText:KB_FS});
+    const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED});
+    if (F!==me||!kbIc()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
+    m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); });
+  } catch (e) { if (e) { console.warn('kabin modeli',e); KB.hata=id; if (F===me&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
+  KB.yuk=0;
+}
+/* kabinde bakış: 2 cam kenarı koltuk, 8 koridor. Yakınlaştırma koltukta cama eğilmek, koridorda yürümektir. */
+function kbGoz(dt){
+  const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt;
+  if (view.mode===2) { const e=clamp(.45-z/2,0,1)*(1-smooth(.35,1.3,view.yaw)), y=clamp(z/2.5,0,1); g=[lerp(lerp(1.44,1.56,e),1.0,y),lerp(lerp(1.21,1.06,e),1.34,y),lerp(lerp(.53,.74,e),.44,y)]; ya=-lerp(1.12,1.42,e)+(view.yaw=clamp(view.yaw,-1.9,2.7)); pt=lerp(-.12,-.25,e)+view.pitch; }
+  else { const yol=clamp(-z*3.2,-6.8,5.5); g=[0,1.60,-2.2+yol]; ya=view.yaw; pt=-.13+view.pitch; }
+  return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
+}
+function kbTaban(){ const w=F.b.win, M=KBMETA[F.P.id]; return [0,w[1]-M.pu,w[2]]; }
+function kbYer(){
+  const x=F.ax, o=F.pos, t=kbTaban(), p=x.mix(x.mix([o.x,o.y,o.z],1,x.u,t[1]),1,x.f,t[2]), m=KB.m; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],p[0], x.f[1],-x.r[1],x.u[1],p[1], x.f[2],-x.r[2],x.u[2],p[2], 0,0,0,1); return p;
+}
+function kbTick(){   // kamera yerleştikten sonra
+  const bm=F.model&&F.model._gercek&&F.model._boya, ic=kbAcik()?KBMETA[F.P.id].R+.16:0; if (bm&&F.model._ic!==ic) { F.model._ic=ic; bm.setUniform('u_ic',ic); }
+  if (!kbIc()) { if (KB.m) kbSil(); return; } if (!kbVar()) return; if (!KB.m) { kbKur(); return; } if (KB.id!==F.P.id) { kbSil(); return; }
+  const x=F.ax, p=kbYer(), v=scene.camera.viewMatrix, S=KB.m._sh, y=(a,w)=>{ const c=new C.Cartesian4(a[0],a[1],a[2],w), r=C.Matrix4.multiplyByVector(v,c,new C.Cartesian4()); return new C.Cartesian3(r.x,r.y,r.z); };
+  S.setUniform('u_o',y(p,1)); S.setUniform('u_x',y(x.r.map(a=>-a),0)); S.setUniform('u_y',y(x.u,0)); S.setUniform('u_z',y(x.f,0));
+  const d=NIGHT.d, L=scene.light.direction, D3=a=>-(L.x*a[0]+L.y*a[1]+L.z*a[2]), ge=smooth(.3,.85,d), ak=smooth(.02,.3,d)*(1-ge), V3=(a,b,c)=>new C.Cartesian3(a,b,c), mix3=(a,b,c)=>V3(...[0,1,2].map(i=>lerp(lerp(a[i],b[i],ak),c[i],ge)));
+  const su=[-D3(x.r),D3(x.u)*lerp(1,.22,ak),D3(x.f)], sl=Math.hypot(...su)||1; S.setUniform('u_s',V3(...su.map(q=>q/sl)));   // akşam ışığı kabini boydan geçsin diye alçaltılır
+  S.setUniform('u_g',mix3([.98,.97,.95],[.52,.36,.30],[.016,.024,.045])); S.setUniform('u_l',mix3([.60,.57,.52],[.62,.50,.39],[.80,.60,.42]));
+  const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q));
+}
 /* ---------- uçuş efektleri: motor izi, teker dumanı, gövde yansıması ----------
    Motor izi: uçağa bağlı, kameraya dönük ince şeritler; soğuk ve yüksek havada belirir. Teker dumanı: değme anında yerde kalan yumuşak bulutçuklar. "Akıcı" kalitede ikisi de kapalı. */
 const EGZOZ={   // motor çıkışları: +x sol, +y yukarı, +z burun, yarıçap (metre); uçak modelinden ölçüldü. Simetriğini kod ekler
@@ -2139,7 +2188,7 @@ Promise.all([hyYukle(),HY.on?fontHazir():0]).then(()=>{ if (HY.kur) { hyKart(); 
 
 let C=null, W=null, scene=null, layers={}, gTiles=null, live=null, ready=false;
 let F=null;                                    // uçuş
-const view={mode:0,yaw:0,pitch:0,zoom:1,hdg:0,idle:0}, VIEWS=['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası'], VSIRA=[0,1,5,4,2,3], gorSira=()=>F&&F.uzay?UZ_SIRA:VSIRA, gorAd=i=>F&&F.uzay?UZ_AD[i]:VIEWS[i], WARPS=[1,3,5,10,20,60,200];
+const view={mode:0,yaw:0,pitch:0,zoom:1,hdg:0,idle:0}, VIEWS=['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin'], VSIRA=[0,1,5,4,2,3], gorSira=()=>F&&F.uzay?UZ_SIRA:kbVar()?[0,1,5,4,2,8,3]:VSIRA, gorAd=i=>F&&F.uzay?UZ_AD[i]:VIEWS[i], WARPS=[1,3,5,10,20,60,200];
 const input={x:0,y:0,kx:0,ky:0,kt:0,tx:0,ty:0};
 
 /* ---------- dünya ---------- */
@@ -2489,7 +2538,7 @@ function place(dt){
 }
 function camera(dt){
   const x=F.ax, P=F.P, cam=scene.camera, o=[F.pos.x,F.pos.y,F.pos.z], U=x.U; let p,d,u=U;
-  view.idle+=dt; if (view.idle>4&&view.mode!==2) { const k=Math.exp(-dt*.8); view.yaw*=k; view.pitch*=k; }
+  view.idle+=dt; if (view.idle>4&&!kbIc()) { const k=Math.exp(-dt*.8); view.yaw*=k; view.pitch*=k; }
   view.hdg=wrap(view.hdg+wrap(F.hdg-view.hdg)*(1-Math.exp(-dt*(F.ground?4:1.8)*Math.max(1,(F.eff||1)*.6))));
   if (view.mode===0) {
     const size=Math.max(P.len,P.span), r=size*1.75*clamp(.95/cam.frustum.aspectRatio,1,1.45)*view.zoom+3, y=view.hdg+view.yaw, el=clamp(13*D2R+view.pitch,-.25,1.45), h=axes(F.lat,F.lon,y,0,0);
@@ -2497,7 +2546,9 @@ function camera(dt){
     const pc=C.Cartographic.fromCartesian(c3(p),undefined,carto.d||(carto.d=new C.Cartographic())); if (pc) { const g=ELEV.on&&!isG()?scene.globe.getHeight(pc):undefined, min=(g===undefined?(F.ground?F.gs+hOff(F):-50):g)+1.6; if (pc.height<min) { p=x.mix(p,1,U,min-pc.height); d=norm3(sub3(tgt,p)); } }
   } else if (view.mode===1) {
     const e=F.b.eye, j=kTitre(dt), h=kCanli(dt); KOK.gpos=h.p; p=x.mix(x.mix(o,1,x.r,h.p[0]-e[0],x.u,h.p[1]+e[1]),1,x.f,h.p[2]+e[2]); view.yaw=clamp(view.yaw,-2.1,2.1); const yw=view.yaw+j[0]+h.yaw, q=x.mix(x.f,Math.cos(yw),x.r,Math.sin(yw)), pt=view.pitch+KOK.bp*(cam.frustum.aspectRatio>1?1:.55)+j[1]+h.pit; d=norm3(x.mix(q,Math.cos(pt),x.u,Math.sin(pt))); u=x.mix(x.u,Math.cos(h.rol),x.r,-Math.sin(h.rol));
-  } else if (view.mode===2) {
+  } else if (kbAcik()) {   // 3B yolcu kabini
+    const g=kbGoz(dt), t=kbTaban(); p=x.mix(x.mix(x.mix(o,1,x.r,-g.g[0]),1,x.u,t[1]+g.g[1]),1,x.f,t[2]+g.g[2]); const q=x.mix(x.f,Math.cos(g.ya),x.r,Math.sin(g.ya)); d=norm3(x.mix(q,Math.cos(g.pt),x.u,Math.sin(g.pt))); u=x.mix(x.u,Math.cos(g.rol),x.r,-Math.sin(g.rol));
+  } else if (view.mode===2||view.mode===8) {
     const e=F.b.win; p=x.mix(x.mix(o,1,x.r,-e[0]-.25,x.u,e[1]),1,x.f,e[2]); const ya=-Math.PI/2+clamp(view.yaw,-.9,.9)+(P.heli?0:.44), q=x.mix(x.f,Math.cos(ya),x.r,Math.sin(ya)), pt=-.2+view.pitch; d=norm3(x.mix(q,Math.cos(pt),x.u,Math.sin(pt))); u=x.u;
   } else if (view.mode===5) {   // kokpitin arkasından geniş bakış
     const e=F.b.eye, km=KMETA[P.id], h=kCanli(dt), gp=(km&&km.genis||[KOK.cl||e[0],.2,-.9]).map((v,i)=>v+h.p[i]), j=kTitre(dt), ey=x.mix(x.mix(o,1,x.r,-e[0],x.u,e[1]),1,x.f,e[2]); p=x.mix(x.mix(ey,1,x.r,gp[0],x.u,gp[1]),1,x.f,gp[2]); KOK.gpos=gp;
@@ -2506,9 +2557,10 @@ function camera(dt){
     const b=F.b, k=b.kam||[0,-(b.ground*.55),Math.max(1.6,P.len*.16)], tz=b.tz!==undefined?b.tz:0, j=kTitre(dt); p=x.mix(x.mix(o,1,x.u,k[1]),1,x.f,k[2]);
     const dy=-b.ground*.8-k[1], dz=tz-k[2], b0=Math.atan2(dy,Math.max(1,Math.abs(dz))), yw=Math.PI+view.yaw+j[0], pt=clamp(b0+view.pitch+j[1],-1.4,.6), q=x.mix(x.f,Math.cos(yw),x.r,Math.sin(yw)); d=norm3(x.mix(q,Math.cos(pt),x.u,Math.sin(pt))); u=x.u;
   } else { const r=(live===false?3.2e5+visAlt(F.alt):Math.max(500,(F.alt-F.gs)*.35+900))*view.zoom; p=x.mix(o,1,U,r); d=U.map(v=>-v); u=axes(F.lat,F.lon,view.hdg,0,0).f; }
-  const asp=cam.frustum.aspectRatio||1, fv=(view.mode===5?(asp>1?100:88):view.mode===1?(asp>1?90:80):view.mode===4?(asp>1?100:92):60)*D2R; if (Math.abs(cam.frustum.fov-fv)>1e-5) cam.frustum.fov=fv; const nr=(view.mode===1||view.mode===5)&&KOK.m&&KOK.m.show?.03:.4; if (cam.frustum.near!==nr) cam.frustum.near=nr;
+  const asp=cam.frustum.aspectRatio||1, fv=(view.mode===5?(asp>1?100:88):view.mode===1?(asp>1?90:80):view.mode===4?(asp>1?100:92):kbAcik()?(asp>1?84:78):60)*D2R; if (Math.abs(cam.frustum.fov-fv)>1e-5) cam.frustum.fov=fv; const nr=(view.mode===1||view.mode===5)&&KOK.m&&KOK.m.show||kbAcik()?.03:.4; if (cam.frustum.near!==nr) cam.frustum.near=nr;
   const dd=norm3(d); let rt=cross3(dd,u); rt=norm3(rt); u=cross3(rt,dd); cam.setView({destination:c3(p),orientation:{direction:c3(dd),up:c3(u)}});
   if (view.mode===1||view.mode===5) { const k=v=>[v[0]*x.r[0]+v[1]*x.r[1]+v[2]*x.r[2],v[0]*x.u[0]+v[1]*x.u[1]+v[2]*x.u[2],v[0]*x.f[0]+v[1]*x.f[1]+v[2]*x.f[2]]; kTick(dt,k(rt),k(u),k(dd),KOK.gpos,view.mode===5); }
+  kbTick();
 }
 
 /* ---------- göstergeler ---------- */
@@ -2564,7 +2616,7 @@ function mini(){
 }
 function miniZoom(d){ MM.z=clamp(MM.z+d,Math.min(0,MM.min),Math.max(0,MM.max)); if (Math.abs(MM.z)<.04) MM.z=0; miniT=0; }
 let toT; function toast(s,ms=2600){ const t=$('toast'); if ($('hud').hidden) { $('homeInfo').textContent=s; return; } t.textContent=s; t.classList.add('on'); clearTimeout(toT); toT=setTimeout(()=>t.classList.remove('on'),ms); }
-function paintHud(){ if (!F) return; tekerBoya(); const a=$('bAuto'); a.setAttribute('aria-pressed',F.auto); a.lastElementChild.textContent=F.auto?'açık':'kapalı'; $('hud').classList.toggle('auto',F.auto); $('bView').lastElementChild.textContent=gorAd(view.mode); $('cabin').hidden=view.mode!==2; egimBoya(); kGoster(view.mode===1||view.mode===5); $('hud').classList.toggle('kok',view.mode===1||view.mode===5); kIsikBoya(); $('hud').classList.toggle('alt',view.mode===4); $('planeIcon').hidden=F.uzay||view.mode!==3||!!(F.model&&F.model._gercek); $('hud').classList.toggle('win',view.mode===2); paintThr(); hudT=0; }
+function paintHud(){ if (!F) return; tekerBoya(); const a=$('bAuto'); a.setAttribute('aria-pressed',F.auto); a.lastElementChild.textContent=F.auto?'açık':'kapalı'; $('hud').classList.toggle('auto',F.auto); $('bView').lastElementChild.textContent=gorAd(view.mode); $('cabin').hidden=!kbIc()||kbAcik(); egimBoya(); kGoster(view.mode===1||view.mode===5); $('hud').classList.toggle('kok',view.mode===1||view.mode===5); kIsikBoya(); $('hud').classList.toggle('alt',view.mode===4); $('planeIcon').hidden=F.uzay||view.mode!==3||!!(F.model&&F.model._gercek); $('hud').classList.toggle('win',kbIc()&&!kbAcik()); $('hud').classList.toggle('kabin',kbAcik()); paintThr(); hudT=0; }
 function paintThr(){ $('thr').firstElementChild.style.height=F.thr*100+'%'; }
 function nearNode(I,p){ let b=-1,d=1e9; I.G.N.forEach((n,i)=>{ const q=V2.dist(n.p,p); if (q<d&&n.e.length) { d=q; b=i; } }); return [b,d]; }
 function groundPlan(){                           // yerdeyken park yerine ya da piste rota (otopilot ve elle taksi kılavuzu)
@@ -2601,7 +2653,7 @@ function tekerBoya(){ const b=$('bTeker'); if (!F||!F.tk) { b.hidden=true; retur
   b.classList.toggle('uyar',!F.auto&&!F.ground&&F.gp<1&&!F.gc&&F.alt-F.gs-F.b.ground<300&&F.vs<-.8); }
 function karinBitti(){ F.over=true; F.v=0; card('Gövde üstü indin','Tekerlekleri açmayı unuttun. Piste yaklaşırken Teker düğmesine bas, yeşil yanınca inebilirsin.',[],[['Yeniden yaklaş',()=>{ const s=4000, q=dest(F,F.hdg+Math.PI,s); Object.assign(F,{over:false,belly:false,ground:false,landed:false,lat:q.lat,lon:q.lon,gam:-3*D2R,roll:0,pit:0,v:F.P.vr*1.3,thr:.15,gp:1,gc:1,auto:false,phase:'nav',told:0,still:0,uyT:0}); F.alt=F.gs+F.b.ground+s*.0524; F.vs=F.v*Math.sin(F.gam); view.hdg=F.hdg; paintHud(); paintThr(); }],['Ana ekran',goHome]]); }
 function crash(){ F.over=true; card('Yere çarptın','Biraz yukarıdan devam edebilir ya da baştan başlayabilirsin.',[],[['600 m yukarıdan devam et',()=>{ F.over=false; F.alt=F.gs+600; F.gam=0; F.roll=0; F.v=Math.max(F.v,F.P.vr*1.4); F.thr=.5; F.auto=true; F.phase='nav'; setPlan(); paintHud(); }],['Ana ekran',goHome]]); }
-function goHome(){ if (F&&F.uzay) uzBitir(); if (F&&F.model) scene.primitives.remove(F.model); F=null; applyImg(true); kGoster(false); efSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
+function goHome(){ if (F&&F.uzay) uzBitir(); if (F&&F.model) scene.primitives.remove(F.model); F=null; applyImg(true); kGoster(false); kbSil(); efSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
 function menu(){ if (F.uzay) return uzMenu(); if (F.over) { card('Uçuş bitti',F.to?F.to.name:'',[],[['Ana ekran',goHome],['Etrafa bakmaya devam',()=>{}]]); return; } F.paused=true; hudT=0; card('Mola',F.to?`${F.from.code} → ${F.to.code}, ${F.P.name}`:`Serbest uçuş, ${F.P.name}`,[],[['Uçuşa dön',()=>{F.paused=false;}],['Ayarlar',()=>openSheet('settings')],['Uçuşu bitir',goHome]]); }
 
 /* ---------- ses ---------- */

@@ -32,7 +32,7 @@ function sesKur(){
 function sesTek(f,sure,vol,tip='sine',f2){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(); o.type=tip; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+sure); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.setValueAtTime(vol,t+Math.max(.015,sure-.05)); g.gain.linearRampToValueAtTime(0,t+sure); o.connect(g).connect(S.n.ana); o.start(t); o.stop(t+sure+.02); }
 function sesPat(f,sure,vol,q=1,gec=0,tip='bandpass'){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime+gec, s=ac.createBufferSource(), b=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=tip==='lowpass'?S.n.kahve:S.n.beyaz; b.type=tip; b.frequency.value=f; b.Q.value=q; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0005,t+sure); s.connect(b).connect(g).connect(S.n.ana); s.start(t,Math.random()); s.stop(t+sure+.05); }
 function sesOlay(k,x=0){
-  if (opt.snd!=='1'||!SES.n||!F||(F.warp||1)>3&&k!=='carp') return; const ic=view.mode===1||view.mode===2||view.mode===5;
+  if (opt.snd!=='1'||!SES.n||!F||(F.warp||1)>3&&k!=='carp') return; const ic=view.mode===1||view.mode===2||view.mode===5||view.mode===8;
   if (k==='temas') { const s=clamp(x/4,.2,1); sesPat(150,.4,1.4*s,.7,0,'lowpass'); sesTek(58,.3,.4*s,'sine',38); if (!F.P.heli&&F.P.id!=='planor') { sesPat(1900,.18,2*s*(ic?.5:1),2.2); sesPat(2300,.14,1.5*s*(ic?.5:1),2.4,.09); } }
   else if (k==='tak') { sesPat(320,.18,ic?1.1:.6,.8,0,'lowpass'); sesTek(85,.12,ic?.3:.15,'sine',55); }
   else if (k==='ap1') { sesTek(880,.14,.12); setTimeout(()=>sesTek(1175,.2,.12),130); }

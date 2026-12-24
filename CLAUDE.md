@@ -38,7 +38,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 / (depo kökü = GitHub Pages sitesi)
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), uzay istasyonu (iss.glb), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -49,7 +49,8 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ requirements.txt     ← playwright, pillow, numpy (+ bpy notu)
    ├─ src/                 ← BÜTÜN UYGULAMA KODU (aşağıda §6)
    ├─ veri/                ← air.b64 (havaalanları), geoid.b64, earth4k/2k.jpg, bm.jpg, airports.csv, runways.csv, waterNormalsSmall.jpg
-   ├─ modeller/            ← ucak_meta.json (uçak ölçüleri/kamera), kokpit/k_<id>.json (kokpit meta)
+   ├─ modeller/            ← ucak_meta.json (uçak ölçüleri/kamera), kokpit/k_<id>.json (kokpit meta), kabin/i_<id>.json (kabin meta)
+   ├─ araclar/kabin/       ← Blender yolcu kabini üreticisi (kabin.py, kabin_paket.py, bak.py)
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
    ├─ test/                ← Playwright test düzeneği (harness.py, mock.js) ve testler
@@ -93,8 +94,9 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
+  | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
 - Arka plan işçisi (`isci.js`), app/yer/gece/yapı modüllerinden kesitler alır (`ortak()`). O modüllerde fonksiyon adlarını değiştirirsen `build.py`'daki kesme noktalarını da güncelle: `async function elevTile`, `const sampleT`, `async function denizMaske(`, `function denizli(`, `function ozelKatman(`, `const EYFEL=`, `function kopruSil(`.
 - **CSS dönüşümü:** `build.py`, her `@media(...)` kuralını iki kopyaya çevirir:
@@ -116,6 +118,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `index.src.html` | Arayüz iskeleti, bütün CSS, menüler, HUD, ayarlar, stüdyo |
 | `app.js` | Çekirdek. Havaalanı verisi ve arama, arazi yüksekliği, Cesium kurulumu, görüntü katmanları, kalite ve çözünürlük, uçuş fiziği (`step`), otopilot (`pilot`), plan, kamera ve görünümler, HUD, dokunmatik kol ve gaz, eğim kumandası, ekran yönü kilidi, ekranı açık tutma, çökme koruması |
 | `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
+| `kabin.js` | 3B yolcu kabini: koltuktan pencere bakışı ve koridor görünümü (§7.9) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -138,7 +141,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 **Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
 
 **Görünümler:**
-- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş']`; menü sırası `VSIRA = [0,1,5,4,2,3]`.
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
@@ -275,6 +278,15 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Model:** `araclar/ucak/iss.py` üretir (`pip install trimesh embreex numpy`). CinAir'in kendi çizimidir, GPL değildir. Doku yoktur; malzemeleri `uzShader` çizer. `kanat0..7` ve `dis0/1` düğümleri güneşe döner. Kart resmi: `t106.py kart`.
 - Claude sayfası derlemesinde yoktur (`LOCAL_TILES`).
 
+### 7.9 Yolcu kabini (`kabin.js`)
+- **Kapsam:** Kabini olan uçak `modeller/kabin/i_<id>.json` dosyası olandır; şimdilik `dargovde`. Diğer uçaklarda Pencere görünümü eski CSS çerçevesini (`#cabin`) kullanır. Model inmezse de o çerçeve kalır.
+- **Yapım:** `araclar/kabin/kabin.py <id> [hizli]` (bpy, CinAir'in kendi çizimi, GPL değil, dışarıdan doku yok). Kabinin 1,6 m'lik yarım bölmesi bir kez modellenir ve ışığı Cycles ile pişirilir. `hizli` ≈1,5 dk'da deneme çıktısı verir; `bak.py` onu oyunsuz gösterir. Yeni uçak için `T` tablosuna satır ekle; göz yerleri `kbGoz` içindedir.
+- **Paket:** `kabin_paket.py <id>` bölmeyi `EXT_mesh_gpu_instancing` ile aynalayıp dizer; uzak bölmeler sadeleştirilmiştir. Toplam ≈190 bin üçgen, 6 çizim. Çıktı `u/i_<id>.glb`. Sonra `yap.sh`.
+- **Işık:** baseColor gök ışığı, emissive kabin lambasıdır; `kbTick` saate göre karıştırır. Güneş lekeleri gölgelendiricide hesaplanır: ışın pencereden geçiyor mu diye bakılır, koltukların gölgesi hesaba katılmaz.
+- **Bellek:** Model kabine girince indirilir, çıkınca silinir (`kbSil`).
+- Kabindeyken uçağın gövdesi `u_ic` (boya.js) ile çizilmez, kanat ve motorlar kalır.
+- **Tuzak:** CustomShader'da parametre adı `fsInput` olmalı. Cesium hangi özniteliğin gerektiğini bu addan okur.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -296,6 +308,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
 | `t107.py [bak CYYT,VAID]` | Pist geometrisi; gerçek haritadan zor örnekler (`pist_ornek.json`) | `sorunsuz 10` |
 | `t108.py akis\|bak [uçak]` | Teker kapakları; `bak` → `g_<uçak>.png` alttan kolaj | akis: `sorunsuz 7` |
+| `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, takip `[False, False, True, 0.4]`, kabinsiz uçakta menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

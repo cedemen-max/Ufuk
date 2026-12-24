@@ -7,3 +7,5 @@ kaynak/modeller/kokpit/*.jpg
 kaynak/modeller/ucak/
 __pycache__/
 .bvenv/
+kaynak/modeller/kabin/*.glb
+kaynak/modeller/kabin/*.jpg

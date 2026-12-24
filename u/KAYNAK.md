@@ -23,3 +23,5 @@ Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve 
 `k_*.glb` kokpitleri bu proje için Blender ile basit parçalardan sıfırdan yapıldı; tasarım CinAir’in kendisine aittir. Gölgeler Blender Cycles ile dokuya pişirildi. Üretim betikleri `araclar/kokpit/` klasöründedir.
 
 `iss.glb` (uzay istasyonu) bu kaynaklardan gelmez: CinAir'in kendi çizimidir, `kaynak/araclar/ucak/iss.py` üretir.
+
+`i_*.glb` (yolcu kabinleri) CinAir'in kendi çizimidir; `kaynak/araclar/kabin/` ile üretilir, dışarıdan model ya da doku içermez ve GPL kapsamında değildir.
