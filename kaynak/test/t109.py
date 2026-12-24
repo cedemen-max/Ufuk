@@ -2,7 +2,7 @@
 from harness import *
 import sys
 MOCK=open('mock.js').read(); IS=sys.argv[1] if len(sys.argv)>1 else 'akis'; ID=sys.argv[2] if len(sys.argv)>2 else 'dargovde'
-OPT="localStorage.setItem('ufuk.opt',JSON.stringify({q:'2',v2:1,v3:1,snd:'0',tod:'gun'}))"; hata=[]
+OPT="localStorage.setItem('ufuk.opt',JSON.stringify({q:'2',v2:1,v3:1,snd:'0',tod:'gun'}))"; hata=[]; YOK='egitim' if ID=='savas' else 'savas'   # bütün uçakların kabini var; kabinsiz uçak taklidi için birinin kaydı silinir
 with sync_playwright() as p:
     b,g=open_page(p,w=844,h=390,touch=True,init=OPT); g.on('console',lambda m:hata.append(m.text[:300]) if m.type in('error','warning') and ('kabin' in m.text or 'WebGL] Fragment' in m.text or 'WebGL] Vertex' in m.text) else None); g.on('pageerror',lambda e:hata.append(str(e)))
     g.evaluate("W.resolutionScale=1;scene.msaaSamples=1;kaliteTick=()=>{}"); g.evaluate('()=>{'+MOCK+'}')
@@ -21,7 +21,7 @@ with sync_playwright() as p:
         if ID=='kargo': print('yuruyus',g.evaluate("(()=>{const L=[];for(let i=0;i<9;i++){const g=kbGoz(0).g;L.push([+g[2].toFixed(1),+g[0].toFixed(2)]);zoom(.7)}return L})()")); g.evaluate('view.zoom=1')
         g.evaluate("opt.tod='gece';NIGHT.t=0"); g.wait_for_timeout(2500); print('govde lambasi iceride',g.evaluate("[2,3,6,7].some(i=>nav.get(i).show)"),'kanat ucu',g.evaluate('nav.get(0).show')); g.evaluate("opt.tod='gun';NIGHT.t=0"); g.evaluate("setView(0)"); g.wait_for_timeout(600); print('takip',D())
         g.evaluate("setView(2)"); g.wait_for_function('KB.hazir',timeout=60000); g.evaluate("goHome()"); g.wait_for_timeout(500); print('ana ekran',g.evaluate("[!!KB.m,scene.primitives.length>0]"))
-        ucus('savas'); g.evaluate("setView(2)"); g.wait_for_timeout(800); print('kabinsiz ucak',D(),'menude kabin',g.evaluate("gorSira().includes(8)"))
+        g.evaluate("delete KBMETA."+YOK); ucus(YOK); g.evaluate("setView(2)"); g.wait_for_timeout(800); print('kabinsiz ucak',D(),'menude kabin',g.evaluate("gorSira().includes(8)"))
         ucus(ID); g.evaluate("KB.hata='x';window.fetch=(f=>(u,...a)=>String(u).includes('u/i_')?Promise.resolve(new Response('',{status:404})):f(u,...a))(window.fetch);setView(8)"); g.wait_for_timeout(1500); print('model gelmezse',D(),g.evaluate("[view.mode,KB.hata]"))
     else:
         g.evaluate("""()=>{F.gNow=0;F.alt=9500;F.paused=true;view.idle=-1e9}"""); n=0; dn=dn0

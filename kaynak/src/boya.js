@@ -27,7 +27,7 @@ function boyaShader(P,M){
   const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
   const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
   return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
-      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_ic:U(V.FLOAT,0), u_or:U(V.VEC4,new C.Cartesian4()), u_ou:U(V.VEC4,new C.Cartesian4(0,0,0,-1)), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_ic:U(V.FLOAT,0), u_or:U(V.VEC4,new C.Cartesian4()), u_ou:U(V.VEC4,new C.Cartesian4(0,0,0,-1)), u_oz:U(V.VEC4,new C.Cartesian4()), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
       u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
       u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
       u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
@@ -40,7 +40,7 @@ vec4 dk(vec2 q){ vec4 c=texture(u_d,q); return vec4(pow(min(c.rgb/max(c.a,.004),
 vec3 isaret(vec3 b, vec3 p){ float u=(p.z-u_l.x)/u_l.z+.5; if(p.x>0.&&u_l.w<.5) u=1.-u; float v=.5-(p.y-u_l.y)/u_l.z; if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 a=dk(vec2(u*.25,.5+v*.5)); return mix(b,a.rgb,a.a); } return b; }
 void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n); if(v_h>.5) m.normalEC=normalize(czm_normal*nm);
-  if(u_ic>0.&&abs(dot(fsInput.attributes.positionEC,u_or.xyz)+u_or.w)<u_ic&&dot(fsInput.attributes.positionEC,u_ou.xyz)+u_ou.w<0.) discard;   // yolcu kabinindeyken gövde kabuğu çizilmez, kanat ve motorlar kalır
+  if(u_ic>0.&&abs(dot(fsInput.attributes.positionEC,u_or.xyz)+u_or.w)<u_ic&&dot(fsInput.attributes.positionEC,u_ou.xyz)+u_ou.w<0.&&abs(dot(fsInput.attributes.positionEC,u_oz.xyz)+u_oz.w)<1.) discard;   // yolcu kabinindeyken gövde kabuğu çizilmez, kanat ve motorlar kalır
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
   if(z==1.){
