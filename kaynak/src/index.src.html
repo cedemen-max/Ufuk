@@ -201,10 +201,12 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
 #hud.auto #bEgim{opacity:0;pointer-events:none}
 #stick b{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-size:12px;line-height:1.15;font-weight:600;color:#fff;opacity:.85;pointer-events:none}#hud.egim #stick b{display:grid}#hud.egim #stick{border-style:dashed}#hud.egim #stick i{opacity:.8}
 #bIsik{position:absolute;left:calc(6px + var(--sl));bottom:calc(150px + 128px + var(--sb));width:44px;height:44px;border-radius:50%;background:#04121ecc;border:2px solid #ffffff88;display:grid;place-items:center;color:#ffd9a0}#bIsik[hidden]{display:none}#bIsik svg{width:22px;height:22px;fill:currentColor;fill-opacity:.45;stroke:currentColor;stroke-width:2;stroke-linecap:round}#bIsik[data-k="0"] svg{fill-opacity:0;opacity:.75}#bIsik[data-k="2"] svg{fill-opacity:1}
-@media(min-width:820px){#views{bottom:calc(82px + var(--sb) + var(--kx,0px))}#bEgim{left:162px;bottom:162px}#bIsik{left:20px;bottom:186px}}
-@media(max-height:480px){#bEgim{bottom:calc(70px + 104px + var(--sb))}#bIsik{left:calc(6px + var(--sl));bottom:calc(70px + 128px + var(--sb))}}
+#bBolum{position:absolute;left:calc(10px + var(--sl));bottom:calc(150px + 140px + var(--sb));min-width:86px;min-height:48px;border-radius:14px;background:#04121ea6;border:2px solid #ffffff88;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 10px;font-size:14px;font-weight:600;line-height:1.1}#bBolum[hidden]{display:none}#bBolum small{font-size:12px;font-weight:500}
+@media(min-width:820px){#views{bottom:calc(82px + var(--sb) + var(--kx,0px))}#bEgim{left:162px;bottom:162px}#bIsik{left:20px;bottom:186px}#bBolum{left:20px;bottom:186px}}
+@media(max-height:480px){#bEgim{bottom:calc(70px + 104px + var(--sb))}#bIsik{left:calc(6px + var(--sl));bottom:calc(70px + 128px + var(--sb))}#bBolum{bottom:calc(70px + 140px + var(--sb))}}
 #planeIcon{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px}#planeIcon svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px #0008)}
 #cabin{position:absolute;inset:0;overflow:hidden}#cabin::before{content:"";position:absolute;left:50%;top:46%;width:min(78vw,56vh);height:min(104vw,76vh);transform:translate(-50%,-50%);border-radius:min(34vw,25vh);box-shadow:inset 0 0 0 10px #c9d1d6,inset 0 8px 26px 10px #0006,0 0 0 200vmax #e6eaec}
+#perde{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden;transition:visibility 0s .45s}#perde i{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#5d4836 0,#8c6f55 14px,#a58668 22px,#7a5f48 34px,#5d4836 44px);transition:transform .4s ease-in-out}#perde i:first-child{left:0;transform:translateX(-102%)}#perde i:last-child{right:0;transform:translateX(102%)}#perde.on{visibility:visible;transition-delay:0s}#perde.on i{transform:none}
 #hud.kabin .scrim{height:96px!important;opacity:.55}#hud.kabin :is(#prog,#near,#inst){text-shadow:0 1px 3px #000c,0 0 10px #0009}#hud.kabin #acts button:not([aria-pressed=true]){background:#04121ea6}#hud.win #near,#hud.win #prog{color:var(--ink)}#hud.win .scrim.t{display:none}#hud.win #track{background:#10222e33}#hud.win #track i{background:var(--ink)}#hud.win #miniBox{display:none}
 #credits{position:fixed;z-index:6;left:calc(6px + var(--sl));bottom:calc(3px + var(--sb));font-size:10px;line-height:1;color:#fff;pointer-events:none;opacity:.75;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden}#credits *{display:inline!important;font-size:10px!important;pointer-events:auto}#credits img{height:12px!important;vertical-align:middle}#credits a{color:#fff!important}
 body.home #credits{bottom:auto;top:calc(4px + var(--st))}
@@ -216,7 +218,7 @@ body.home #credits{bottom:auto;top:calc(4px + var(--st))}
 #hud.uzay :is(#stick,#thr,#bAuto,#bSkip,#bTeker,#bEgim,#bIsik,#cabin,#planeIcon,#pT){display:none!important}
 </style>
 <section id="hud" hidden aria-label="Uçuş">
-  <div id="kok" hidden aria-hidden="true"><div class="k3"></div></div><div id="cabin" hidden></div><div class="scrim t"></div><div class="scrim b"></div>
+  <div id="kok" hidden aria-hidden="true"><div class="k3"></div></div><div id="cabin" hidden></div><div id="perde" aria-hidden="true"><i></i><i></i></div><div class="scrim t"></div><div class="scrim b"></div>
   <div id="planeIcon" hidden></div>
   <div id="top">
     <button class="rb" id="bMenu" aria-label="Uçuş menüsü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -228,6 +230,7 @@ body.home #credits{bottom:auto;top:calc(4px + var(--st))}
   <div class="touch" id="stick" aria-label="Kumanda kolu"><i></i><b>Eğim<br>ortala</b></div><button id="bEgim" hidden aria-pressed="false" aria-label="Eğimle kumanda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-18 12 12)"/><path d="M3 9a9 9 0 0 1 2-4M21 15a9 9 0 0 1-2 4"/></svg></button>
   <button id="bIsik" hidden aria-label="Kokpit ışığı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 15.5a6 6 0 1 1 7 0V18h-7z"/><path d="M10 21h4"/></svg></button>
   <div class="touch" id="thr" aria-label="Gaz"><i></i><span>Gaz</span></div>
+  <button id="bBolum" hidden><span>Bölüm</span><small>Business</small></button>
   <button id="bTeker" hidden aria-pressed="true" aria-label="Tekerlekler açık"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12h5.5M15 12h5.5"/></svg><span>Teker</span><small>açık</small></button>
   <div id="inst" class="num"><div><b id="iS">0</b><small id="uS">km/sa</small></div><div><b id="iA">0</b><small id="uA">m yükseklik</small></div><div><b id="iH">0°</b><small id="uH">yön</small></div></div>
   <div id="warps" hidden role="group" aria-label="Zaman hızı"></div><div id="views" hidden role="group" aria-label="Görünüm"></div>

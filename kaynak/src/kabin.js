@@ -2,7 +2,14 @@
    Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.
    Model yalnız kabine girince indirilir, çıkınca bellekten silinir. Eksen: +x sol, +y yukarı, +z burun; başlangıç gövdenin ortasında, tabanda. */
 const KBMETA=/*KABMETA*/{}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
-const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata!==F.P.id), kbIc=()=>view.mode===2||view.mode===8, kbAcik=()=>kbIc()&&KB.hazir&&F&&KB.id===F.P.id;
+/* bir uçakta iki bölüm olabilir: <id> ve <id>_eko. Seçili bölüm F.bolum'da durur, yeni uçuşta sıfırlanır; bellekte hep tek bölüm vardır. */
+const kbId=()=>F.P.id+(F.bolum?'_eko':''), kbM=()=>KBMETA[kbId()], kbIki=()=>kbVar()&&!!KBMETA[F.P.id+'_eko'];
+const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata!==F.P.id), kbIc=()=>view.mode===2||view.mode===8, kbAcik=()=>kbIc()&&KB.hazir&&F&&KB.id===kbId();
+/* Bölüm tuşu: perde kapanır, öteki bölüm yüklenir, perde açılır */
+let kbPT=0;
+function kbPerde(on){ clearTimeout(kbPT); $('perde').classList.toggle('on',on); if (on) kbPT=setTimeout(()=>kbPerde(false),12000); }
+function kbBolum(){ if (!F||!kbIc()||!kbIki()||KB.yuk||$('perde').classList.contains('on')) return; const me=F; kbPerde(true); setTimeout(()=>{ if (F!==me||!kbIc()) { kbPerde(false); return; } F.bolum=F.bolum?0:1; kbSil(); view.yaw=view.pitch=0; view.zoom=1; paintHud(); },420); }
+function kbBoya(){ const b=$('bBolum'), on=!!F&&kbIc()&&kbIki(); if (b.hidden===on) b.hidden=!on; if (on) b.lastElementChild.textContent=F.bolum?'Ekonomi':'Business'; else if ($('perde').classList.contains('on')) kbPerde(false); }
 function kbSil(){ if (KB.m) { try { scene.primitives.remove(KB.m); } catch {} } KB.m=null; KB.id=null; KB.hazir=false; }
 const KB_FS=`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   vec3 q=fsInput.attributes.positionEC-u_o, n=normalize(cross(dFdx(q),dFdy(q))); if(dot(n,fsInput.attributes.positionEC)>0.) n=-n;
@@ -15,31 +22,31 @@ const KB_FS=`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m)
   vec3 c=gok*(u_g+u_gc.rgb*u_gc.w*(.10+.10*(1.-yan)))+lam*u_l; c+=(gok*1.5+.04)*u_gc.rgb*u_gc.w*gn*3.;
   c=c/(1.+max(0.,max(c.r,max(c.g,c.b))-.6)*.55); m.diffuse=c; m.emissive=vec3(0.); }`;
 async function kbKur(){
-  if (!kbVar()||KB.yuk||(KB.m&&KB.id===F.P.id)) return; const id=F.P.id, me=F; kbSil(); KB.yuk=1; KB.id=id;
-  try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()) throw 0;
+  if (!kbVar()||KB.yuk||(KB.m&&KB.id===kbId())) return; const id=kbId(), me=F; kbSil(); KB.yuk=1; KB.id=id;
+  try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()||id!==kbId()) throw 0;
     const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M=KBMETA[id];
     const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)}},fragmentShaderText:KB_FS});
     const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED});
-    if (F!==me||!kbIc()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
-    m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); });
-  } catch (e) { if (e) { console.warn('kabin modeli',e); KB.hata=id; if (F===me&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
+    if (F!==me||!kbIc()||id!==kbId()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
+    m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); kbPerde(false); });
+  } catch (e) { if (e) { console.warn('kabin modeli',e); kbPerde(false); if (F===me&&id!==F.P.id) { F.bolum=0; toast('Ekonomi bölümü yüklenemedi. Biraz sonra yeniden dene.'); paintHud(); } else KB.hata=id; if (F===me&&KB.hata===id&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
   KB.yuk=0;
 }
 /* kabinde bakış: 2 cam kenarı koltuk, 8 koridor. Yakınlaştırma koltukta cama eğilmek, koridorda yürümektir. */
 function kbGoz(dt){
-  const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt; const G=KBMETA[F.P.id].goz;
+  const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt; const G=kbM().goz;
   if (view.mode===2) { const e=clamp(.45-z/2,0,1)*(1-smooth(.35,1.3,view.yaw)), y=clamp(z/2.5,0,1); g=[0,1,2].map(i=>lerp(lerp(G.k[i],G.c[i],e),G.d[i],y)); ya=-lerp(1.12,1.42,e)+(view.yaw=clamp(view.yaw,-1.9,2.7)); pt=lerp(-.12,-.25,e)+view.pitch; }
   else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*3.2*yon,-9,8.5)]; ya=view.yaw+don;   // don: ilk bakış yönü; business kabininde arkaya
     pt=-.13+view.pitch; }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
-function kbTaban(){ const w=F.b.win, M=KBMETA[F.P.id]; return [0,w[1]-M.pu,w[2]]; }
+function kbTaban(){ const w=F.b.win, M=kbM(); return [0,w[1]-M.pu,w[2]+(M.kay||0)]; }
 function kbYer(){
   const x=F.ax, o=F.pos, t=kbTaban(), p=x.mix(x.mix([o.x,o.y,o.z],1,x.u,t[1]),1,x.f,t[2]), m=KB.m; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],p[0], x.f[1],-x.r[1],x.u[1],p[1], x.f[2],-x.r[2],x.u[2],p[2], 0,0,0,1); return p;
 }
 function kbTick(){   // kamera yerleştikten sonra
-  const bm=F.model&&F.model._gercek&&F.model._boya, ic=kbAcik()?KBMETA[F.P.id].ic||KBMETA[F.P.id].R+.16:0; if (bm&&F.model._ic!==ic) { F.model._ic=ic; bm.setUniform('u_ic',ic); }
-  if (!kbIc()) { if (KB.m) kbSil(); return; } if (!kbVar()) return; if (!KB.m) { kbKur(); return; } if (KB.id!==F.P.id) { kbSil(); return; }
+  const bm=F.model&&F.model._gercek&&F.model._boya, ic=kbAcik()?kbM().ic||kbM().R+.16:0; if (bm&&F.model._ic!==ic) { F.model._ic=ic; bm.setUniform('u_ic',ic); }
+  if (!kbIc()) { if (KB.m) kbSil(); return; } if (!kbVar()) return; if (!KB.m) { kbKur(); return; } if (KB.id!==kbId()) { if (!KB.yuk) kbSil(); return; }
   const x=F.ax, p=kbYer(), v=scene.camera.viewMatrix, S=KB.m._sh, y=(a,w)=>{ const c=new C.Cartesian4(a[0],a[1],a[2],w), r=C.Matrix4.multiplyByVector(v,c,new C.Cartesian4()); return new C.Cartesian3(r.x,r.y,r.z); };
   S.setUniform('u_o',y(p,1)); S.setUniform('u_x',y(x.r.map(a=>-a),0)); S.setUniform('u_y',y(x.u,0)); S.setUniform('u_z',y(x.f,0));
   const d=NIGHT.d, L=scene.light.direction, D3=a=>-(L.x*a[0]+L.y*a[1]+L.z*a[2]), ge=smooth(.3,.85,d), ak=smooth(.02,.3,d)*(1-ge), V3=(a,b,c)=>new C.Cartesian3(a,b,c), mix3=(a,b,c)=>V3(...[0,1,2].map(i=>lerp(lerp(a[i],b[i],ak),c[i],ge)));

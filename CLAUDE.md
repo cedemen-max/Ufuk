@@ -279,10 +279,11 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Claude sayfası derlemesinde yoktur (`LOCAL_TILES`).
 
 ### 7.9 Yolcu kabini (`kabin.js`)
-- **Kapsam:** Kabini olan uçak `modeller/kabin/i_<id>.json` dosyası olandır; şimdilik `dargovde` (ekonomi) ve `genisgovde` (business: ortada iki yataklı süit, cam kenarında birer koltuklu süit, iki koridor). Diğer uçaklarda Pencere görünümü eski CSS çerçevesini (`#cabin`) kullanır. Model inmezse de o çerçeve kalır.
+- **Kapsam:** Kabini olan uçak `modeller/kabin/i_<id>.json` dosyası olandır; şimdilik `dargovde` (ekonomi) ve `genisgovde` (business: ortada iki yataklı süit, cam kenarında birer koltuklu süit, iki koridor). Geniş gövdenin ikinci bölümü `genisgovde_eko`dur (ekonomi, 2-4-2). Diğer uçaklarda Pencere görünümü eski CSS çerçevesini (`#cabin`) kullanır. Model inmezse de o çerçeve kalır.
 - **Yapım:** `araclar/kabin/kabin.py <id> [hizli]` (bpy, CinAir'in kendi çizimi, GPL değil, dışarıdan doku yok). Kabinin 1,6 m'lik yarım bölmesi bir kez modellenir ve ışığı Cycles ile pişirilir. `hizli` ≈1,5 dk'da deneme çıktısı verir; `bak.py` onu oyunsuz gösterir. `doku` pişmiş ışığı `/tmp/kabin_r`'den alıp yalnız dokuyu yeniler (saniyeler sürer; önce tam üretim gerekir). Tam üretim ≈8 dk. Yeni uçak için `T` tablosuna satır ekle: `goz` göz yerlerini (`k` koltuk, `c` cam, `d` uzak, `kor` koridor x, y, z ve ilk bakış açısı), `kx` yan duvarın dışa kaymasını, `ic` gizlenecek gövde yarıçapını, `poz` parlaklığı verir. Business parçaları `suit`, `bolme_b`, `uc_b` içindedir.
-- **Paket:** `kabin_paket.py <id>` bölmeyi `EXT_mesh_gpu_instancing` ile aynalayıp dizer; uzak bölmeler sadeleştirilmiştir. Kenarlar `--lock-border` ile kilitlidir; yoksa birleşimden gökyüzü sızar. Toplam ≈170–200 bin üçgen, 6 çizim. Çıktı `u/i_<id>.glb`. Sonra `yap.sh`.
+- **Paket:** `kabin_paket.py <id>` bölmeyi `EXT_mesh_gpu_instancing` ile aynalayıp dizer; uzak bölmeler sadeleştirilmiştir. Kenarlar `--lock-border` ile kilitlidir; yoksa birleşimden gökyüzü sızar. Toplam ≈170–255 bin üçgen, 6 çizim. Çıktı `u/i_<id>.glb`. Sonra `yap.sh`.
 - **Işık:** baseColor gök ışığı, emissive kabin lambasıdır; `kbTick` saate göre karıştırır. Güneş lekeleri gölgelendiricide hesaplanır: ışın pencereden geçiyor mu diye bakılır, koltukların gölgesi hesaba katılmaz.
+- **Bölümler:** `i_<id>_eko.json` varsa kabinde `#bBolum` tuşu (klavyede B) çıkar. `kbBolum` perdeyi (`#perde`) kapatır, öteki bölümü yükler, perdeyi açar; bellekte hep tek bölüm durur. Seçim `F.bolum`'dadır, yeni uçuşta business'tan başlar. `kay` bölümü gövde boyunca kaydırır. Ekonomi dosyası inmezse business'a dönülür. Modelin kimliği `kbId()`, meta'sı `kbM()`'dir; `F.P.id` ile okuma.
 - **Bellek:** Model kabine girince indirilir, çıkınca silinir (`kbSil`).
 - Kabindeyken uçağın gövdesi `u_ic` (boya.js) ile çizilmez, kanat ve motorlar kalır.
 - **Tuzak:** CustomShader'da parametre adı `fsInput` olmalı. Cesium hangi özniteliğin gerektiğini bu addan okur.
@@ -308,6 +309,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
 | `t107.py [bak CYYT,VAID]` | Pist geometrisi; gerçek haritadan zor örnekler (`pist_ornek.json`) | `sorunsuz 10` |
 | `t108.py akis\|bak [uçak]` | Teker kapakları; `bak` → `g_<uçak>.png` alttan kolaj | akis: `sorunsuz 7` |
+| `t109.py bolum genisgovde` | Bölüm tuşu (`bak genisgovde eko` → ekonomi kolajı) | `koltukta` ekonomi, `business` ve `yeni ucus` business, `ayni anda tek model 1`, `dosya gelmezse` business, `tek bolumlu ucak` tuş gizli (`True`) |
 | `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, takip `[False, False, True, 0.4]`, kabinsiz uçakta menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
