@@ -1087,8 +1087,8 @@ function sunLight(x){ const d=NIGHT.d, al=Math.max(NIGHT.alt,.12), v=d<.05?x.mix
 let nav=null; function navLights(x){
   if (!nav) { nav=scene.primitives.add(new C.PointPrimitiveCollection()); const s=new C.NearFarScalar(12,1.5,4000,.55); for (const [c,p] of [['kirmizi',7],['yesil',7],['ak',6],['kirmizi',9],['ak',12],['ak',12],['ak',11],['ak',11]]) nav.add({color:lc(c),pixelSize:p,scaleByDistance:s,outlineColor:lc(c).withAlpha(.25),outlineWidth:5}); }
   const on=NIGHT.d>.2&&view.mode!==1&&view.mode!==3, b=F.b, T=b.tip, t=performance.now()/1000, fl=t%1.3<.06||(t%1.3>.14&&t%1.3<.2), bc=t%1<.12, gr=(F.ground&&F.phase!=='stand')||F.alt-F.gs<700; nav.show=on; if (!on) return;
-  const o=[F.pos.x,F.pos.y,F.pos.z], P=(q)=>c3(x.mix(x.mix(o,1,x.r,-q[0],x.u,q[1]),1,x.f,q[2])); const L=[[T[0],T[1],T[2]],[-T[0],T[1],T[2]],b.tail,b.top_,[T[0]*1.01,T[1],T[2]-.3],[-T[0]*1.01,T[1],T[2]-.3],[b.root[0],b.root[1],b.root[2]],[-b.root[0],b.root[1],b.root[2]]], S=[1,1,1,bc,fl,fl,gr,gr];
-  L.forEach((q,i)=>{ const n=nav.get(i); n.show=!!S[i]; if (S[i]) n.position=P(q); });
+  const o=[F.pos.x,F.pos.y,F.pos.z], P=(q)=>c3(x.mix(x.mix(o,1,x.r,-q[0],x.u,q[1]),1,x.f,q[2])); const L=[[T[0],T[1],T[2]],[-T[0],T[1],T[2]],b.tail,b.top_,[T[0]*1.01,T[1],T[2]-.3],[-T[0]*1.01,T[1],T[2]-.3],[b.root[0],b.root[1],b.root[2]],[-b.root[0],b.root[1],b.root[2]]], S=[1,1,1,bc,fl,fl,gr,gr], ic=kbAcik();   // kabindeyken gövdedeki lambalar içeride parlamasın
+  L.forEach((q,i)=>{ const n=nav.get(i); n.show=!!S[i]&&!(ic&&Math.abs(q[0])<3); if (n.show) n.position=P(q); });
 }
 </script>
 <script>/* ---------- sesler: hepsi anında sentezlenir, ses dosyası yok ---------- */
@@ -1665,7 +1665,7 @@ function kTitre(dt){ const K=KOK, a=(F.ground&&!F.paused&&F.v>1?.0022*clamp(F.v/
 /* ---------- 3B yolcu kabini (Blender ile hazırlandı, bizim tasarım) ----------
    Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.
    Model yalnız kabine girince indirilir, çıkınca bellekten silinir. Eksen: +x sol, +y yukarı, +z burun; başlangıç gövdenin ortasında, tabanda. */
-const KBMETA={"dargovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.9,"uc":0.77,"goz":{"k":[1.44,1.21,0.53],"c":[1.56,1.06,0.74],"d":[1.0,1.34,0.44],"kor":[0,1.6,-2.2]}},"genisgovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.12,1.18,0.52],"c":[2.38,1.06,0.74],"d":[1.21,1.42,0.5],"kor":[1.21,1.66,4.3,2.86]},"ic":3.05},"genisgovde_eko":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.32,1.21,0.53],"c":[2.42,1.06,0.74],"d":[1.88,1.36,0.44],"kor":[1.315,1.62,-2.6]},"ic":3.05,"kay":-7}}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
+const KBMETA={"dargovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.9,"uc":0.77,"goz":{"k":[1.44,1.21,0.53],"c":[1.56,1.06,0.74],"d":[1.0,1.34,0.44],"kor":[0,1.6,-2.2]}},"genisgovde":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.12,1.18,0.52],"c":[2.38,1.06,0.74],"d":[1.21,1.42,0.5],"kor":[1.21,1.66,4.3,2.86]},"ic":3.05},"genisgovde_eko":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":2.74,"uc":0.75,"goz":{"k":[2.32,1.21,0.53],"c":[2.42,1.06,0.74],"d":[1.88,1.36,0.44],"kor":[1.315,1.62,-2.6]},"ic":3.05,"kay":-7},"isjeti":{"D":1.6,"pen":0.5333333333333333,"pu":1.02,"R":1.28,"uc":0.8,"goz":{"k":[0.76,1.14,0.62],"c":[0.9,1.04,0.74],"d":[0.3,1.36,0.22],"kor":[0.02,1.55,2.75,2.98,-2.6,2.8]},"ic":1.62,"kay":0.62,"salon":3.2}}, KB={m:null,id:null,yuk:0,hazir:false,hata:null};
 /* bir uçakta iki bölüm olabilir: <id> ve <id>_eko. Seçili bölüm F.bolum'da durur, yeni uçuşta sıfırlanır; bellekte hep tek bölüm vardır. */
 const kbId=()=>F.P.id+(F.bolum?'_eko':''), kbM=()=>KBMETA[kbId()], kbIki=()=>kbVar()&&!!KBMETA[F.P.id+'_eko'];
 const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata!==F.P.id), kbIc=()=>view.mode===2||view.mode===8, kbAcik=()=>kbIc()&&KB.hazir&&F&&KB.id===kbId();
@@ -1700,7 +1700,7 @@ async function kbKur(){
 function kbGoz(dt){
   const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt; const G=kbM().goz;
   if (view.mode===2) { const e=clamp(.45-z/2,0,1)*(1-smooth(.35,1.3,view.yaw)), y=clamp(z/2.5,0,1); g=[0,1,2].map(i=>lerp(lerp(G.k[i],G.c[i],e),G.d[i],y)); ya=-lerp(1.12,1.42,e)+(view.yaw=clamp(view.yaw,-1.9,2.7)); pt=lerp(-.12,-.25,e)+view.pitch; }
-  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*3.2*yon,-9,8.5)]; ya=view.yaw+don;   // don: ilk bakış yönü; business kabininde arkaya
+  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*3.2*yon,G.kor[4]??-9,G.kor[5]??8.5)]; ya=view.yaw+don;   // don: ilk bakış yönü; business kabininde arkaya
     pt=-.13+view.pitch; }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
