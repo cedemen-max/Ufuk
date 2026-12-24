@@ -12,7 +12,7 @@ function kbBolum(){ if (!F||!kbIc()||!kbIki()||KB.yuk||$('perde').classList.cont
 function kbBoya(){ const b=$('bBolum'), on=!!F&&kbIc()&&kbIki(); if (b.hidden===on) b.hidden=!on; if (on) b.lastElementChild.textContent=F.bolum?'Ekonomi':'Business'; else if ($('perde').classList.contains('on')) kbPerde(false); }
 function kbSil(){ if (KB.m) { try { scene.primitives.remove(KB.m); } catch {} } KB.m=null; KB.id=null; KB.hazir=false; }
 /* güneş hangi camdan giriyor? k: camın kenarına göre uzaklık (1 kenar), t: ışının cama kadar yolu */
-const KB_CAM={ boru:`vec2 a=vec2(p.x,p.y-u_b.y), s=u_s.xy; float A=dot(s,s), B=dot(a,s), R=u_b.x+.13, D=B*B-A*(dot(a,a)-R*R); if(D>0.&&A>1e-4){ t=(sqrt(D)-B)/A; vec3 c=p+u_s*t; float z=mod(c.z,u_b.z)-u_b.z*.5; k=kose(vec2(z,c.y-u_b.w)/(vec2(.112,.166)*u_pk),3.2); }`,
+const KB_CAM={ boru:M=>`vec2 a=vec2(p.x,p.y-u_b.y), s=u_s.xy; float A=dot(s,s), B=dot(a,s), R=u_b.x+.13, D=B*B-A*(dot(a,a)-R*R); if(D>0.&&A>1e-4){ t=(sqrt(D)-B)/A; vec3 c=p+u_s*t; float z=mod(c.z,u_b.z)-u_b.z*.5; k=${M.yuv?`length(vec2(z,c.y-u_b.w))/${M.yuv.toFixed(3)}`:'kose(vec2(z,c.y-u_b.w)/(vec2(.112,.166)*u_pk),3.2)'}; }`,
   duz:M=>`float t1=(sign(u_s.x)*.97-p.x)/(abs(u_s.x)<1e-3?1e-3:u_s.x), t2=(1.53-p.y)/max(u_s.y,1e-3); vec3 c=p+u_s*t1;
     ${M.camlar.map(q=>`cam(kose(vec2(c.z-(${q[0].toFixed(3)}),c.y-1.05)/vec2(${q[1].toFixed(3)},${q[2].toFixed(3)}),${q[3].toFixed(1)}),t1,k,t);`).join(' ')}
     ${M.tcam?'if(u_s.y>.02){ c=p+u_s*t2; cam(kose(vec2(abs(c.x)-.42,c.z-1.20)/vec2(.27,.41),5.),t2,k,t); }':''}
@@ -24,7 +24,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   vec3 p=vec3(dot(q,u_x),dot(q,u_y),dot(q,u_z)), N=vec3(dot(n,u_x),dot(n,u_y),dot(n,u_z));
   float gn=0.; float nl=dot(N,u_s);
   if(u_gc.w>.001&&nl>0.){                                                          // güneşe doğru ışın: gövdeyi pencerede mi deliyor?
-    float k=9., t=0.; ${M.camlar?KB_CAM.duz(M):KB_CAM.boru}
+    float k=9., t=0.; ${M.camlar?KB_CAM.duz(M):KB_CAM.boru(M)}
     float w=.03+.05*min(t,3.); gn=smoothstep(1.+w,1.-w,k)*exp(-t*.28)*${M.camlar?'smoothstep(0.,.3,nl)*.85':'min(nl*1.6,1.)'}; }
   vec3 gok=m.diffuse, lam=m.emissive; float yan=.5+.5*clamp(p.x*sign(u_s.x)/u_b.x,-1.,1.);        // güneşli yanın karşısı daha sıcak
   vec3 c=gok*(u_g+u_gc.rgb*u_gc.w*(.10+.10*(1.-yan)))+lam*u_l; c+=(gok*1.5+.04)*u_gc.rgb*u_gc.w*gn*3.;
@@ -44,7 +44,7 @@ async function kbKur(){
 function kbGoz(dt){
   const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt; const G=kbM().goz;
   if (view.mode===2) { const e=clamp(.45-z/2,0,1)*(1-smooth(.35,1.3,view.yaw)), y=clamp(z/2.5,0,1); g=[0,1,2].map(i=>lerp(lerp(G.k[i],G.c[i],e),G.d[i],y)); ya=-lerp(1.12,1.42,e)+(view.yaw=clamp(view.yaw,-1.9,2.7)); pt=lerp(-.12,-.25,e)+view.pitch; }
-  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*3.2*yon,G.kor[4]??-9,G.kor[5]??8.5)]; ya=view.yaw+don;   // don: ilk bakış yönü; business kabininde arkaya
+  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*(G.adim||3.2)*yon,G.kor[4]??-9,G.kor[5]??8.5)]; ya=view.yaw+don; if (G.yol) { const y=G.yol, i=clamp(y.findIndex(q=>q[0]>g[2]),1,y.length-1); g[0]=y.some(q=>q[0]>g[2])?lerp(y[i-1][1],y[i][1],smooth(y[i-1][0],y[i][0],g[2])):y[y.length-1][1]; }   // don: ilk bakış yönü; business kabininde arkaya
     pt=-.13+view.pitch; }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
