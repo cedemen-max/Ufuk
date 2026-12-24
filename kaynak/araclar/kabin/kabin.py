@@ -27,7 +27,7 @@ T={'dargovde':dict(R=1.9,uc=.77,kor=.27,kol=3,duvar='#e9e1d5',tavan='#f3eee6',ko
   'helikopter':dict(tip='heli',R=1.0,uc=.72,ic=.86,icy=.98,kay=.5,poz=.62,puruz=.34,duvar='#e2dcd1',tavan='#f1ece2',deri='#8f5f42',kabuk='#3b3e41',hali='#4a4743',ahsap='#4a3022',
     goz=dict(k=[.56,1.17,-.50],c=[.70,1.08,-.36],d=[.16,1.30,-.66],kor=[0,1.29,-.80,0,-.80,1.05])),
   # deniz uçağı: ada havası; teak, hasır ve keten, iki yanda dörder tekli koltuk, önde açık kokpit
-  'deniz':dict(tip='ada',R=1.0,uc=.72,ic=.90,kay=2.2,poz=.80,puruz=.34,duvar='#f0ece2',tavan='#f5f1e8',deri='#b98a5c',kabuk='#4a4f52',hali='#4a4743',ahsap='#96623a',
+  'deniz':dict(tip='ada',R=1.0,uc=.72,ic=.90,kay=2.75,poz=.80,puruz=.34,duvar='#f0ece2',tavan='#f5f1e8',deri='#b98a5c',kabuk='#4a4f52',hali='#4a4743',ahsap='#96623a',
     goz=dict(k=[.58,1.17,-.86],c=[.72,1.07,-.70],d=[.22,1.32,-1.02],kor=[0,1.31,-2.55,0,-2.75,1.05]))}
 D=1.6; PEN=D/3; PU=1.02; KP=.8       # bölme boyu, pencere aralığı, pencere yüksekliği, koltuk aralığı
 B=lambda p:(p[0],-p[2],p[1])
@@ -740,7 +740,9 @@ def koltuk_a(t,l,f0):   # teak iskelet, hasır sırt, keten minder; f0 sırtın 
     # sırt: hasır pano, yuvarlak teak çerçeve
     koy(yastik(.46,.85,.016,.007,(8,8,1),hs,lambda x,y,z,a,b,c:(x*(1-.10*max(0,b)**4),y-.12*max(0,b)**3*abs(a)**3,z+dik(.805+y)+.030*a*a)),hs,(l,.805,f0-.040))
     P=[(-.235,.36),(-.238,.62)]+[(-.236*math.cos(q)**(2/2.6),.93+.31*math.sin(q)**(2/2.6)) for q in np.linspace(0,math.pi/2,9)]; P[-1]=(0,1.24); P=P+[(-x,u) for x,u in P[-2::-1]]
-    for (x0,u0),(x1,u1) in zip(P,P[1:]): z=lambda x,u:Y(u)-.040+.030*(x/.235)**2; boru((l+x0,u0,z(x0,u0)),(l+x1,u1,z(x1,u1)),.0155,ah,8)
+    Q=[np.array([l+x,u,Y(u)-.040+.030*(x/.235)**2]) for x,u in P]; R=[]   # tek parça boru: eki yok
+    for q in range(len(Q)): d=Q[min(q+1,len(Q)-1)]-Q[max(q-1,0)]; d/=np.linalg.norm(d); e=np.cross(d,(0,0,1.)); e/=np.linalg.norm(e); w=np.cross(e,d); R.append([Q[q]+.0165*(math.cos(v)*e+math.sin(v)*w) for v in np.linspace(0,2*math.pi,9)])
+    disa(yama(R,ah,yum=60),(l,.80,f0-.04))
     for u in(.52,): boru((l-.236,u,Y(u)-.012),(l+.236,u,Y(u)-.012),.011,ah,8)
     # kolçak: teak çubuk ve hasır yan
     for s in(-1,1):
