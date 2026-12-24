@@ -247,6 +247,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 
 - **Pist geometrisi (`runwaysFrom`, `airport.js`):** Harita pistleri hem çizgi hem alan olarak, karo sınırlarında kesik verir. Eksen çizgiden, genişlik alandan alınır; alanın yönü köşelerden değil uzun kenarlardan okunur (`pistAlani`). Alanın çevre çizgileri atılır, üst üste binen ya da yanına çizilmiş kopyalar elenir (`pistUst`, `pistYan`). Değiştirirsen `t107.py` çalıştır.
 
+- **Havaalanı zemini (`apGround`, `flatAt`, `tesviye`, `scenery.js`):** Yükseklik verisi yeni havaalanlarından eskidir (İstanbul'da maden çukurları durur), bu yüzden pist, taksi yolu, apron ve çevresi düzlenir. `pistUydur` pist uçlarını araziye uydurur, kesişen pistleri aynı yükseklikte buluşturur, eğimi sınırlar. `apGround`, `ELEV.hazir`'ı bekler; beklemezse pist 0 m'ye, derin bir hendeğin dibine konur. Değiştirirsen `t110.py` çalıştır.
+
 ### 7.6 Dokunmatik, eğim, ekran yönü, ekranı açık tutma
 - **Kol ve gaz:** `grab()` her öğede kendi `pointerId`'sini izler; kol ve gaz aynı anda kullanılabilir.
 - **Çoklu dokunuş:**
@@ -316,6 +318,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
 | `t107.py [bak CYYT,VAID]` | Pist geometrisi; gerçek haritadan zor örnekler (`pist_ornek.json`) | `sorunsuz 10` |
 | `t108.py akis\|bak [uçak]` | Teker kapakları; `bak` → `g_<uçak>.png` alttan kolaj | akis: `sorunsuz 7` |
+| `t110.py` | Yükseklik verisi geç gelse de pistler araziye oturur | `sorunsuz 8` |
 | `t109.py bolum genisgovde` | Bölüm tuşu (`bak genisgovde eko` → ekonomi kolajı) | `koltukta` ekonomi, `business` ve `yeni ucus` business, `ayni anda tek model 1`, `dosya gelmezse` business, `tek bolumlu ucak` tuş gizli (`True`) |
 | `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, `govde lambasi iceride False kanat ucu True` (helikopterde `False`), kargoda `yuruyus` boy 9.2→-9.3 giderken yan 0→1.68→0.3 civarı, takip `[False, False, True, 0.4]`, kabinsiz uçakta menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |

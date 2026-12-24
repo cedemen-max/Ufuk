@@ -1,15 +1,50 @@
 /* ---------- havaalanı yüzeyi: düz zemin, pist kaplaması, ışıklar ---------- */
 const FLAT=[];
-function flatAt(p,h,core){                        // pist çevresinde zemini pistin eğimine oturt. core: yalnızca pistin üstü
-  for (const z of FLAT) { if (p.lat<z.b[0]||p.lat>z.b[1]||Math.abs(wrap(p.lon-z.lo))>z.dl) continue; const r=z.r, d=V2.sub(toM(z.a,p),r.A), al=V2.dot(d,r.u), cr=Math.abs(V2.cr(r.u,d)), x=Math.hypot(Math.max(0,cr-r.w/2-28),Math.max(0,-al-110,al-r.len-110)); if (x>170) continue; const base=lerp(r.hA,r.hB,clamp(al/r.len,-.04,1.04)); if (core) { if (x===0) return base; continue; } h=lerp(h,base,1-smooth(0,170,x)); }
+/* Havaalanı zemini gerçekteki gibi tesviye edilir. Yükseklik verisi yeni havaalanlarından eski olabilir (İstanbul'da maden çukurları durur),
+   bu yüzden yalnız pist değil taksi yolu ve apron da düzlenir. z.k: 40 m aralıklı ızgara; ux çizgilere uzaklık, q pist hizasından fark.
+   core: yalnızca pistin üstü */
+function pistTaban(z,m){                          // en yakın pistlere göre zemin: [yükseklik, piste uzaklık]
+  let t=0,u=0,c=0,cu=0,en=1e9; for (const r of z.rws) { const d=V2.sub(m,r.A), al=V2.dot(d,r.u), cr=Math.abs(V2.cr(r.u,d)), hc=r.w/2+28, x=Math.hypot(Math.max(0,cr-hc),Math.max(0,-al-110,al-r.len-110)), h=lerp(r.hA,r.hB,clamp(al/r.len,-.04,1.04));
+    if (x<en) en=x; if (x===0) { const w=1.001-cr/hc; c+=w*h; cu+=w; } else { const w=1/(x*x); t+=w*h; u+=w; } }
+  return cu?[c/cu,0]:[t/u,en];
+}
+function flatAt(p,h,core){
+  for (const z of FLAT) { if (p.lat<z.b[0]||p.lat>z.b[1]||Math.abs(wrap(p.lon-z.lo))>z.dl) continue; const m=toM(z.a,p), [b,xr]=pistTaban(z,m); if (core) { if (xr===0) return b; continue; }
+    let x=xr, q=0; const k=z.k; if (k&&xr>0) { const X=(m[0]-k.x)/k.s, Y=(m[1]-k.y)/k.s; if (X>=0&&Y>=0&&X<k.w-1&&Y<k.h-1) { const i=X|0, j=Y|0, u=X-i, v=Y-j, o=j*k.w+i, al=f=>lerp(lerp(f[o],f[o+1],u),lerp(f[o+k.w],f[o+k.w+1],u),v); x=Math.min(x,al(k.ux)); q=al(k.q); } }
+    const y=b+q, f=h-y, en=f>0?clamp(f*8,170,450):clamp(-f*5,170,300); if (x<en) h=y+f*smooth(0,en,x); }
   return core?undefined:h;
 }
 async function elevAsync(p,z=12){ const n=2**z, fx=(p.lon/(2*Math.PI)+.5)*n, fy=mercY(p.lat)*n, x=Math.floor(fx), y=Math.floor(fy); const f=await elevTile(z,((x%n)+n)%n,y); return sampleT(f,(fx-x)*256,(fy-y)*256); }
-async function apGround(I){                       // pist uçlarının yüksekliği: arazi örneklerine doğru uydur
-  const a=I.a; for (const r of I.rws) { r.hA=r.hB=ELEV.on?a.el:0; if (ELEV.on) try { const n=20; let s=[0,0,0,0]; const v=await Promise.all([...Array(n+1)].map((_,i)=>elevAsync(frM(a,V2.add(r.A,r.u,r.len*i/n))))); const med=[...v].sort((x,y)=>x-y)[n/2|0]; v.forEach((h,i)=>{ h=clamp(h,med-r.len*.07-8,med+r.len*.07+8); const t=i/n; s[0]+=t;s[1]+=h;s[2]+=t*t;s[3]+=t*h; }); const m=n+1, k=clamp((m*s[3]-s[0]*s[1])/(m*s[2]-s[0]*s[0]),-r.len*.13,r.len*.13); r.hA=s[1]/m-k/2+.3; r.hB=r.hA+k; } catch {} 
-    const q=[r.pa,r.pb], m=330/RE; FLAT.push({a,r,b:[Math.min(q[0].lat,q[1].lat)-m,Math.max(q[0].lat,q[1].lat)+m],lo:(q[0].lon+wrap(q[1].lon-q[0].lon)/2),dl:Math.abs(wrap(q[1].lon-q[0].lon))/2+m/Math.max(.1,Math.cos(a.lat))}); }
+const egimEn=L=>lerp(.13,.022,smooth(800,1400,L));   // uzun pist dik olamaz
+/* pist uçlarının yüksekliği: arazi örneklerine doğru uydur; kesişen ve yan yana duran pistler aynı hizada buluşur */
+function pistUydur(R){
+  const S=R.map(({r,v})=>{ const o=v.map((h,i)=>[i/(v.length-1),h]).filter(q=>Number.isFinite(q[1])); if (!o.length) return null; const e=egimEn(r.len)*r.len, med=o.map(q=>q[1]).sort((a,b)=>a-b)[o.length>>1]; return o.map(([t,h])=>[t,clamp(h,med-e/2-8,med+e/2+8),1]); });
+  R=R.filter((_,i)=>S[i]); const N=S.filter(Boolean).map(s=>({s,b:[],m:s.reduce((t,q)=>t+q[1],0)/s.length,k:0}));
+  R.forEach(({r},i)=>R.forEach(({r:p},j)=>{ if (i===j) return; const c=V2.cr(r.u,p.u), d=V2.sub(p.A,r.A), ek=(t,g)=>{ const q=V2.sub(V2.add(r.A,r.u,r.len*t),p.A), a=clamp(V2.dot(q,p.u)/p.len,0,1), y=V2.dist(q,V2.add([0,0],p.u,a*p.len)); g=g||20/(1+(y/60)**2); if (g>.2) N[i].b.push([t,j,a,g]); };
+    for (let t=0;t<=1;t+=.125) ek(t); if (Math.abs(c)>.05) { const t=V2.cr(d,p.u)/c/r.len, a=V2.cr(d,r.u)/c/p.len; if (t>-.03&&t<1.03&&a>-.03&&a<1.03) ek(clamp(t,0,1),400); } }));
+  for (let tur=0;tur<(R.length>1?80:1);tur++) N.forEach((n,i)=>{ let w=0,st=0,sh=0,tt=0,th=0; for (const [t,h,g] of n.s.concat(n.b.map(([t,j,a,g])=>[t,N[j].m+N[j].k*(a-.5),g]))) { w+=g; st+=g*t; sh+=g*h; tt+=g*t*t; th+=g*t*h; } const e=egimEn(R[i].r.len)*R[i].r.len, p=w*tt-st*st; n.k=p>1e-6?clamp((w*th-st*sh)/p,-e,e):0; n.m=(sh-n.k*st)/w+n.k/2; });
+  N.forEach((n,i)=>{ const r=R[i].r; r.hA=n.m-n.k/2+.3; r.hB=r.hA+n.k; });
+}
+/* taksi yolu, apron ve pist çevresinin düzlenmiş yüzeyi */
+async function tesviye(z,I){
+  const x=I.ext, s=Math.max(40,(x[1]-x[0])/260,(x[3]-x[2])/260), P=560, k={x:x[0]-P,y:x[2]-P,s,w:Math.ceil((x[1]-x[0]+2*P)/s)+1,h:Math.ceil((x[3]-x[2]+2*P)/s)+1}, w=k.w, H=k.h, n=w*H, ux=k.ux=new Float32Array(n).fill(1e4), q=new Float32Array(n), xr=new Float32Array(n);
+  const isa=(p,d)=>{ const X=(p[0]-k.x)/s, Y=(p[1]-k.y)/s, i=X|0, j=Y|0; for (const [a,b] of [[i,j],[i+1,j],[i,j+1],[i+1,j+1]]) if (a>=0&&b>=0&&a<w&&b<H) { const o=b*w+a; ux[o]=Math.min(ux[o],Math.max(0,Math.hypot(X-a,Y-b)*s-d)); } };
+  for (const f of I.raw) if ((f.t===2&&f.c!=='runway')||(f.t===3&&f.c==='apron')) { for (let i=1;i<f.p.length;i++) { const d=V2.dist(f.p[i-1],f.p[i]), m=Math.ceil(d/s*2)||1; for (let j=0;j<=m;j++) isa([lerp(f.p[i-1][0],f.p[i][0],j/m),lerp(f.p[i-1][1],f.p[i][1],j/m)],30); }
+    if (f.t===3) { let a=[1e9,-1e9]; for (const p of f.p) a=[Math.min(a[0],p[1]),Math.max(a[1],p[1])]; for (let j=Math.max(0,Math.ceil((a[0]-k.y)/s));j<H&&k.y+j*s<=a[1];j++) { const y=k.y+j*s, c=[]; for (let i=0,l=f.p.length-1;i<f.p.length;l=i++) { const A=f.p[l],B=f.p[i]; if (A[1]>y!==B[1]>y) c.push(A[0]+(y-A[1])/(B[1]-A[1])*(B[0]-A[0])); } c.sort((a,b)=>a-b); for (let i=0;i+1<c.length;i+=2) for (let X=Math.max(0,Math.ceil((c[i]-k.x)/s));X<w&&k.x+X*s<=c[i+1];X++) ux[j*w+X]=0; } } }
+  const c=s*Math.SQRT2; for (let j=0;j<H;j++) for (let i=0;i<w;i++) { const o=j*w+i; let e=ux[o]; if (i) e=Math.min(e,ux[o-1]+s); if (j) { e=Math.min(e,ux[o-w]+s); if (i) e=Math.min(e,ux[o-w-1]+c); if (i<w-1) e=Math.min(e,ux[o-w+1]+c); } ux[o]=e; }
+  for (let j=H-1;j>=0;j--) for (let i=w-1;i>=0;i--) { const o=j*w+i; let e=ux[o]; if (i<w-1) e=Math.min(e,ux[o+1]+s); if (j<H-1) { e=Math.min(e,ux[o+w]+s); if (i<w-1) e=Math.min(e,ux[o+w+1]+c); if (i) e=Math.min(e,ux[o+w-1]+c); } ux[o]=e; }
+  const Z=2**ELEV.maxZ, T=new Map(), yer=[]; for (let j=0;j<H;j++) for (let i=0;i<w;i++) { const g=frM(I.a,[k.x+i*s,k.y+j*s]), fx=((g.lon/(2*Math.PI)+.5)%1+1)%1*Z, fy=mercY(g.lat)*Z, a=(fx|0)+'/'+(fy|0); if (!T.has(a)) T.set(a,elevTile(ELEV.maxZ,fx|0,fy|0).catch(()=>null)); yer.push([a,fx%1*256,fy%1*256]); }
+  for (const [a,j] of T) T.set(a,await j); for (let o=0;o<n;o++) { const [b,e]=pistTaban(z,[k.x+o%w*s,k.y+(o/w|0)*s]), f=T.get(yer[o][0]); xr[o]=e; q[o]=f?clamp(sampleT(f,yer[o][1],yer[o][2])-b,-120,120):0; }
+  /* pistten uzaklaştıkça arazinin yumuşatılmış hali: apron yamaçtaysa yamaçta kalır, eğim %3'ü geçmez */
+  const t=new Float32Array(n), R=Math.max(1,Math.round(200/s)); for (let tur=0;tur<2;tur++) for (const [A,B,dA,dB] of [[H,w,w,1],[w,H,1,w]]) { for (let a=0;a<A;a++) { let u=0; const al=b=>q[a*dA+clamp(b,0,B-1)*dB]; for (let b=-R;b<=R;b++) u+=al(b); for (let b=0;b<B;b++) { t[a*dA+b*dB]=u/(2*R+1); u+=al(b+R+1)-al(b-R); } } q.set(t); }
+  for (let o=0;o<n;o++) q[o]=clamp(q[o],-.03*xr[o],.03*xr[o]); k.q=q; z.k=k;
+}
+async function apGround(I){
+  await ELEV.hazir; const a=I.a;                 // yükseklik verisi açılmadan hesaplanırsa pist deniz seviyesine gömülür
+  if (ELEV.on&&I.rws.length) { const n=20, al=p=>elevAsync(p).catch(()=>elevAsync(p)).catch(()=>NaN); I.rws.forEach(r=>r.hA=r.hB=a.el); pistUydur(await Promise.all(I.rws.map(async r=>({r,v:await Promise.all([...Array(n+1)].map((_,i)=>al(frM(a,V2.add(r.A,r.u,r.len*i/n)))))})))); } else I.rws.forEach(r=>r.hA=r.hB=0);
   let x=[1e9,-1e9,1e9,-1e9]; const ext=p=>{ x=[Math.min(x[0],p[0]),Math.max(x[1],p[0]),Math.min(x[2],p[1]),Math.max(x[3],p[1])]; }; I.rws.forEach(r=>{ ext(V2.add(r.A,r.u,-80)); ext(V2.add(r.B,r.u,80)); }); I.lines=I.raw.filter(f=>f.t===2&&f.c!=='runway').map(f=>{ f.p.forEach(ext); let b=[1,-1,1,-1]; const m=f.p.map(p=>{ const q=frM(a,p), X=q.lon/(2*Math.PI)+.5, Y=mercY(q.lat); b=[Math.min(b[0],X),Math.max(b[1],X),Math.min(b[2],Y),Math.max(b[3],Y)]; return [X,Y]; }); return {m,b}; }); I.ext=x;
   if (I.stands.length) { let c=[0,0]; I.stands.forEach(s=>c=V2.add(c,I.G.N[s.n].p,1/I.stands.length)); I.cen=c; }
+  if (I.rws.length) { const P=500, A=frM(a,[x[0]-P,x[2]-P]), B=frM(a,[x[1]+P,x[3]+P]), z={a,rws:I.rws,b:[A.lat,B.lat],lo:wrap(A.lon+wrap(B.lon-A.lon)/2),dl:Math.abs(wrap(B.lon-A.lon))/2}; if (ELEV.on) try { await tesviye(z,I); } catch (e) { console.warn('tesviye',e); } FLAT.push(z); }
 }
 const hAt=(I,p)=>{ if (!ELEV.on) return 0; const h=elevAt(p,12); return flatAt(p,h===undefined?I.a.el:h); };
 /* pist ve taksi yolu çizgileri uydu görüntüsünün üstüne karo olarak çizilir */

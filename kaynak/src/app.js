@@ -77,6 +77,7 @@ function nearAir(p, km, test){
 
 /* ---------- arazi yüksekliği (Terrarium PNG) ---------- */
 const ELEV = { on:false, cache:new Map(), order:[], maxZ:12 };
+ELEV.hazir=new Promise(r=>ELEV.ac=r);            // yükseklik verisinin olup olmadığı belli olunca çözülür
 let GEOID = null;
 const geoidAt = (lat,lon) => { if (!GEOID) return 0; const s=window.SC?10:2, y=clamp((90-lat*R2D)/s,0,180/s-.001), x=clamp((lon*R2D+180)/s,0,360/s-.001), i=y|0, j=x|0, u=y-i, v=x-j, g=(a,b)=>GEOID[a*(360/s+1)+b]; return lerp(lerp(g(i,j),g(i,j+1),v),lerp(g(i+1,j),g(i+1,j+1),v),u); };
 let decCtx = null;
@@ -139,6 +140,7 @@ async function boot(){
   live = await new Promise(r => { const im=new Image(), t=setTimeout(()=>r(false),9000); im.crossOrigin='anonymous'; im.onload=()=>{clearTimeout(t);r(true);}; im.onerror=()=>{clearTimeout(t);r(false);}; im.src='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/0/0/0.jpg'; });
   if (live) { HI.bmp=await Promise.resolve(C.Resource.supportsImageBitmapOptions?C.Resource.supportsImageBitmapOptions():false).catch(()=>false); await isciKur(); } else HI.hz=false;
   if (live) ELEV.on = await elevTile(0,0,0).catch(()=>elevTile(0,0,0)).then(()=>true,()=>false);
+  ELEV.ac();
   try {
     W = new C.CesiumWidget('globe', { baseLayer:false, skyBox:false, scene3DOnly:true, creditContainer:'credits', msaaSamples:opt.q==='1'||(DOKUNMA&&opt.q!=='3')?1:4, useBrowserRecommendedResolution:false, orderIndependentTranslucency:false, showRenderLoopErrors:false,
       terrainProvider: ELEV.on ? araziKur(merc) : new C.EllipsoidTerrainProvider() });
@@ -261,9 +263,12 @@ function runwayEnd(a,crs,P,dep){                  // verilen rotaya en uygun pis
 const turnR=P=>clamp(P.len*.5,8,38), wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 function rwAt(p,ext=20){ for (const I of shown) for (const r of I.rws) { const d=V2.sub(toM(I.a,p),r.A), al=V2.dot(d,r.u), cr=V2.cr(r.u,d); if (al>-ext&&al<r.len+ext&&Math.abs(cr)<r.w/2+8) return {I,r,al,cr}; } return null; }
 let busy=false;
+const F0={n:0,u:0};
 async function startFlight(from,to,P,mode){
   if (busy) return; busy=true; const fb=$('fly'), ft=fb.textContent; fb.textContent='Havaalanı hazırlanıyor'; fb.disabled=true;
-  try { const j=[wait(apInfo(from),7000),wait(glbGet(P.id).catch(()=>{}),12000)]; if (to&&to!==from) apInfo(to).catch(()=>{}); await Promise.all(j); } catch {} fb.textContent=ft; fb.disabled=false; busy=false;
+  try { const j=[wait(apInfo(from),7000),wait(glbGet(P.id).catch(()=>{}),12000)]; if (to&&to!==from) { const q=apInfo(to).catch(()=>{}); if (dist(from,to)<1.5e5) j.push(wait(q,7000)); } await Promise.all(j); } catch {}
+  if (F0.n!==FLAT.length) { if (F0.u) try { scene.globe._surface.invalidateAllTiles(); } catch {} F0.n=FLAT.length; } F0.u=1;   // önceki uçuşta düzlenmeden kurulan arazi yenilensin
+  fb.textContent=ft; fb.disabled=false; busy=false;
   if (F&&F.model) scene.primitives.remove(F.model);
   const kaba=models[P.id]||(models[P.id]=buildPlane(livery(P))), b=GLB[P.id]&&GLB[P.id].veri?UCAK[P.id]:kaba, heli=!!P.heli, crs=to&&to!==from?course(from,to):(from.rw?from.rw.hdg:0), I=info(from);
   let s, rwy=null, taxi=null, air=mode==='hava'||(!heli&&!from.rw&&!(I&&I.rws.length)&&!(P.floats&&from.t==='W')&&from.t!=='S');
