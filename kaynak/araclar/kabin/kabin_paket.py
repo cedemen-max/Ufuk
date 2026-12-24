@@ -7,7 +7,7 @@ def oku(f):
     b=open(f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; return json.loads(b[20:20+n]),b[28+n:]
 def gt(*a): subprocess.run([GT,*a],check=True,stdout=subprocess.DEVNULL)
 for id in sys.argv[1].split(','):
-    M=json.load(open(f'{K}/modeller/kabin/i_{id}.json')); D=M['D']; s=f'{K}/modeller/kabin/i_{id}.glb'; q,u,uq='/tmp/kq.glb','/tmp/ku.glb','/tmp/kuq.glb'; F=['--quantize-position','14','--quantize-texcoord','14','--quantize-normal','8']
+    M=json.load(open(f'{K}/modeller/kabin/i_{id}.json')); D=M['D']; ARKA,ON=M.get('ara',(-6,7)); s=f'{K}/modeller/kabin/i_{id}.glb'; q,u,uq='/tmp/kq.glb','/tmp/ku.glb','/tmp/kuq.glb'; F=['--quantize-position','14','--quantize-texcoord','14','--quantize-normal','8']
     G0,_=oku(s); buyuk=max(a['count'] for a in G0['accessors'])//3>18000   # koltuğu çok kabinde uzak bölmeler daha sade
     gt('quantize',s,q,*F); gt('weld',s,u); gt('simplify',u,u,'--ratio','.13' if buyuk else '.22','--error','.008' if buyuk else '.004','--lock-border','true'); gt('quantize',u,uq,*F)
     g,b=oku(q); g2,b2=oku(uq); buf=bytearray(b)
