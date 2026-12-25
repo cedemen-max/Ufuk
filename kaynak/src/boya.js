@@ -81,7 +81,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
 }
 async function gercekModel(P){                                // GLB hazırsa gerçek model, değilse hata
   const veri=GLB[P.id]&&GLB[P.id].veri; if (!veri) throw new Error('model hazır değil'); const M=UCAK[P.id], sh=boyaShader(P,M);
-  const m=await C.Model.fromGltfAsync({url:veri,basePath:'ucak/'+P.id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:true,environmentMapOptions:{enabled:!!window.ORTAM}}); m._boya=sh; m._gercek=1; return m;
+  const m=await C.Model.fromGltfAsync({url:veri,basePath:'ucak/'+P.id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:true,imageBasedLighting:isikKur(),environmentMapOptions:CEVRESIZ}); m._boya=sh; m._gercek=1; return m;
 }
 /* seçim kartları: önceden işlenmiş katmanlar + seçilen renkler */
 const KPX={}; async function kucukCiz(P){

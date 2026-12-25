@@ -39,7 +39,7 @@ async function kbKur(){
   try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()||id!==kbId()) throw 0;
     const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M=KBMETA[id];
     const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_pk:{type:U.FLOAT,value:M.pk||1},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)}},fragmentShaderText:KB_FS(M)});
-    const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED});
+    const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED,environmentMapOptions:CEVRESIZ});
     if (F!==me||!kbIc()||id!==kbId()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
     m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); kbPerde(false); });
   } catch (e) { if (e) { console.warn('kabin modeli',e); kbPerde(false); if (F===me&&id!==F.P.id) { const ad=kbSec()[1]; F.bolum=0; toast(ad+' bölümü yüklenemedi. Biraz sonra yeniden dene.'); paintHud(); } else KB.hata=id; if (F===me&&KB.hata===id&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }

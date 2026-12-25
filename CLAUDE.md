@@ -167,6 +167,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - Sayfa ekrandayken `localStorage 'ufuk.acik'` işareti konur; normal kapanışta silinir.
   - İşaret duruyorsa önceki açılış çökmüş demektir. O zaman kalite "Akıcı"ya düşer ve kullanıcıya bildirilir.
 - **Kokpit ve kabin:** Dokunmatik cihazda kabine girince kokpit modeli bellekten çıkar (`kbKur` → `kModelSil`), kokpite dönünce yeniden kurulur; ≈60 MB doku kazandırır.
+- **Donma tuzağı (Cesium çevre haritası):** `Model.fromGltfAsync` çevre haritasını kendiliğinden açar; uçak ilerledikçe durmadan yeniden hesaplanır ve telefonu dondurur. Her yeni modele `environmentMapOptions:CEVRESIZ` ver. Ortam ışığını `imageBasedLighting:isikKur()` ile kurulurken ver; sonradan verilirse gölgelendiriciler iki kez derlenir. `ambient` değerleri yerinde değiştirir. Yeni GLB'yi `python3 kaynak/araclar/sirala.py <dosya>` ile düzenle (öznitelik sırası aynı olsun, aynı gölgelendirici bir kez derlensin). Denetim: `t113.py`.
 - **Görüntü durursa (`durdu`):** iOS çizim bağlamını geri alınca "Oyunu yenile" tuşlu kart çıkar.
 - **Yarım kalan uçuş (`ucusYaz`, `ucusTick`, `devamEt`):** Havadayken 5 saniyede bir ve sayfa kapanırken `localStorage ufuk.ucus`'a yazılır. Ana ekranda "Uçuşa devam et" tuşu (`#devam`) çıkar; `startFlight(...,'hava',kayıt)` aynı yerden, en az 600 m yükseklikten sürdürür. İnince, uçuş bitirilince ve yeni uçuşta silinir; 3 günden eskisi gösterilmez. Uzay istasyonunda yoktur.
 - **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı. Telefon boyutunda da ölç ve bundan aşağıda tut.
@@ -332,6 +333,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, `govde lambasi iceride False kanat ucu True` (helikopterde `False`), kargoda `yuruyus` boy 9.2→-9.3 giderken yan 0→1.68→0.3 civarı, takip `[False, False, True, 0.4]`, kabinsiz uçakta (test bir uçağın kaydını silerek taklit eder) menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
 | `t111.py` | Klavye kısayolları, Esc, kokpitin bellekten çıkması, görüntü durunca yenileme tuşu | `sorunsuz 11` |
 | `t112.py` | Uçuşa devam, yan tutulan telefonda ana ekran, klavye ipuçları; `d_*.png` | `sorunsuz 17` |
+| `t113.py [id,id]` | Donma: bütün uçaklarda kokpit ve kabinde uçarken yeni çizim yüzeyi ve çevre haritası hesabı yok | `sorunsuz 26` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

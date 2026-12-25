@@ -195,9 +195,9 @@ async function kModelKur(){
 void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){ m.specular=vec3(.03); m.roughness=.8; m.emissive*=(.05+u_g*1.15*mix(1.,u_k,.55));
   vec3 is=vec3(0.); if(u_g>.01){ vec3 p=fsInput.attributes.positionEC, n=normalize(m.normalEC); if(dot(n,p)>0.) n=-n; is=u_r*(lamba(u_l0,p,n,.25)+.6*lamba(u_l1,p,n,.25))+u_t*min(lamba(u_l2,p,n,.1),4.); }
   m.emissive+=m.diffuse*(u_a*(1.-.75*u_g)+is)+vec3(.004,.004,.005)*u_g; m.diffuse*=1.-.72*u_g; }`});
-    const m=await C.Model.fromGltfAsync({url:veri,basePath:'kokpit/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.ENABLED});
+    const m=await C.Model.fromGltfAsync({url:veri,basePath:'kokpit/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.ENABLED,imageBasedLighting:isikKur(),environmentMapOptions:CEVRESIZ}); if (DOKUNMA) delete KMOD[id];
     if (F!==me) { m.destroy(); throw 0; } m._sh=sh; K.kutu=kKutu(veri); m.show=false; scene.primitives.add(m); K.m=m;
-    m.readyEvent.addEventListener(()=>{ if (K.m!==m) return; K.mhazir=true; if (m.imageBasedLighting&&typeof ambient==='function') { m.imageBasedLighting.imageBasedLightingFactor=new C.Cartesian2(1,0); ambient(m); } if (F&&view.mode===1) { K.id=null; kGoster(true); } });
+    m.readyEvent.addEventListener(()=>{ if (K.m!==m) return; K.mhazir=true; ambient(m); if (F&&view.mode===1) { K.id=null; kGoster(true); } });
   } catch (e) { if (e) { console.warn('kokpit modeli',e); K.mhata=id; } K.mid=null; }
   K.myukle=0;
 }

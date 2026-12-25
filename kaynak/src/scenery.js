@@ -110,9 +110,13 @@ function nightTick(dt,p,agl){
   gl.atmosphereBrightnessShift=-.95*smooth(.3,1,d); gl.atmosphereSaturationShift=-.2*d; gl.showGroundAtmosphere=d<.8; scene.fog.enabled=d<.8; { const k=C.Color.fromCssColorString; scene.backgroundColor=d>.02?C.Color.lerp(k('#2c3d63'),k('#040915'),smooth(.45,.92,d),new C.Color()):k('#071a2b'); } if (sk) { const q=smooth(0,.42,d); sk.atmosphereLightIntensity=lerp(50,10,q); sk.saturationShift=.22*q; }
   if (d>.92&&live&&!scene.skyBox) { try { scene.skyBox=C.SkyBox.createEarthSkyBox(); } catch {} } if (scene.skyBox) scene.skyBox.show=d>.92;
   for (const I of shown) if (d>.3&&F&&dist(F,I.a)<9e4) lampsOn(I); else if (I.lamps&&d<=.3) { scene.primitives.remove(I.lamps); I.lamps=null; }
-  if (F&&F.model&&F.model._u) ambient(F.model);
+  if (F&&F.model&&F.model._u) ambient(F.model); if (KOK.m&&KOK.mhazir) ambient(KOK.m);
 }
-function ambient(m){ const k=lerp(1,.2,NIGHT.d), z=()=>new C.Cartesian3(); if (m.imageBasedLighting) m.imageBasedLighting.sphericalHarmonicCoefficients=[new C.Cartesian3(.62*k,.68*k,.8*k),z(),z(),z(),z(),z(),z(),z(),z()]; const n=m.getNode('camlar'); if (n) n.show=NIGHT.d>.3; }
+/* ortam ışığı model kurulurken verilir; sonradan verilirse Cesium bütün gölgelendiricileri yeniden derler. Değerler yerinde değiştirilir. */
+function isikKur(){ const b=new C.ImageBasedLighting({imageBasedLightingFactor:new C.Cartesian2(1,0),sphericalHarmonicCoefficients:Array.from({length:9},()=>new C.Cartesian3())}); ambient({imageBasedLighting:b,getNode:()=>null}); return b; }
+/* Cesium'un çevre haritası uçak ilerledikçe durmadan yeniden hesaplanır ve telefonu dondurur; hiçbir modelde açık kalmasın */
+const CEVRESIZ={enabled:false};
+function ambient(m){ const k=lerp(1,.2,NIGHT.d), b=m.imageBasedLighting, s=b&&b.sphericalHarmonicCoefficients; if (s) C.Cartesian3.fromElements(.62*k,.68*k,.8*k,s[0]); else if (b) b.sphericalHarmonicCoefficients=Array.from({length:9},(_,i)=>i?new C.Cartesian3():new C.Cartesian3(.62*k,.68*k,.8*k)); const n=m.getNode('camlar'); if (n) n.show=NIGHT.d>.3; }
 function sunLight(x){ const d=NIGHT.d, al=Math.max(NIGHT.alt,.12), v=d<.05?x.mix(x.U,-1,x.N,.35,x.E,-.45):x.mix(x.mix(x.U,-Math.sin(al),x.N,-Math.cos(al)*Math.cos(NIGHT.az)),1,x.E,-Math.cos(al)*Math.sin(NIGHT.az)); const L=scene.light; L.direction=C.Cartesian3.normalize(c3(d>.8?x.U.map(q=>-q):v),new C.Cartesian3()); L.intensity=d>.8?.5:lerp(2.4,1.9,d*2); L.color=d>.8?lc('mavi'):d>.1?C.Color.fromCssColorString('#ffb27a'):C.Color.WHITE; }
 /* seyrüsefer, çakar ve iniş ışıkları */
 let nav=null; function navLights(x){

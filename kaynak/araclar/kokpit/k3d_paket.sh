@@ -8,6 +8,7 @@ mkdir -p "$DEPO/u/araclar/kokpit" "$K/cikti/web/u"
 for f in "$K"/modeller/kokpit/k_*.glb; do b=$(basename "$f")
   "$GT" quantize "$f" "/tmp/q_$b" >/dev/null 2>&1
   cp "/tmp/q_$b" "$DEPO/u/$b"
+  python3 "$K/araclar/sirala.py" "$DEPO/u/$b"
   python3 "$BURA/glb2json.py" "/tmp/q_$b" "$K/cikti/web/u/${b%.glb}.json"
 done
 cp "$BURA"/k3d_cekirdek.py "$BURA"/k3d_aileler.py "$BURA"/k3d_doku.py "$BURA"/k3d_yap.py "$DEPO/u/araclar/kokpit/"
