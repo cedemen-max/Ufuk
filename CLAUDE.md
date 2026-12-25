@@ -8,14 +8,14 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 - **Ad:** CinAir. Eski adı "Ufuk"; depo ve klasör adları bu yüzden "Ufuk". Logo: çınar yaprağı (logo 1).
 - **Canlı site:** https://cedemen-max.github.io/Ufuk/ (büyük U). GitHub Pages, `main` dalının kökünden yayınlanıyor.
 - **Depo:** `cedemen-max/Ufuk` (herkese açık).
-- **Hedef cihazlar:** Öncelik iPad ve iPhone (Safari). Masaüstü tarayıcılarda da çalışır. Proje sahibi yazılımcı değil; açıklamalar sade olmalı.
+- **Hedef cihazlar:** Oyun asıl olarak iPhone'da (Safari) oynanıyor; yakında bilgisayardaki tarayıcılarda da (klavye ve fare) oynanacak. iPad ikinci planda. Proje sahibi yazılımcı değil; açıklamalar sade olmalı.
 - **Ayrıca:** claude.ai üzerinde paylaşılmış bir "CinAir Dünya Uçuşu" sayfası var. Bu sayfa yalnızca claude.ai sohbetlerinden güncellenebiliyor. Claude Code bu sayfayı değiştiremez, sadece GitHub'daki siteyi günceller (bkz. §9).
 
 ## 2. Kullanıcıyla çalışma kuralları
 
 - **Dil:** Kullanıcıyla Türkçe konuş. Yanıtların kısa olsun; çoğunlukla telefondan okunuyor. Sonuçta ne değiştiğini sade bir dille anlat, teknik ayrıntıya girme.
-- **Dürüstlük:** Testler gerçek cihazda değil, başsız (headless) Chromium'da yapılıyor. Bunu her yanıtta açıkça söyle: "Gerçek bir iPad'de deneyemedim." Kullanıcı ekran görüntüsüyle sorun bildirir.
-- **Mobil öncelik:** Asıl hedef iPad ve iPhone (Safari). Her değişiklikte bellek ve hız düşünülmeli. iPad'de bellek taşınca Safari sayfayı kapatıp "birçok kez sorun oluştu" der (bkz. §7.1).
+- **Dürüstlük:** Testler gerçek cihazda değil, başsız (headless) Chromium'da yapılıyor. Bunu her yanıtta açıkça söyle: "Gerçek bir iPhone'da deneyemedim." Kullanıcı ekran görüntüsüyle sorun bildirir.
+- **Cihaz önceliği:** Önce iPhone (Safari), sonra bilgisayar. Her değişiklikte bellek ve hız düşünülmeli. iOS'ta bellek taşınca Safari sayfayı kapatıp "birçok kez sorun oluştu" der; bu iPad'de yaşandı, telefonun sınırı daha da sıkı (bkz. §7.1). Dokunmatik ve görünüm denemelerini iPhone boyutunda (ör. 390×844, piksel oranı 3) yap; masaüstünde klavye ve fareyle de dene.
 - **Özgün tasarım kuralı (çok önemli):**
   - Kokpitler, paneller, panel yazıları, havayolu boyaları ve logolar CinAir'in kendi tasarımıdır.
   - Kullanıcının gönderdiği gerçek kokpit veya uygulama fotoğrafları yalnızca genel ilham içindir.
@@ -166,7 +166,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çökme koruması (`COKTU`):**
   - Sayfa ekrandayken `localStorage 'ufuk.acik'` işareti konur; normal kapanışta silinir.
   - İşaret duruyorsa önceki açılış çökmüş demektir. O zaman kalite "Akıcı"ya düşer ve kullanıcıya bildirilir.
-- **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı.
+- **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı. Telefon boyutunda da ölç ve bundan aşağıda tut.
 
 ### 7.2 Uydu görüntüsü ve arazi
 - **Katmanlar (alttan üste):**
@@ -353,7 +353,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 
 ## 11. Bilinen sınırlar ve açık fikirler
 
-- Gerçek cihazda test edilemiyor. iPad'deki bellek ve hız davranışını kullanıcıdan gelen ekran görüntüleriyle izle.
+- Gerçek cihazda test edilemiyor. iPhone'daki bellek ve hız davranışını kullanıcıdan gelen ekran görüntüleriyle izle.
 - Uydu karolarının hızı bağlantıya bağlı. Yüksek zaman hızında alçakta keskin karolar geç gelebilir; altta s2 mozaiği görünür.
 - Ekran yönü kilidinde iOS'un kısa dönme animasyonu engellenemiyor.
 - Wake Lock, pil tasarrufu modunda reddedilebilir.
