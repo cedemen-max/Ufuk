@@ -2987,7 +2987,7 @@ async function startFlight(from,to,P,mode,dv){
   else { rwy=runwayEnd(from,crs,P,true); if (mode==='park'&&!air&&rwy.r&&!P.floats) taxi=taxiOut(I,rwy.r,rwy.g,turnR(P)); const q=air?dest(rwy,rwy.hdg,rwy.len+1500):rwy.none?rwy:dest(rwy,rwy.hdg,Math.min(45+P.len*.5,rwy.len*.1)); s={...q,hdg:rwy.hdg,len:rwy.len}; if (!air&&rwy.len<P.vr*P.vr/5&&rwy.r) s={...dest(rwy,rwy.hdg,P.len*.5),hdg:rwy.hdg,len:rwy.len}; }
   F={P,b,from,to:to===from?null:to,lat:s.lat,lon:s.lon,hdg:s.hdg,roll:0,gam:0,pit:0,v:air?Math.max(P.vr*1.25,P.cruise*.6):0,alt:0,gs:ELEV.on?from.el:0,ground:!air,auto:true,thr:air?.65:0,len:s.len,rwHdg:s.hdg,phase:air?'nav':'roll',warp:1,paused:false,hold:air?.2:2.5,t:0,dist:0,total:to&&to!==from?dist(from,to):0,vs:0,maxAlt:0,spin:0,crash:0,model:null,rwy};
   if (taxi) { F.phase='taksi'; F.next='roll'; F.path=taxi.path; F.pI=I; F.ps=0; taxiPose(); }
-  { const h=flatAt(F,0,true); if (h!==undefined&&!isG()) F.gs=h; }
+  { const h=flatAt(F,0,true); if (h!==undefined&&!isG()) F.gs=h; else if (!air&&I&&I.rws.length&&ELEV.on&&!isG()) F.gs=hAt(I,F); }   // park yeri havaalanı rakımından farklı olabilir
   F.tk=tekerVar(P); F.gp=F.gc=F.tk&&air?0:1; try { onYukle(from,to); } catch (e) { console.warn('onyukle',e); } SES.n1=air?.62:0; SES.sonFt=undefined;
   F.alt=F.gs+(air?Math.max(900,P.ceil*.1):b.ground); if (!F.to) { F.auto=heli||!air; F.free=true; }
   if (dv) { Object.assign(F,{lat:dv.lat,lon:dv.lon,hdg:dv.hdg,rwHdg:dv.hdg,gs:dv.gs,alt:Math.max(dv.alt,dv.gs+600),v:heli?dv.v:Math.max(dv.v,P.vr*1.25),thr:Math.max(.3,dv.thr),t:dv.sure||0,dist:dv.dist||0,total:dv.total||F.total,maxAlt:dv.maxAlt||0}); try { onYukle({...from,lat:F.lat,lon:F.lon},to); } catch {} } else ucusSil();   // alçakta kalan uçuş 600 m'den sürer
