@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -119,6 +119,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `app.js` | Çekirdek. Havaalanı verisi ve arama, arazi yüksekliği, Cesium kurulumu, görüntü katmanları, kalite ve çözünürlük, uçuş fiziği (`step`), otopilot (`pilot`), plan, kamera ve görünümler, HUD, dokunmatik kol ve gaz, eğim kumandası, ekran yönü kilidi, ekranı açık tutma, çökme koruması |
 | `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
 | `kabin.js` | 3B yolcu kabini: koltuktan pencere bakışı ve koridor görünümü (§7.9) |
+| `radar.js` | Uçaktaki ekranlarda gerçek yağış radarı ve canlı uçak trafiği (§7.10) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -307,6 +308,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Tuzak:** Cesium, kopyalı modelin sınır küresini kopya ölçeğini saymadan hesaplar. `kabin_paket.py` bu yüzden ölçeği düğüme yazar, kopyada yalnız ayna kalır; yoksa kabin bazı bakış açılarında hiç çizilmez.
 - **Tuzak:** CustomShader'da parametre adı `fsInput` olmalı. Cesium hangi özniteliğin gerektiğini bu addan okur.
 
+### 7.10 Gerçek radar (`radar.js`) ve teker kamerası
+- **Yağış:** RainViewer (anahtarsız, kişisel kullanım; en çok z7, dakikada 100 istek). Uçağın çevresinden tek 512'lik görüntü alınır; `rdrRenk` kaynağın renklerini yeşil, sarı, kırmızı, mora çevirir. Radarı olmayan bölgede ekran boş kalır.
+- **Trafik:** AvioADSB (`avioadsb.org/v1/point`, CC BY-NC 4.0, anahtarsız). Günlük hak ağ başına 100 istektir: en az 60 sn arayla sorulur, arada uçaklar hız ve yönleriyle yürütülür, 429 gelince beklenir. Bu aralığı kısaltma. adsb.lol, adsb.fi ve OpenSky tarayıcıdan okunamıyor (CORS), airplanes.live anahtar istiyor. Uygulama ticari olursa bu iki kaynak değişmeli.
+- İstekler yalnız ekran çizilirken atılır (`rdrIste`); dış görünümde istek yoktur. Kaynak gelmezse ekranda `RDR --`, `TRF --` yazar.
+- **Kokpit:** `gND`, `gMFD`. Harita ekranı olmayan beş kokpite `REKRAN` tablosundan küçük ekran (`gRadar`) takılır.
+- **Kabin ekranları:** Tek tuval (`kbeCiz`, 512×300) 4 sn'de bir `u_ekr` dokusuna yüklenir. Modeldeki ekran yüzeyleri `araclar/kabin/ekran_isaret.py` ile işaretlidir (doku koordinatı u>.505); `kabin_paket.py` yeniden çalışırsa bu da çalıştırılmalı. Aynalı bölmede yazı gölgelendiricide düzeltilir. Turboprop, planör ve çift kanatlı kabininde ekran yoktur.
+- **Teker kamerası:** Ana tekerin arkasından öne bakar. Özel yerler `TKKAM` (app.js); yoksa `kam` noktasının teker ekseninin arkasındaki eşi kullanılır.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -334,6 +343,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t111.py` | Klavye kısayolları, Esc, kokpitin bellekten çıkması, görüntü durunca yenileme tuşu | `sorunsuz 11` |
 | `t112.py` | Uçuşa devam, yan tutulan telefonda ana ekran, klavye ipuçları; `d_*.png` | `sorunsuz 17` |
 | `t113.py [id,id]` | Donma: bütün uçaklarda kokpit ve kabinde uçarken yeni çizim yüzeyi ve çevre haritası hesabı yok | `sorunsuz 26` |
+| `t114.py akis\|bak [uçak]` | Radar ekranları ve öne bakan teker kamerası; `bak` → `rd_<uçak>.png` (`GERCEK=<klasör>` önceden indirilmiş gerçek veriyle) | akis: `sorunsuz 23` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

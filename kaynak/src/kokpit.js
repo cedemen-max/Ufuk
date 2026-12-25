@@ -90,18 +90,19 @@ function gPFD(x,W,H,d){
   if (d.agl<(d.kt?2500:760)&&!d.ground) kYaz(x,String(Math.round(d.agl/(d.kt?10:5))*(d.kt?10:5)),cx,cy+ah/2-H*.04,W*.05,d.agl<(d.kt?200:60)?KA:'#fff','center',700);
 }
 function gND(x,W,H,d){
-  kEkranZemin(x,W,H); const cx=W/2, cy=H*.8, R=H*.64; x.save(); x.translate(cx,cy);
+  kEkranZemin(x,W,H); const cx=W/2, cy=H*.8, R=H*.64, km=d.dist/(d.kt?1852:1000), rng=rdrMenzil(km,d.kt); let rn=0; x.save(); x.translate(cx,cy);
+  x.save(); x.beginPath(); x.moveTo(0,H*.06); x.arc(0,0,R,-Math.PI*.95,-Math.PI*.05); x.closePath(); x.clip(); rn=rdrCiz(x,R,rng*(d.kt?1852:1000),F.hdg,W); x.restore();   // gerçek yağış ve trafik
   x.strokeStyle='#fff'; x.lineWidth=W*.006; x.beginPath(); x.arc(0,0,R,-Math.PI*.95,-Math.PI*.05); x.stroke();
   for (let a=0;a<360;a+=5) { const t=(a-d.hdg)*D2R-Math.PI/2; if (Math.sin(t)>-.1) continue; const L=a%10?W*.018:W*.035; x.beginPath(); x.moveTo(Math.cos(t)*R,Math.sin(t)*R); x.lineTo(Math.cos(t)*(R-L),Math.sin(t)*(R-L)); x.stroke(); if (a%30===0) kYaz(x,a===0?'N':a===90?'E':a===180?'S':a===270?'W':String(a/10),Math.cos(t)*(R-W*.075),Math.sin(t)*(R-W*.075),W*.05,'#fff','center',600); }
   x.setLineDash([W*.012,W*.012]); x.strokeStyle='#7d8a96'; x.beginPath(); x.arc(0,0,R/2,-Math.PI*.95,-Math.PI*.05); x.stroke(); x.setLineDash([]);
-  const menz=[10,20,40,80,160,320,640,1280], km=d.dist/(d.kt?1852:1000); let rng=menz.find(r=>km<r*.9)||1280;
   if (d.brg!==null) { const t=(d.brg-d.hdg)*D2R-Math.PI/2, k=Math.min(1,km/rng), px=Math.cos(t)*R*k, py=Math.sin(t)*R*k; x.strokeStyle=KM; x.lineWidth=W*.01; x.beginPath(); x.moveTo(0,0); x.lineTo(px,py); x.stroke();
     if (k<1) { x.fillStyle=KM; x.save(); x.translate(px,py); x.rotate(Math.PI/4); x.fillRect(-W*.018,-W*.018,W*.036,W*.036); x.restore(); kYaz(x,d.dst,px+W*.06,py-W*.03,W*.045,KM,'left',600); } }
   x.fillStyle='#fff'; x.beginPath(); x.moveTo(0,-W*.04); x.lineTo(-W*.03,W*.03); x.lineTo(W*.03,W*.03); x.closePath(); x.fill();
   x.restore(); x.fillStyle='#000'; x.fillRect(cx-W*.06,H*.02,W*.12,H*.07); x.strokeStyle='#fff'; x.lineWidth=W*.005; x.strokeRect(cx-W*.06,H*.02,W*.12,H*.07); kYaz(x,String(Math.round(d.hdg)%360).padStart(3,'0'),cx,H*.056,W*.05,'#fff','center',700);
   kYaz(x,'GS',W*.04,H*.05,W*.04,'#fff','left',500); kYaz(x,String(Math.round(d.gs)),W*.12,H*.05,W*.05,'#fff','left',700);
-  kYaz(x,String(rng),cx+R*.5*.72,cy-R*.5*.72,W*.035,'#9aa7b4','left',500);
+  kYaz(x,String(rng/2),cx+R*.5*.72,cy-R*.5*.72,W*.035,'#9aa7b4','left',500);
   if (d.dst) { kYaz(x,d.dst,W*.96,H*.05,W*.05,KM,'right',700); kYaz(x,(km<100?km.toFixed(1):Math.round(km))+(d.kt?' NM':' KM'),W*.96,H*.11,W*.042,'#fff','right',600); if (d.eta) { const s=Math.round(d.eta/60); kYaz(x,`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,W*.96,H*.165,W*.042,KY,'right',600); } }
+  rdrAlt(x,W,H,rn,W*.036);
 }
 function kYay(x,cx,cy,r,v,etiket,renk='#fff',W){ x.strokeStyle='#3b4652'; x.lineWidth=r*.16; const a0=Math.PI*.75, a1=Math.PI*2.25; x.beginPath(); x.arc(cx,cy,r,a0,a1); x.stroke(); x.strokeStyle=v>1.02?KA:renk; x.beginPath(); x.arc(cx,cy,r,a0,a0+(a1-a0)*clamp(v/1.1,0,1)); x.stroke(); x.strokeStyle='#e33'; x.lineWidth=r*.08; const ar=a0+(a1-a0)/1.1; x.beginPath(); x.moveTo(cx+Math.cos(ar)*r*.8,cy+Math.sin(ar)*r*.8); x.lineTo(cx+Math.cos(ar)*r*1.2,cy+Math.sin(ar)*r*1.2); x.stroke(); kYaz(x,(v*100).toFixed(1),cx,cy+r*.15,r*.42,'#fff','center',700); if (etiket) kYaz(x,etiket,cx,cy+r*.75,r*.3,KC,'center',600); }
 function gMotor(x,W,H,d){
@@ -118,7 +119,7 @@ function gBilgi(x,W,H,d){   // alt orta ekran: uçuş özeti
   const kmv=d.dist/(d.kt?1852:1000); satir(0,'ROTA',(F&&F.from?F.from.code:'')+' > '+(d.dst||'---')); satir(1,'KALAN',d.dst?(kmv<100?kmv.toFixed(1):Math.round(kmv))+(d.kt?' NM':' KM'):'---');
   satir(2,'SÜRE',d.eta?`${Math.floor(d.eta/3600)}:${String(Math.round(d.eta/60)%60).padStart(2,'0')}`:'---',KY); const t=new Date(); satir(3,'SAAT',`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`); satir(4,'YER',d.ground?'EVET':'HAYIR');
 }
-function gMFD(x,W,H,d){ gND(x,W,H,d); kYaz(x,'MAP',W*.04,H*.95,W*.04,KC,'left',600); }
+function gMFD(x,W,H,d){ gND(x,W,H,d); }
 /* yuvarlak saatler */
 function kKadran(x,W,o){ const c=W/2, R=W*.47; x.clearRect(0,0,W,W); let g=x.createRadialGradient(c,c*.8,R*.2,c,c,R); g.addColorStop(0,'#5c656d'); g.addColorStop(1,'#1a1e22'); x.fillStyle=g; x.beginPath(); x.arc(c,c,R,0,7); x.fill(); x.fillStyle='#0b0d10'; x.beginPath(); x.arc(c,c,R*.88,0,7); x.fill(); return {c,R:R*.86}; }
 function kIbre(x,c,ang,L,w,renk='#f4f4f2'){ x.save(); x.translate(c,c); x.rotate(ang); x.fillStyle=renk; x.beginPath(); x.moveTo(-w,L*.18); x.lineTo(-w*.5,-L); x.lineTo(w*.5,-L); x.lineTo(w,L*.18); x.closePath(); x.fill(); x.restore(); x.fillStyle='#2b3036'; x.beginPath(); x.arc(c,c,w*1.6,0,7); x.fill(); }
@@ -203,12 +204,13 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){ m.specular=
 }
 function kKurMeta(P,M){
   const K=KOK; K.par=[]; K.ins=[]; K.dyn=[]; K.k3.innerHTML=''; K.lov=K.lovI=K.gaz=K.tkKol=K.ipi=null; K.gazGA=K.gazHeli=0; K.tkIs=[]; K.motor=kMotorSay(P); K.renkP=kTip(P).renk; K.renk=(P.col&&P.col[1])||'#e4572e'; K.ad=HY.on&&HY.kur?HY.ad:'CinAir'; K.cl=M.cl; K.bp=M.bp; K.engel=M.engel||null; kRadyoI=0;
-  if (M.hud) { K.hudDer=M.hud.der; K.hudMer=M.hud.mer; }
+  if (M.hud) { K.hudDer=M.hud.der; K.hudMer=M.hud.mer; } const RE1=REKRAN[P.id]; let tel=0;
   for (const g of M.ins||[]) {
-    if (g.f==='tkIsik') { K.tkIs.push(kYuz(g.o,g.a,g.b,g.w,g.h,null,{tam:1,r:g.r,cls:g.cls})); continue; }
+    if (RE1&&RE1.at&&g.f==='radyo'&&tel++>=RE1.at) continue; if (g.f==='tkIsik') { K.tkIs.push(kYuz(g.o,g.a,g.b,g.w,g.h,null,{tam:1,r:g.r,cls:g.cls})); continue; }
     let f=KCIZ[g.f]; if (!f&&g.f.startsWith('gN1:')) { const i=+g.f.slice(4); f=(x,W,H,d)=>gN1(x,W,H,d,i); } if (!f) continue;
     kKan(g.o,g.a,g.b,g.w,g.h,g.px,f,g.hz,{r:g.r||undefined,cls:g.cls||undefined});
   }
+  if (RE1) kKan(RE1.o,RE1.a,RE1.b,RE1.w,RE1.h,260,gRadar,5,{r:'9px',cls:'rek'});
   if (M.tekerTus) { const t=M.tekerTus, e=kYuz(t.o,t.a,t.b,t.w,t.h,null,{tam:1,cls:'kdok'}); e.onclick=()=>teker(); }
   if (M.ipi) { K.ipi=kGrup(M.ipi); kYuz([-.003,0,0],[1,0,0],[0,0,-1],.006,.08,'linear-gradient(#e02a2a,#ff6a4a)',{ana:K.ipi.e,tam:1}); }
   K.isik=-1; kLambaKur(M);

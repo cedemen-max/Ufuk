@@ -30,6 +30,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   if(u_gc.w>.001&&nl>0.){                                                          // güneşe doğru ışın: gövdeyi pencerede mi deliyor?
     float k=9., t=0.; ${M.acik?KB_CAM.acik(M):M.camlar?KB_CAM.duz(M):KB_CAM.boru(M)}
     float w=.03+.05*min(t,3.); gn=smoothstep(1.+w,1.-w,k)*exp(-t*.28)*${M.camlar||M.acik?'smoothstep(0.,.3,nl)*.85':'min(nl*1.6,1.)'}; }
+  ${M.ekr?`vec2 T=fsInput.attributes.texCoord_0; if(T.x>.505){ vec2 e=vec2((T.x-.51)/.49,T.y), ex=dFdx(e), ey=dFdy(e); if(ex.x*ey.y-ex.y*ey.x>0.) e.x=1.-e.x; m.diffuse=pow(texture(u_ekr,e).rgb,vec3(2.2)); m.emissive=vec3(0.); return; }   // canlı ekran; aynalanmış bölmede yazı ters çıkmasın`:''}
   vec3 gok=m.diffuse, lam=m.emissive; float yan=.5+.5*clamp(p.x*sign(u_s.x)/u_b.x,-1.,1.);        // güneşli yanın karşısı daha sıcak
   vec3 c=gok*(u_g+u_gc.rgb*u_gc.w*(.10+.10*(1.-yan)))+lam*u_l; c+=(gok*1.5+.04)*u_gc.rgb*u_gc.w*gn*${M.acik?'.9':'3.'};
   c=c/(1.+max(0.,max(c.r,max(c.g,c.b))-.6)*.55); m.diffuse=c; m.emissive=vec3(0.); }`;
@@ -37,10 +38,11 @@ async function kbKur(){
   if (!kbVar()||KB.yuk||(KB.m&&KB.id===kbId())) return; const id=kbId(), me=F; kbSil(); if (DOKUNMA) kModelSil(); KB.yuk=1;   // telefonda kokpit ve kabin aynı anda bellekte durmaz
   KB.id=id;
   try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()||id!==kbId()) throw 0;
-    const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M=KBMETA[id];
-    const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_pk:{type:U.FLOAT,value:M.pk||1},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)}},fragmentShaderText:KB_FS(M)});
+    const bas=JSON.parse(new TextDecoder().decode(veri.subarray(20,20+new DataView(veri.buffer).getUint32(12,true)))), ekr=(bas.asset.extras||{}).ekran||0;   // canlı ekran sayısı
+    const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M={...KBMETA[id],ekr};
+    const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_pk:{type:U.FLOAT,value:M.pk||1},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)},...ekr?{u_ekr:{type:U.SAMPLER_2D,value:new C.TextureUniform({typedArray:new Uint8Array([12,36,54,255]),width:1,height:1,repeat:false})}}:{}},fragmentShaderText:KB_FS(M)});
     const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED,environmentMapOptions:CEVRESIZ});
-    if (F!==me||!kbIc()||id!==kbId()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
+    if (F!==me||!kbIc()||id!==kbId()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; KB.ekr=ekr; kbYer();
     m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); kbPerde(false); });
   } catch (e) { if (e) { console.warn('kabin modeli',e); kbPerde(false); if (F===me&&id!==F.P.id) { const ad=kbSec()[1]; F.bolum=0; toast(ad+' bölümü yüklenemedi. Biraz sonra yeniden dene.'); paintHud(); } else KB.hata=id; if (F===me&&KB.hata===id&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
   KB.yuk=0;
@@ -70,5 +72,6 @@ function kbTick(){   // kamera yerleştikten sonra
   const d=NIGHT.d, L=scene.light.direction, D3=a=>-(L.x*a[0]+L.y*a[1]+L.z*a[2]), ge=smooth(.3,.85,d), ak=smooth(.02,.3,d)*(1-ge), V3=(a,b,c)=>new C.Cartesian3(a,b,c), mix3=(a,b,c)=>V3(...[0,1,2].map(i=>lerp(lerp(a[i],b[i],ak),c[i],ge)));
   const su=[-D3(x.r),D3(x.u)*lerp(1,.22,ak),D3(x.f)], sl=Math.hypot(...su)||1; S.setUniform('u_s',V3(...su.map(q=>q/sl)));   // akşam ışığı kabini boydan geçsin diye alçaltılır
   S.setUniform('u_g',mix3([.98,.97,.95],[.52,.36,.30],[.016,.024,.045])); S.setUniform('u_l',mix3([.60,.57,.52],[.62,.50,.39],[.80,.60,.42]));
+  kbeTick(S);
   const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q));
 }

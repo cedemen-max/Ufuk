@@ -1,4 +1,4 @@
-import io,math,re,sys,os,mimetypes
+import io,math,re,sys,os,mimetypes,json,time
 from PIL import Image, ImageDraw
 import numpy as np
 from playwright.sync_api import sync_playwright
@@ -92,6 +92,13 @@ class S(http.server.BaseHTTPRequestHandler):
         elif 'fonts.gstatic.com' in u:
             f=s.path.lstrip('/'); p=NM+'@fontsource/'+f.split('-')[0]+'/files/'+f; t='font/woff2'
             if os.path.exists(p): body=open(p,'rb').read()
+        elif 'api.rainviewer.com' in u: t='application/json'; body=json.dumps({'host':'https://tilecache.rainviewer.com','radar':{'past':[{'time':int(time.time())-420,'path':'/v2/radar/test'}]}}).encode()
+        elif 'tilecache.rainviewer.com' in u:   # sahte yağış: kuzeydoğuda (sağ üst) yeşil > sarı > kırmızı çekirdekli bulut
+            t='image/png'; q=Image.new('RGBA',(512,512)); dr=ImageDraw.Draw(q)
+            for r,c in((70,(222,208,151,190)),(58,(0,136,191,255)),(38,(255,197,0,255)),(20,(217,27,0,255))): dr.ellipse((330-r*1.5,190-r,330+r*1.5,190+r),fill=c)
+            o=io.BytesIO(); q.save(o,'PNG'); body=o.getvalue()
+        elif 'avioadsb.org' in u:
+            la,lo=map(float,s.path.split('/')[3:5]); t='application/json'; body=json.dumps({'ac':[{'flight':'TST%d  '%i,'lat':la+.12*math.cos(i*1.05)*(1+i*.35),'lon':lo+.15*math.sin(i*1.05)*(1+i*.35),'alt_baro':3000+i*3500,'gs':420,'track':i*50%360,'baro_rate':(i%3-1)*1200,'seen_pos':1} for i in range(9)]+[{'flight':'YER','lat':la,'lon':lo,'alt_baro':'ground'}]}).encode()
         elif 'blackmarble' in u and os.environ.get('ISIK'):   # sahte şehir ışıkları
             z,y,x=map(int,re.search(r'/g/(\d+)/(\d+)/(\d+)\.jpg',u).groups()); q=Image.new('RGB',(256,256),(6,8,20)); dr=ImageDraw.Draw(q); rn=np.random.default_rng(z*7+x*31+y*17); im0=BM.transform((256,256),Image.EXTENT,(x/2**z*4096,(90-merc(z,x,y)[3])/180*2048,(x+1)/2**z*4096,(90-merc(z,x,y)[1])/180*2048))
             for _ in range(160):
@@ -114,7 +121,7 @@ def _sertifika():   # sahte sunucular için yerel, kendinden imzalı sertifika (
 _s=T(('127.0.0.1',0),S); _c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); _sertifika(); _c.load_cert_chain(TEST+'/cert/c.pem',TEST+'/cert/k.pem'); _s.socket=_c.wrap_socket(_s.socket,server_side=True); PORT=_s.server_address[1]
 threading.Thread(target=_s.serve_forever,daemon=True).start()
 def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None):
-    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
+    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
     rules=','.join(f'MAP {q}:443 127.0.0.1:{PORT}' for q in hosts)+',MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules='+rules,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()
