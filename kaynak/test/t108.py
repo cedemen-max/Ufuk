@@ -9,7 +9,7 @@ with sync_playwright() as p:
     for ID in L if NE=='akis' else []:
         o=[]
         for mod in('pist','hava'):
-            g.evaluate(f"sel.from=byCode.get('IST');sel.to=byCode.get('ADB');sel.plane=PLANES.find(p=>p.id==='{ID}');sel.mode='{mod}';startFlight(sel.from,sel.to,sel.plane,sel.mode)"); g.wait_for_function(f"F&&F.P.id==='{ID}'&&F.model&&F.model._gercek&&F.model.ready&&F.kn",timeout=60000); g.wait_for_timeout(500)
+            g.evaluate(f"sel.from=byCode.get('IST');sel.to=byCode.get('ADB');sel.plane=PLANES.find(p=>p.id==='{ID}');sel.mode='{mod}';startFlight(sel.from,sel.to,sel.plane,sel.mode)"); g.wait_for_function(f"F&&F.P.id==='{ID}'&&F.model&&F.model._gercek&&F.model.ready&&F.kn",timeout=60000); g.wait_for_timeout(500); g.evaluate("window._n=0;window._s&&_s();window._s=scene.postRender.addEventListener(()=>_n++)"); g.wait_for_function('_n>4',timeout=60000)   # makine yüklüyken 500 ms'de ilk kare çizilmeyebilir
             o.append(g.evaluate("[F.gp,F.model._boya.uniforms.u_j.value.w,F.model.getNode('takim').show]"))
         k=g.evaluate("()=>{ W.useDefaultRenderLoop=false; scene.preUpdate.removeEventListener(tick); setAuto(false); const L=[]; for(const h of [1,0]){ $('bTeker').click(); for(let i=0;i<140;i++){ tekerAdim(.05); place(.05); kanatTick(.05); L.push([F.gp,F.model._boya.uniforms.u_j.value.w,F.model.getNode('takim').show]); } } scene.preUpdate.addEventListener(tick); W.useDefaultRenderLoop=true; return L }"); o+=[k[139],k[-1]]
         kpk=ID not in('dargovde','supersonik'); w=1; hata=[]   # bu ikisinde kapak yok, teker hemen hareket eder
