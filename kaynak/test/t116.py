@@ -19,7 +19,7 @@ with sync_playwright() as p:
             global iyi; iyi+=bool(ok); print(ad,'tamam' if ok else 'SORUN',ek,flush=True)
         g.evaluate("(()=>{const f=window.fetch; window.IS=[]; window.fetch=(u,...a)=>{ if(/open-meteo/.test(u)) { IS.push(String(u)); if (window.KES) return window.KES===2?Promise.resolve(new Response('{}',{status:429})):Promise.reject(new Error('kesik')); } return f(u,...a); }})()")
         UC(g,'dargovde'); g.wait_for_function('HV.ver&&HV.d&&HV.d.y>.3&&HV.st&&HV.st.enabled'); r=g.evaluate("[opt.hava,IS.length,HV.ver.h.ad,+HV.d.b.toFixed(2),HV.p.show,hvYazi()]"); de('gercek hava gelir',r[0]=='gercek' and r[1]==1 and r[2]=='yagmur' and r[4],r)
-        de('istekte yalniz konum var',g.evaluate("/latitude=-?[0-9.]+&longitude=-?[0-9.]+&current=[a-z_0-9,]+$/.test(IS[0])"))
+        de('istekte yalniz konum var',g.evaluate("/latitude=-?[0-9.]+(,-?[0-9.]+)?&longitude=-?[0-9.]+(,-?[0-9.]+)?&current=[a-z_0-9,]+$/.test(IS[0])"))
         r=g.evaluate("(()=>{const s=(w,o={})=>hvCevir({weather_code:w,cloud_cover_low:0,cloud_cover_mid:0,cloud_cover_high:0,visibility:24000,wind_speed_10m:5,...o}), a=s(0), b=s(45,{visibility:200}), c=s(75,{snowfall:1}), d=s(95,{showers:4}), e=s(3,{cloud_cover_high:100});return [a.ad,a.b,a.s,b.ad,b.s>.004,c.ad,c.k>.5,c.y,d.ad,d.f>0,d.y>.5,e.ad,e.tb]})()"); de('hava kodlari dogru cevrilir',r==['acik',0,0,'sis',True,'kar',True,0,'firtina',True,True,'bulutlu',8200],r)
         for h,k in (('bulutlu',"HV.p.show&&HV.d.b>.4&&HV.d.y<.05"),('kar',"HV.st.enabled&&HV.G.u_yag.y>.2"),('sis',"HV.st.enabled&&HV.d.s>.002"),('firtina',"HV.d.f>.8&&HV.d.y>.8")):
             g.evaluate(f"$('sHava').querySelector('[data-v={h}]').click();F.alt=F.gs+600"); g.wait_for_timeout(200)

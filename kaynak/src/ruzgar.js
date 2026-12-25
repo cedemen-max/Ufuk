@@ -14,7 +14,7 @@ function rzAlan(a){   // bir havaalanındaki rüzgâr: {v m/s, y geldiği yön};
 }
 const rzPist=(a,P)=>{ const z=rzAlan(a); return z?h=>{ const t=-Math.cos(z.y-h)*Math.min(z.v,rzSinir(P)*1.2); return t>2?45+t*14:0; }:()=>0; };   // arkadan rüzgârlı pistin cezası
 function rzTick(dt){
-  if (!F||F.uzay) return; if (RZ.F!==F) rzUcus(); let v=0, y=RZ.y; if (rzAcik()&&hvAcik()) { if (opt.hava==='gercek') { const h=HV.soy===F&&HV.ver&&dist(F,HV.ver)<4e5&&HV.ver.h; if (h&&h.ruz!==undefined) { v=h.ruz/3.6; y=(h.yon||0)*D2R; } } else { v=RZ_TIP[opt.hava]||0; y=RZ.yr; } }
+  if (!F||F.uzay) return; if (RZ.F!==F) rzUcus(); if (!rzAcik()) { RZ.v=RZ.tb=0; return; } let v=0, y=RZ.y; if (rzAcik()&&hvAcik()) { if (opt.hava==='gercek') { const h=HV.soy===F&&HV.ver&&dist(F,HV.ver)<4e5&&HV.ver.h; if (h&&h.ruz!==undefined) { v=h.ruz/3.6; y=(h.yon||0)*D2R; } } else { v=RZ_TIP[opt.hava]||0; y=RZ.yr; } }
   v=Math.min(v,rzSinir(F.P)); const k=1-Math.exp(-dt*Math.max(1,F.eff||1)/5); if (v>.1) RZ.y=RZ.v<.3?y:wrap(RZ.y+wrap(y-RZ.y)*k); RZ.v+=(v-RZ.v)*k;
   const d=HV.d, tb=rzAcik()&&d?clamp((d.r*HV.al*.55+HV.ic*.5)*smooth(15,200,F.alt-F.gs),0,1):0; RZ.tb+=(tb-RZ.tb)*k;
   /* varışa yaklaşınca oradaki güncel havaya göre pisti bir kez daha seç */
