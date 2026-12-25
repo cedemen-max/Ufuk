@@ -73,5 +73,5 @@ function kbTick(){   // kamera yerleştikten sonra
   const su=[-D3(x.r),D3(x.u)*lerp(1,.22,ak),D3(x.f)], sl=Math.hypot(...su)||1; S.setUniform('u_s',V3(...su.map(q=>q/sl)));   // akşam ışığı kabini boydan geçsin diye alçaltılır
   S.setUniform('u_g',mix3([.98,.97,.95],[.52,.36,.30],[.016,.024,.045])); S.setUniform('u_l',mix3([.60,.57,.52],[.62,.50,.39],[.80,.60,.42]));
   kbeTick(S);
-  const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q));
+  const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q*(1-HV.gok)));
 }

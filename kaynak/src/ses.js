@@ -25,8 +25,9 @@ function sesKur(){
   const rz={f:B('bandpass',600,.55),g:G()}; kay(beyaz).connect(rz.f).connect(rz.g).connect(ana);        // rüzgâr
   const yr={f:B('lowpass',130,.7),g:G()}; kay(kahve).connect(yr.f).connect(yr.g).connect(ana);           // tekerlek yuvarlanması
   const hd={o:O('sawtooth',125),f:B('lowpass',420,2),g:G()}; hd.o.connect(hd.f).connect(hd.g).connect(ana);   // teker hidroliği
+  const yg={f:B('highpass',1400,.4),g:G()}; kay(beyaz).connect(yg.f).connect(yg.g).connect(ana);          // yağmur
   const sr={f:B('bandpass',850,1.3),g:G()}; kay(beyaz).connect(sr.f).connect(sr.g).connect(ana);         // gövde sürtünmesi
-  SES.n={ana,ic,ug,fan,isl,vz,rt,rz,yr,hd,sr,beyaz,kahve,G,B,kay};
+  SES.n={ana,ic,ug,fan,isl,vz,rt,rz,yr,hd,sr,yg,beyaz,kahve,G,B,kay};
 }
 /* kısa sesler: iniş, tak, uyarı, otopilot */
 function sesTek(f,sure,vol,tip='sine',f2){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(); o.type=tip; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+sure); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.setValueAtTime(vol,t+Math.max(.015,sure-.05)); g.gain.linearRampToValueAtTime(0,t+sure); o.connect(g).connect(S.n.ana); o.start(t); o.stop(t+sure+.02); }
@@ -37,6 +38,7 @@ function sesOlay(k,x=0){
   else if (k==='tak') { sesPat(320,.18,ic?1.1:.6,.8,0,'lowpass'); sesTek(85,.12,ic?.3:.15,'sine',55); }
   else if (k==='ap1') { sesTek(880,.14,.12); setTimeout(()=>sesTek(1175,.2,.12),130); }
   else if (k==='ap0') { for (let i=0;i<3;i++) setTimeout(()=>{ sesTek(1320,.11,.1,'triangle',980); },i*230); }
+  else if (k==='gok') { sesPat(90,2.6+x*1.5,(ic?.7:1.1)*(.5+.5*x),.6,0,'lowpass'); sesPat(60,3.4,.7,.5,.35,'lowpass'); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }
 function sesKonus(s){ const S=SES; if (!window.speechSynthesis) return; if (S.ses===null) { const v=speechSynthesis.getVoices(); S.ses=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||(v.length?false:null); } if (!S.ses) return; try { const u=new SpeechSynthesisUtterance(s); u.voice=S.ses; u.lang=S.ses.lang; u.rate=1.2; u.pitch=.85; u.volume=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
@@ -65,6 +67,7 @@ function sesTick(dt){
   const yer=F.ground&&!F.belly&&F.v>.6&&!P.heli?clamp(F.v/55,0,1):0; T(n.yr.g.gain,yer*(kab?.16:.22)*(alt?1.4:1)*(.75+.5*Math.random()),.05); T(n.yr.f.frequency,80+180*clamp(F.v/80,0,1));
   T(n.sr.g.gain,F.belly&&F.ground&&F.v>.4?1.1*clamp(F.v/45,.2,1):0,.08);
   const hid=F.tk&&F.gp!==F.gc&&!F.paused; T(n.hd.g.gain,hid?(kab?.05:alt?.06:.025):0,.08); if (hid) T(n.hd.o.frequency,118+14*Math.sin(t*2.1),.1);
+  { const h=HV.d, yag=h&&HV.st&&HV.st.enabled&&m!==3?h.y*HV.al:0; T(n.yg.g.gain,yag*(kab?.05+.05*w:.035+.04*w),.5); T(n.yg.f.frequency,kab?900:1500,.4); }
   /* uyarılar */
   if (!ac0||F.over||(F.warp||1)>3) return; const agl=F.alt-F.gs-F.b.ground;
   if (t>S.bip) {

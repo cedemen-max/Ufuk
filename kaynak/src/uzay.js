@@ -97,7 +97,7 @@ async function uzBasla(){
   UZ.ms=Date.now(); const q=issAt(UZ.ms), p=yerNokta(q.r); uzAnaKapat();
   F={uzay:1,P:ISSP,b:{ground:0,parts:[]},from:null,to:null,lat:p.lat,lon:p.lon,hdg:0,roll:0,pit:0,gam:0,alt:p.h,gs:0,v:q.hiz,ground:false,auto:true,thr:0,phase:'nav',warp:1,eff:1,paused:false,over:false,t:0,dist:0,total:0,vs:0,model:null,tk:false,gp:0,gc:0};
   Object.assign(view,{mode:0,yaw:uzYaw(q.r,q.v),pitch:0,zoom:1,idle:0}); home.spin=false; MM.z=0; warpMenu(false); viewMenu(false); NIGHT.d=.1; uzSahne(true); UZ.ev=null; UZ.ab=0;
-  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.add('uzay'); $('card').hidden=true; homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); W.resize();
+  hvSil(); document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.add('uzay'); $('card').hidden=true; homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); W.resize();
   $('pF').textContent='ISS'; $('pT').textContent=''; scene.globe.tileCacheSize=DOKUNMA?(Math.min(screen.width,screen.height)>=700?400:320):opt.q==='1'?300:700; ekKontrol(); paintHud(); snd();
   toast(UZ.taze?'İstasyon şu an gerçekten burada':'Güncel yörünge verisi alınamadı, konum yaklaşık',4500);
   try { const me=F, sh=uzShader(), m=await C.Model.fromGltfAsync({url:veri,basePath:'uzay/iss/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:true,environmentMapOptions:{enabled:false}}); m._uz=sh; if (F===me) F.model=scene.primitives.add(m); } catch (e) { console.error(e); toast('İstasyonun modeli yüklenemedi',4000); }

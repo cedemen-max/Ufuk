@@ -95,7 +95,7 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
 #res b{font-size:20px;font-weight:700}#res b.l{font-size:15px}#res span{display:block;font-weight:500;line-height:1.25}#res small{display:block;color:var(--soft);font-size:14px}
 #res p{color:var(--soft)}
 .set{border-top:1px solid var(--line);padding:14px 0}.set h3{margin:0 0 8px;font-size:16px;font-weight:600}.set p{margin:8px 0 0;font-size:14px;color:var(--soft);max-width:62ch}
-.set .seg{flex-wrap:wrap}.set input{width:100%;height:48px;border-radius:12px;border:1.5px solid #9fb2bd;padding:0 12px;font-size:16px}.set .row{display:flex;gap:8px}.set .row button{flex:none;min-height:48px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600}
+.set .seg{flex-wrap:wrap}#sHava button{flex:1 0 24%}.set input{width:100%;height:48px;border-radius:12px;border:1.5px solid #9fb2bd;padding:0 12px;font-size:16px}.set .row{display:flex;gap:8px}.set .row button{flex:none;min-height:48px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600}
 #settings .body{overflow-y:auto;margin:0 -16px;padding:0 16px calc(24px + var(--sb))}
 #settings a{color:#0d5f96}
 @media(min-width:820px){:where(html:not(.dondu)) .sheet{inset:20px auto 20px 20px;width:430px;border-radius:20px;padding-top:18px;box-shadow:0 0 0 200vmax #071a2b66}}@container ek (min-width:820px){.sheet{inset:20px auto 20px 20px;width:430px;border-radius:20px;padding-top:18px;box-shadow:0 0 0 200vmax #071a2b66}}
@@ -152,6 +152,7 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
     <div class="set" id="binaBox"><h3>3B şehirler</h3><div class="seg" id="sBina"><button data-v="1">Göster</button><button data-v="0">Gizle</button></div><p>Alçaktan uçarken binalar gerçek planları ve yükseklikleriyle yükselir. Yüksekliği bilinmeyen binalar çevresine göre tahmin edilir. Telefon zorlanırsa gizle.</p></div>
     <div class="set"><h3>Birimler</h3><div class="seg" id="sUnit"><button data-v="m">km/sa ve metre</button><button data-v="kt">Knot ve feet</button></div></div>
     <div class="set"><h3>Havaalanı adları</h3><div class="seg" id="sLab"><button data-v="1">Göster</button><button data-v="0">Gizle</button></div></div>
+    <div class="set"><h3>Hava durumu</h3><div class="seg" id="sHava"><button data-v="0">Kapalı</button><button data-v="gercek">Gerçek</button><button data-v="bulutlu">Bulutlu</button><button data-v="yagmur">Yağmur</button><button data-v="kar">Kar</button><button data-v="sis">Sis</button><button data-v="firtina">Fırtına</button></div><p><span id="havaNot"></span> Gerçekte, uçtuğun yerde o anda hava nasılsa öyledir. Kapalıda gökyüzü hep açık olur ve yer hep görünür. Hava yalnız görüntü ve sesi değiştirir, uçuşu zorlaştırmaz.</p></div>
     <div class="set"><h3>Hava trafiği</h3><div class="seg" id="sTrf"><button data-v="2">Adlarıyla</button><button data-v="1">Adsız</button><button data-v="0">Kapalı</button></div><p>Çevrende o anda gerçekten uçan uçaklar gökyüzünde görünür. Verinin gelmediği bölgelere oyun kendi uçaklarını ekler: adları CNR ile başlar, yazıları ve radardaki işaretleri yeşildir.</p></div>
     <div class="set"><h3>Uçak sesleri</h3><div class="seg" id="sSnd"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div><p>Motor, rüzgâr, tekerlek ve uyarı sesleri. iPhone sessizdeyse ses gelmez.</p></div>
     <div class="set"><h3>Kumanda</h3><div class="seg" id="sCtl"><button data-v="dok">Dokunmatik kol</button><button data-v="egim">Telefonu eğ</button></div><p>Eğimde telefonu direksiyon gibi çevir, üst kenarı kendine doğru yatırınca uçak tırmanır. Kola dokununca o anki tutuş düz uçuş sayılır.</p></div>
@@ -159,7 +160,7 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
     <div class="set"><h3>Kokpit kamerası</h3><div class="seg" id="sCanli"><button data-v="1">Canlı</button><button data-v="0">Sabit</button></div><p>Canlıda bakışın kalkışta geriye yaslanır, dönüşte yatar, sarsıntıda hafifçe titrer. Miden bulanırsa sabiti seç.</p></div>
     <div class="set"><h3>Görüntü kalitesi</h3><div class="seg" id="sQ"><button data-v="1">Akıcı</button><button data-v="2">Dengeli</button><button data-v="3">En yüksek</button></div></div>
     <div class="set"><h3>Klavye</h3><p>Ok tuşları: yön ve tırmanış. W / S: gaz. P: otopilot. G: tekerlekleri aç, kapa. C: görünüm (takip, kokpit, teker kamerası, pencere, kabin, kuşbakışı). B: kabinde bölüm ya da kat değiştir. 1 ile 7 arası: zaman hızı. Boşluk: duraklat. Esc: mola menüsünü aç, kapa. H: uçuşta tuş listesini göster. Fareyle sürükle: etrafa bak. Fare tekerleği: yaklaş, uzaklaş.</p></div>
-    <div class="set"><h3>Kaynaklar</h3><p>Havaalanları ve pistler: OurAirports. Bulutsuz görüntü: EOxCloudless 2025, EOX IT Services GmbH (Copernicus Sentinel-2). Yakın plan: Esri World Imagery. Arazi: Mapzen / AWS Terrain Tiles. Binalar, pistler ve taksi yolları: © OpenStreetMap katkıcıları (ODbL), OpenFreeMap. Çatı geometrisi: earcut (Mapbox, ISC). Gece ışıkları: NASA Black Marble uydu verisi ve OpenStreetMap yol ağı. Temel dünya: NASA Blue Marble. Yağış radarı: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>. Canlı uçak trafiği: <a href="https://avioadsb.org" target="_blank" rel="noopener">AvioADSB</a> gönüllü alıcı ağı (CC BY-NC 4.0). Uçak modelleri: FlightGear, FGMEMBERS ve Flightradar24 fr24-3d-models (GPLv2), CinAir için yeniden boyandı. 3B motor: CesiumJS. Görüntüler kişisel, ticari olmayan kullanım içindir.</p></div>
+    <div class="set"><h3>Kaynaklar</h3><p>Havaalanları ve pistler: OurAirports. Bulutsuz görüntü: EOxCloudless 2025, EOX IT Services GmbH (Copernicus Sentinel-2). Yakın plan: Esri World Imagery. Arazi: Mapzen / AWS Terrain Tiles. Binalar, pistler ve taksi yolları: © OpenStreetMap katkıcıları (ODbL), OpenFreeMap. Çatı geometrisi: earcut (Mapbox, ISC). Gece ışıkları: NASA Black Marble uydu verisi ve OpenStreetMap yol ağı. Temel dünya: NASA Blue Marble. Yağış radarı: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>. Hava durumu: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Canlı uçak trafiği: <a href="https://avioadsb.org" target="_blank" rel="noopener">AvioADSB</a> gönüllü alıcı ağı (CC BY-NC 4.0). Uçak modelleri: FlightGear, FGMEMBERS ve Flightradar24 fr24-3d-models (GPLv2), CinAir için yeniden boyandı. 3B motor: CesiumJS. Görüntüler kişisel, ticari olmayan kullanım içindir.</p></div>
   </div>
 </section>
 
@@ -1119,7 +1120,7 @@ function nightTick(dt,p,agl){
   { let en=20; if (F&&agl<8000) try { en=scene.globe._surface._tilesToRender.reduce((a,t)=>Math.max(a,t.level),0); } catch {} NIGHT.ac+=((en<11?.1:1)-NIGHT.ac)*.6; }   // ayrıntı gelene kadar kaba ışık lekesi gösterme
   NIGHT.d=d; const gl=scene.globe; if (d>.02) { W.clock.currentTime=C.JulianDate.fromDate(new Date(ms)); scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.SUNLIGHT; } else scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.NONE;
   renkAyar(d); for (const I of shown) if (I.layer) I.layer.brightness=lerp(1,.45,d);
-  gl.atmosphereBrightnessShift=-.95*smooth(.3,1,d); gl.atmosphereSaturationShift=-.2*d; gl.showGroundAtmosphere=d<.8; scene.fog.enabled=d<.8; { const k=C.Color.fromCssColorString; scene.backgroundColor=d>.02?C.Color.lerp(k('#2c3d63'),k('#040915'),smooth(.45,.92,d),new C.Color()):k('#071a2b'); } if (sk) { const q=smooth(0,.42,d); sk.atmosphereLightIntensity=lerp(50,10,q); sk.saturationShift=.22*q; }
+  gl.atmosphereBrightnessShift=-.95*smooth(.3,1,d); gl.atmosphereSaturationShift=-.2*d; gl.showGroundAtmosphere=d<.8; scene.fog.enabled=d<.8; { const k=C.Color.fromCssColorString; scene.backgroundColor=d>.02?C.Color.lerp(k('#2c3d63'),k('#040915'),smooth(.45,.92,d),new C.Color()):k('#071a2b'); } if (sk) { const q=smooth(0,.42,d); sk.atmosphereLightIntensity=lerp(50,10,q); sk.saturationShift=.22*q-.75*HV.gok; sk.brightnessShift=-.12*HV.gok; }
   if (d>.92&&live&&!scene.skyBox) { try { scene.skyBox=C.SkyBox.createEarthSkyBox(); } catch {} } if (scene.skyBox) scene.skyBox.show=d>.92;
   for (const I of shown) if (d>.3&&F&&dist(F,I.a)<9e4) lampsOn(I); else if (I.lamps&&d<=.3) { scene.primitives.remove(I.lamps); I.lamps=null; }
   if (F&&F.model&&F.model._u) ambient(F.model); if (KOK.m&&KOK.mhazir) ambient(KOK.m);
@@ -1129,7 +1130,7 @@ function isikKur(){ const b=new C.ImageBasedLighting({imageBasedLightingFactor:n
 /* Cesium'un çevre haritası uçak ilerledikçe durmadan yeniden hesaplanır ve telefonu dondurur; hiçbir modelde açık kalmasın */
 const CEVRESIZ={enabled:false};
 function ambient(m){ const k=lerp(1,.2,NIGHT.d), b=m.imageBasedLighting, s=b&&b.sphericalHarmonicCoefficients; if (s) C.Cartesian3.fromElements(.62*k,.68*k,.8*k,s[0]); else if (b) b.sphericalHarmonicCoefficients=Array.from({length:9},(_,i)=>i?new C.Cartesian3():new C.Cartesian3(.62*k,.68*k,.8*k)); const n=m.getNode('camlar'); if (n) n.show=NIGHT.d>.3; }
-function sunLight(x){ const d=NIGHT.d, al=Math.max(NIGHT.alt,.12), v=d<.05?x.mix(x.U,-1,x.N,.35,x.E,-.45):x.mix(x.mix(x.U,-Math.sin(al),x.N,-Math.cos(al)*Math.cos(NIGHT.az)),1,x.E,-Math.cos(al)*Math.sin(NIGHT.az)); const L=scene.light; L.direction=C.Cartesian3.normalize(c3(d>.8?x.U.map(q=>-q):v),new C.Cartesian3()); L.intensity=d>.8?.5:lerp(2.4,1.9,d*2); L.color=d>.8?lc('mavi'):d>.1?C.Color.fromCssColorString('#ffb27a'):C.Color.WHITE; }
+function sunLight(x){ const d=NIGHT.d, al=Math.max(NIGHT.alt,.12), v=d<.05?x.mix(x.U,-1,x.N,.35,x.E,-.45):x.mix(x.mix(x.U,-Math.sin(al),x.N,-Math.cos(al)*Math.cos(NIGHT.az)),1,x.E,-Math.cos(al)*Math.sin(NIGHT.az)); const L=scene.light; L.direction=C.Cartesian3.normalize(c3(d>.8?x.U.map(q=>-q):v),new C.Cartesian3()); L.intensity=(d>.8?.5:lerp(2.4,1.9,d*2))*HV.isik; L.color=d>.8?lc('mavi'):d>.1?C.Color.fromCssColorString('#ffb27a'):C.Color.WHITE; }
 /* seyrüsefer, çakar ve iniş ışıkları */
 let nav=null; function navLights(x){
   if (!nav) { nav=scene.primitives.add(new C.PointPrimitiveCollection()); const s=new C.NearFarScalar(12,1.5,4000,.55); for (const [c,p] of [['kirmizi',7],['yesil',7],['ak',6],['kirmizi',9],['ak',12],['ak',12],['ak',11],['ak',11]]) nav.add({color:lc(c),pixelSize:p,scaleByDistance:s,outlineColor:lc(c).withAlpha(.25),outlineWidth:5}); }
@@ -1165,8 +1166,9 @@ function sesKur(){
   const rz={f:B('bandpass',600,.55),g:G()}; kay(beyaz).connect(rz.f).connect(rz.g).connect(ana);        // rüzgâr
   const yr={f:B('lowpass',130,.7),g:G()}; kay(kahve).connect(yr.f).connect(yr.g).connect(ana);           // tekerlek yuvarlanması
   const hd={o:O('sawtooth',125),f:B('lowpass',420,2),g:G()}; hd.o.connect(hd.f).connect(hd.g).connect(ana);   // teker hidroliği
+  const yg={f:B('highpass',1400,.4),g:G()}; kay(beyaz).connect(yg.f).connect(yg.g).connect(ana);          // yağmur
   const sr={f:B('bandpass',850,1.3),g:G()}; kay(beyaz).connect(sr.f).connect(sr.g).connect(ana);         // gövde sürtünmesi
-  SES.n={ana,ic,ug,fan,isl,vz,rt,rz,yr,hd,sr,beyaz,kahve,G,B,kay};
+  SES.n={ana,ic,ug,fan,isl,vz,rt,rz,yr,hd,sr,yg,beyaz,kahve,G,B,kay};
 }
 /* kısa sesler: iniş, tak, uyarı, otopilot */
 function sesTek(f,sure,vol,tip='sine',f2){ const S=SES; if (!S.n||S.ac.state!=='running') return; const ac=S.ac, t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(); o.type=tip; o.frequency.setValueAtTime(f,t); if (f2) o.frequency.exponentialRampToValueAtTime(f2,t+sure); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.012); g.gain.setValueAtTime(vol,t+Math.max(.015,sure-.05)); g.gain.linearRampToValueAtTime(0,t+sure); o.connect(g).connect(S.n.ana); o.start(t); o.stop(t+sure+.02); }
@@ -1177,6 +1179,7 @@ function sesOlay(k,x=0){
   else if (k==='tak') { sesPat(320,.18,ic?1.1:.6,.8,0,'lowpass'); sesTek(85,.12,ic?.3:.15,'sine',55); }
   else if (k==='ap1') { sesTek(880,.14,.12); setTimeout(()=>sesTek(1175,.2,.12),130); }
   else if (k==='ap0') { for (let i=0;i<3;i++) setTimeout(()=>{ sesTek(1320,.11,.1,'triangle',980); },i*230); }
+  else if (k==='gok') { sesPat(90,2.6+x*1.5,(ic?.7:1.1)*(.5+.5*x),.6,0,'lowpass'); sesPat(60,3.4,.7,.5,.35,'lowpass'); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }
 function sesKonus(s){ const S=SES; if (!window.speechSynthesis) return; if (S.ses===null) { const v=speechSynthesis.getVoices(); S.ses=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||(v.length?false:null); } if (!S.ses) return; try { const u=new SpeechSynthesisUtterance(s); u.voice=S.ses; u.lang=S.ses.lang; u.rate=1.2; u.pitch=.85; u.volume=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
@@ -1205,6 +1208,7 @@ function sesTick(dt){
   const yer=F.ground&&!F.belly&&F.v>.6&&!P.heli?clamp(F.v/55,0,1):0; T(n.yr.g.gain,yer*(kab?.16:.22)*(alt?1.4:1)*(.75+.5*Math.random()),.05); T(n.yr.f.frequency,80+180*clamp(F.v/80,0,1));
   T(n.sr.g.gain,F.belly&&F.ground&&F.v>.4?1.1*clamp(F.v/45,.2,1):0,.08);
   const hid=F.tk&&F.gp!==F.gc&&!F.paused; T(n.hd.g.gain,hid?(kab?.05:alt?.06:.025):0,.08); if (hid) T(n.hd.o.frequency,118+14*Math.sin(t*2.1),.1);
+  { const h=HV.d, yag=h&&HV.st&&HV.st.enabled&&m!==3?h.y*HV.al:0; T(n.yg.g.gain,yag*(kab?.05+.05*w:.035+.04*w),.5); T(n.yg.f.frequency,kab?900:1500,.4); }
   /* uyarılar */
   if (!ac0||F.over||(F.warp||1)>3) return; const agl=F.alt-F.gs-F.b.ground;
   if (t>S.bip) {
@@ -1849,6 +1853,105 @@ function trTick(dt){
   const J=q1||gece>.6?[]:L.filter(e=>e.h>7900&&e.a.v>150&&e.d>2500).slice(0,6); for (let i=0;i<6;i++) { const p=TRF.iz.get(i), e=J[i]; p.show=!!e; if (!e) continue; const P=UCAK[e.tip], u=[P.len*.45*e.s,1500,9000], b=(m)=>{ const w=m/RE; return v3({lat:e.lat-Math.cos(e.y)*w,lon:e.lon-Math.sin(e.y)*w/Math.cos(e.lat)},visAlt(e.h+e.ya)+hOff(e)); }; p.positions=u.map(b); p.width=clamp(P.span*.55/(pk*Math.max(400,e.d)),1.4,4.5); }
 }
 async function trAl(id){ TRF.yuk=1; try { const q=await trModel(id); if (!trAcik()) return; if (TRF.hav.length>=9) { const i=TRF.hav.findIndex(q=>!q.a); if (i<0) return; scene.primitives.remove(TRF.hav[i].m); TRF.hav.splice(i,1); } scene.primitives.add(q.m); TRF.hav.push(q); } catch (e) { console.warn('trafik',e); await new Promise(r=>setTimeout(r,5000)); } finally { TRF.yuk=0; } }
+/* ---------- hava durumu: bulut, yağmur, kar, sis, fırtına ----------
+   Ayar opt.hava: '0' kapalı, 'gercek' (Open-Meteo, anahtarsız), ya da elle seçilen hava. Yalnız görünüm ve sestir; uçuş hesabını, otopilotu ve inişi etkilemez.
+   Bulut: oyuncuyu izleyen, dünyaya sabitlenmiş desenli birkaç ince kat, tek çizim. Sis, yağmur ve kar: derinliğe bakan tek ekran geçişi; hava açıkken ikisi de kapalıdır. */
+const HV={d:null,F:null,x:0,y:0,la:0,lo:0,t:0,faz:0,sim:0,sil:4,gok:0,isik:1,ic:0,al:1,p:null,st:null,ver:null,vt:-1e9,yuk:0,hata:0,n:null,soy:null,U:null}, HV_N=5, HV_R=15e4, HV_D=256;
+/* b bulut payı, y yağmur, k kar, s sis yoğunluğu (1/m), u sisin üst sınırı, f fırtına, r sarsıntı, tb bulut tabanı (yerden), kal kalınlığı */
+const HV_AC={b:0,y:0,k:0,s:0,u:300,f:0,r:0,tb:1500,kal:500}, HV_TIP={ bulutlu:{b:.55,r:.2,tb:1500,kal:600}, yagmur:{b:.95,y:.7,s:1/7000,u:1200,r:.4,tb:1100,kal:900}, kar:{b:.9,k:.75,s:1/2600,u:1100,r:.25,tb:1000,kal:700}, sis:{b:.35,s:1/420,u:230,tb:1700,kal:400}, firtina:{b:1,y:1,s:1/4200,u:1000,f:1,r:1,tb:900,kal:2200} };
+const HV_AD={bulutlu:'bulutlu',yagmur:'yağmurlu',kar:'karlı',sis:'sisli',firtina:'fırtınalı',acik:'açık'};
+const hvAcik=()=>!!F&&!F.uzay&&live!==false&&opt.hava!=='0'&&!(opt.hava==='gercek'&&window.LOCAL_TILES);
+/* --- gerçek hava --- */
+function hvCevir(c){   // Open-Meteo'nun anlık değerleri -> görünüm
+  const w=c.weather_code, V=c.visibility??3e4, lo=(c.cloud_cover_low??c.cloud_cover??0)/100, mi=(c.cloud_cover_mid??0)/100, hi=(c.cloud_cover_high??0)/100, yg=(c.rain||0)+(c.showers||0), sis=w===45||w===48, kar=w>=71&&w<=77||w===85||w===86, f=w>=95, yagar=yg>0||w>=51&&w<=67||w>=80&&w<=82||f;
+  const b=clamp(Math.max(lo,mi*.9,hi*.4),0,1), r=clamp((c.wind_speed_10m||0)/60,0,.8), o={...HV_AC,b:b<.08?0:b,tb:lo>.2||b<.08?1300:mi>.2?3400:8200,kal:lo>.2?600:mi>.2?500:250,r:Math.max(r,f?.9:b*.25)};
+  if (yagar&&!kar) Object.assign(o,{y:clamp(.25+yg*.22,.25,1),b:Math.max(o.b,.75),tb:Math.min(o.tb,1300),kal:900}); if (kar) Object.assign(o,{k:clamp(.35+(c.snowfall||0)*.5,.35,1),b:Math.max(o.b,.8),tb:Math.min(o.tb,1100),kal:700}); if (f) Object.assign(o,{f:.8,kal:2200});
+  if (sis||V<9000) { o.s=3/clamp(sis?Math.min(V,1500):V,250,9000); o.u=sis?250:1100; }
+  o.ad=f?'firtina':kar?'kar':yagar?'yagmur':sis?'sis':o.b>.3?'bulutlu':'acik'; o.isi=c.temperature_2m; o.ruz=c.wind_speed_10m; o.yon=c.wind_direction_10m; return o;
+}
+async function hvVeri(){
+  const t=performance.now(), v=HV.ver; if (HV.yuk||document.hidden||t<(HV.kota||0)||t-HV.vt<(HV.hata?6e4:HV.soy!==F?2e3:6e4)) return; if (v&&HV.soy===F&&t-HV.vt<9e5&&dist(F,v)<6e4) return; HV.yuk=1; HV.vt=t; const me=F, la=F.lat, lo=wrap(F.lon), ilk=HV.soy!==F;
+  try { const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(la*R2D).toFixed(2)}&longitude=${(lo*R2D).toFixed(2)}&current=temperature_2m,rain,showers,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m`); if (r.status===429) HV.kota=performance.now()+18e5; if (!r.ok) throw 0;   // kota dolduysa yarım saat sorma
+     const j=await r.json(); HV.ver={lat:la,lon:lo,h:hvCevir(j.current)}; HV.hata=0; HV.soy=me; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); hvNot(); }
+  catch { HV.hata=1; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&HV.hata&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); HV.soy=me; hvNot(); } HV.yuk=0;
+}
+function hvYazi(){ const h=HV.ver&&HV.ver.h; if (!h) return HV.hata?'Hava verisi alınamadı, gökyüzü açık':'Hava verisi bekleniyor'; const kt=opt.unit==='kt'; return `Burada hava şu an ${HV_AD[h.ad]}, ${Math.round(h.isi)}°, rüzgâr ${n0(kt?h.ruz/1.852:h.ruz)} ${kt?'knot':'km/sa'}`; }
+function hvNot(){ const e=$('havaNot'); if (e) e.textContent=opt.hava==='gercek'&&F&&!F.uzay?hvYazi()+'.':''; }
+/* --- bulut deseni: kenarları birleşen gürültü, işlemcide de okunur (uçak bulutun içinde mi) --- */
+function hvDesen(){
+  if (HV.n) return HV.n; const N=HV_D, o=new Uint8Array(N*N*4); let s=11; const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  for (let k=0;k<4;k++) { const T=new Float32Array(N*N); for (const [q,a] of k===2?[[16,.5],[32,.3],[64,.2]]:[[4,.42],[8,.27],[16,.16],[32,.1],[64,.05]]) { const G=Float32Array.from({length:q*q},R); for (let y=0;y<N;y++) { const v=y*q/N, j=v|0, fy=v-j, wy=fy*fy*(3-2*fy), j1=(j+1)%q; for (let x=0;x<N;x++) { const u=x*q/N, i=u|0, fx=u-i, wx=fx*fx*(3-2*fx), i1=(i+1)%q; T[y*N+x]+=a*lerp(lerp(G[j*q+i],G[j*q+i1],wx),lerp(G[j1*q+i],G[j1*q+i1],wx),wy); } } }
+    const S=Float32Array.from(T).sort(); for (let i=0;i<N*N;i++) { let a=0, b=N*N; while (a<b) { const m=a+b>>1; if (S[m]<T[i]) a=m+1; else b=m; } o[i*4+k]=a/(N*N)*255; } }   // değerler 0-1'e eşit yayılır: bulut payı ayarla aynı çıkar
+  return HV.n=o;
+}
+const HV_L=[37e3,23e3,5200], hvEsik=b=>1.04-b*1.12;
+function hvYer(x,y){ const N=HV_D, D=hvDesen(), T=(u,v,k)=>{ u=(u-Math.floor(u))*N; v=(v-Math.floor(v))*N; const i=u|0, j=v|0, a=u-i, b=v-j, q=(X,Y)=>D[((Y%N)*N+X%N)*4+k]/255; return lerp(lerp(q(i,j),q(i+1,j),a),lerp(q(i,j+1),q(i+1,j+1),a),b); }; return .6*T(x/HV_L[0],y/HV_L[0],0)+.26*T(y/HV_L[1],x/HV_L[1],1)+.14*T(x/HV_L[2],y/HV_L[2],2); }
+const HV_VS=`in vec3 position3DHigh; in vec3 position3DLow; in float batchId; uniform vec4 u_h; out vec3 v_q; out float v_u;
+void main(){ vec3 q=position3DHigh+position3DLow; float n=u_h.z>0.?q.z:1.-q.z, r=dot(q.xy,q.xy); vec4 p=czm_modelView*vec4(q.xy,n*u_h.y-r/12756274.,1.); v_q=vec3(q.xy,n); v_u=length(p.xyz); gl_Position=czm_projection*p; }`;
+const HV_FS=`in vec3 v_q; in float v_u; uniform vec4 u_h; uniform vec4 u_o; uniform vec4 u_m; uniform vec4 u_g; uniform vec4 u_c; uniform sampler2D u_n;
+void main(){ vec2 p=v_q.xy; vec2 a=p/${HV_L[0].toFixed(1)}+u_o.xy, b=p.yx/${HV_L[1].toFixed(1)}+u_o.zw; float hh=v_q.z;
+  float n=.6*texture(u_n,a).r+.26*texture(u_n,b).g, y=smoothstep(26000.,9000.,v_u); n+=.14*mix(.5,texture(u_n,p/${HV_L[2].toFixed(1)}+u_m.xy).b,y);
+  float e=u_c.w+hh*hh*.17+(1.-smoothstep(0.,.25,hh))*.03, d=smoothstep(e,e+mix(.10,.20,u_h.w),n); if(d<.004) discard;
+  float g=.6*texture(u_n,a+u_g.xy*900./${HV_L[0].toFixed(1)}).r+.26*texture(u_n,b+u_g.yx*900./${HV_L[1].toFixed(1)}).g+.07-n; 
+  float s=clamp(.55+.5*hh-g*1.5,0.,1.); vec3 c=mix(u_c.rgb*mix(.62,.40,u_h.w),u_c.rgb,u_h.z>0.?.35+.65*s:s*.8*(1.-.45*u_h.w)+.12)+vec3(.75,.8,1.)*u_g.w*(.3+.7*n);
+  float al=d*u_g.z*smoothstep(60.,700.,v_u)*(1.-smoothstep(${(HV_R*.55).toFixed(1)},${(HV_R*.97).toFixed(1)},length(p))); out_FragColor=vec4(c,al); }`;
+function hvKur(N){
+  if (HV.p) scene.primitives.remove(HV.p); HV.p=null; HV.kat=N; const P=[], I=[], M=26, S=48; for (let k=0;k<N;k++) { const b=P.length/3; for (let i=0;i<=M;i++) { const r=HV_R*Math.pow(i/M,2.3); for (let j=0;j<S;j++) { const a=j/S*Math.PI*2; P.push(Math.cos(a)*r,Math.sin(a)*r,N>1?k/(N-1):.5); if (i<M) { const q=b+i*S+j, w=b+i*S+(j+1)%S; I.push(q,w,q+S,w,w+S,q+S); } } } }
+  if (!HV.dk||HV.dk.isDestroyed()) { HV.dk=new C.Texture({context:scene.context,source:{arrayBufferView:hvDesen(),width:HV_D,height:HV_D},pixelFormat:C.PixelFormat.RGBA,sampler:new C.Sampler({wrapS:C.TextureWrap.REPEAT,wrapT:C.TextureWrap.REPEAT,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,magnificationFilter:C.TextureMagnificationFilter.LINEAR,maximumAnisotropy:4})}); HV.dk.generateMipmap(); }
+  const g=new C.Geometry({attributes:{position:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.DOUBLE,componentsPerAttribute:3,values:new Float64Array(P)})},indices:new Uint16Array(I),primitiveType:C.PrimitiveType.TRIANGLES,boundingSphere:new C.BoundingSphere(C.Cartesian3.ZERO,HV_R*1.02)}), V=()=>new C.Cartesian4();
+  HV.p=scene.primitives.add(new C.Primitive({asynchronous:false,allowPicking:false,compressVertices:false,shadows:C.ShadowMode.DISABLED,geometryInstances:new C.GeometryInstance({geometry:g}),appearance:new C.Appearance({translucent:true,closed:false,renderState:{depthTest:{enabled:true},depthMask:false,cull:{enabled:false},blending:C.BlendingState.ALPHA_BLEND},vertexShaderSource:HV_VS,fragmentShaderSource:HV_FS})}));
+  HV.U={u_h:V(),u_o:V(),u_m:V(),u_g:V(),u_c:V(),u_n:HV.dk}; HV.p.appearance.uniforms=HV.U;
+}
+/* derinlik ham verilir: czm_windowToEyeCoordinates logaritmik derinliği kendi çevirir */
+/* --- ekran geçişi: sis katmanı, bulutun içi, yağmur, kar --- */
+const HV_EK=`uniform sampler2D colorTexture; uniform sampler2D depthTexture; in vec2 v_textureCoordinates; uniform vec4 u_sis; uniform vec4 u_renk; uniform vec3 u_yuk; uniform vec3 u_ek; uniform vec3 u_yan; uniform vec4 u_yag; uniform vec4 u_hiz;
+float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+/* parçacıklar uçağın gittiği yönü saran bir silindirin üstündedir: silindirde düz akar, ekranda ortadan dışa yayılır */
+float kat(float z,float s,float f,float ro,float n,float D,float len,float w,float yog){ if(ro/s>D) return 0.; float L=u_hiz.y, a=ro*z/s/L+u_hiz.x+n*.37, x=f*n, i=floor(x);
+  a+=hh(vec2(i,n))*17.; float j=floor(a); vec2 c=vec2(i,mod(j,997.)); if(hh(c+n)>yog) return 0.; float ox=(fract(x)-.2-.6*hh(c+3.))*6.2832*ro/n, oy=(fract(a)-.5)*L; float px=ro/s*u_hiz.z; float g=max(w,px*.75); return smoothstep(g,g*.35,abs(ox))*smoothstep(len*.5+px,len*.2,abs(oy))*min(1.,w/g+.15)*smoothstep(9.,5.,abs(z)/s); }
+void main(){ vec4 c=texture(colorTexture,v_textureCoordinates); float dp=texture(depthTexture,v_textureCoordinates).r; vec4 e=czm_windowToEyeCoordinates(gl_FragCoord.xy,min(dp,.99999)); e/=e.w; float D=length(e.xyz); vec3 d=e.xyz/D; if(dp>=.99999) D=5e5;
+  float s=dot(d,u_yuk), t=u_sis.y, y=t>0.?(s>0.?min(D,t/max(s,1e-4)):D):(s<0.?max(0.,D-t/min(s,-1e-4)):0.); float ic=step(u_hiz.w,D);
+  float o=y*u_sis.x+D*u_sis.z, k=(1.-exp(-o))*ic; if(t<=0.&&s>0.&&D>5e4) k=max(k,exp(-s*26.)*clamp(u_sis.x*1500.,0.,1.)*smoothstep(-6000.,-300.,t)*ic);   // sisin üst çizgisi yumuşak
+   vec3 r=c.rgb; r=mix(r,u_renk.rgb*(1.+.10*s),k); r+=vec3(.75,.8,1.)*u_renk.w*(.12+.5*k)*ic;
+  if(u_yag.x+u_yag.y>.001&&ic>.5){ float a=0., z=dot(d,u_ek), sn=sqrt(max(1.-z*z,1e-5)); if(abs(z)/sn>9.) { out_FragColor=vec4(r,c.a); return; } vec3 q=d-u_ek*z; float f=atan(dot(q,cross(u_ek,u_yan)),dot(q,u_yan))/6.2832+.5; float E=u_hiz.w>3.?D:max(D,3.); if(u_yag.x>.001){ a+=kat(z,sn,f,4.,70.,E,u_yag.z,.006,u_yag.x)*.5+kat(z,sn,f,9.,130.,E,u_yag.z,.010,u_yag.x)*.4+kat(z,sn,f,20.,240.,E,u_yag.z,.016,u_yag.x)*.3; r=mix(r,u_renk.rgb*1.25+.09,min(a*.95,.65)); }
+    if(u_yag.y>.001){ a=kat(z,sn,f,3.5,44.,E,u_yag.w,.022,u_yag.y)*.8+kat(z,sn,f,8.,90.,E,u_yag.w,.032,u_yag.y)*.8+kat(z,sn,f,18.,170.,E,u_yag.w,.05,u_yag.y)*.7+kat(z,sn,f,34.,300.,E,u_yag.w,.075,u_yag.y)*.6; r=mix(r,u_renk.rgb*1.1+.10,min(a,.9)); } }
+  out_FragColor=vec4(r,c.a); }`;
+function hvGecis(){
+  const q=HV.G={u_sis:new C.Cartesian4(),u_renk:new C.Cartesian4(),u_yuk:new C.Cartesian3(),u_ek:new C.Cartesian3(),u_yan:new C.Cartesian3(),u_yag:new C.Cartesian4(),u_hiz:new C.Cartesian4()}, u={}; for (const k in q) u[k]=()=>q[k];
+  HV.st=scene.postProcessStages.add(new C.PostProcessStage({name:'cinair_hava',fragmentShader:HV_EK,uniforms:u})); HV.st.enabled=false;
+}
+const hvIcMi=()=>view.mode===1||view.mode===5||view.mode===2||view.mode===8;
+function hvGizle(){ if (HV.p) HV.p.show=false; if (HV.st) HV.st.enabled=false; HV.gok=0; HV.isik=1; HV.ic=0; HV.sim=0; }
+function hvSil(){ hvGizle(); HV.d=null; HV.F=null; if (HV.p) { scene.primitives.remove(HV.p); HV.p=null; } if (HV.st) { scene.postProcessStages.remove(HV.st); HV.st=null; } }   // ana ekranda ve uzayda bellek boşalır
+function hvTick(dt){
+  if (!hvAcik()) { if (HV.d||HV.F) { hvSil(); NIGHT.t=0; } return; } const g=opt.hava==='gercek'; if (g) hvVeri();
+  const H={...HV_AC,...(g?HV.soy===F&&HV.ver&&dist(F,HV.ver)<4e5?HV.ver.h:{}:HV_TIP[opt.hava])}, yeni=HV.F!==F||!HV.d; if (yeni) { HV.F=F; HV.la=F.lat; HV.lo=F.lon; HV.zem=F.gs; }
+  if (yeni) HV.d=g?{...HV_AC}:{...H}; const d=HV.d; { const bos=d.b<.02, k=1-Math.exp(-dt/3.5); for (const a in HV_AC) d[a]=bos&&(a==='tb'||a==='kal')||d.s<1e-6&&a==='u'?H[a]:d[a]+(H[a]-d[a])*k; }
+  /* desen dünyaya bağlıdır: uçağın yer değişimi kadar kayar */
+  const dy=(F.lat-HV.la)*RE, dx=wrap(F.lon-HV.lo)*RE*Math.cos(F.lat); HV.la=F.lat; HV.lo=F.lon; if (!F.paused) HV.t+=dt; HV.x+=dx+(F.paused?0:dt*7); HV.y+=dy; HV.zem+=(Math.max(0,F.gs)-HV.zem)*(1-Math.exp(-dt*Math.max(1,F.eff||1)/25));
+  if (d.b<.01&&d.s<1e-6&&d.y<.01&&d.k<.01) { if (HV.gok||HV.isik<1||HV.p&&HV.p.show) { hvGizle(); NIGHT.t=0; } return; }
+  const x=F.ax, cam=scene.camera, cp=C.Cartographic.fromCartesian(cam.positionWC,undefined,HV.cg||(HV.cg=new C.Cartographic())), ch=(cp?cp.height:F.alt)-hOff(F), tb=HV.zem+d.tb, ust=tb+d.kal, q1=opt.q==='1', kus=view.mode===3, n=NIGHT.d, gb=EF_RENK(n), gun=lerp(1,.055,smooth(.45,.95,n)), alt=1-smooth(tb+d.kal*.3,ust,F.alt);
+  /* gökyüzü ve ışık: kapalı havada gri ve loş */
+  const gok=alt*smooth(.45,.95,d.b), isik=1-.5*gok; HV.al=alt; if (Math.abs(gok-HV.gok)>.02||Math.abs(isik-HV.isik)>.02) NIGHT.t=Math.min(NIGHT.t,.05); HV.gok=gok; HV.isik=isik;
+  /* şimşek */
+  if (!F.paused) { HV.sim*=Math.exp(-dt*6); if (d.f>.3&&(HV.sil-=dt)<0) { HV.sil=5+Math.random()*13; if (F.alt<ust+4e3) { HV.sim=(AZHAREKET.matches?.12:.55)*(.5+Math.random()*.5); setTimeout(()=>{ if (F&&HV.d&&!F.paused&&(F.eff||1)<4) sesOlay('gok',Math.random()); },700+Math.random()*3200); } } }
+  /* bulut katı */
+  const N=q1?3:HV_N; if (d.b>.015) { if (!HV.p||HV.kat!==N) { try { hvKur(N); } catch (e) { console.warn('bulut',e); HV.kat=N; } } }
+  if (HV.p) { const p=HV.p, U=HV.U, o=v3(F,tb+hOff(F)), us=ch>tb+d.kal*.5; p.show=d.b>.015; p.modelMatrix=new C.Matrix4(x.E[0],x.N[0],x.U[0],o.x, x.E[1],x.N[1],x.U[1],o.y, x.E[2],x.N[2],x.U[2],o.z, 0,0,0,1);
+    const f=v=>v-Math.floor(v), L=scene.light.direction, S=[-(L.x*x.E[0]+L.y*x.E[1]+L.z*x.E[2]),-(L.x*x.N[0]+L.y*x.N[1]+L.z*x.N[2])], sl=Math.hypot(...S)||1; Object.assign(U.u_o,{x:f(HV.x/HV_L[0]),y:f(HV.y/HV_L[0]),z:f(HV.y/HV_L[1]),w:f(HV.x/HV_L[1])}); U.u_m.x=f(HV.x/HV_L[2]); U.u_m.y=f(HV.y/HV_L[2]);
+    U.u_h.x=tb; U.u_h.y=d.kal; U.u_h.z=us?1:-1; U.u_h.w=smooth(.6,1,d.b); U.u_g.x=S[0]/sl; U.u_g.y=S[1]/sl; U.u_g.z=(N===3?.75:.62)*(kus&&F.alt<ust?.22:1)*smooth(.01,.08,d.b); U.u_g.w=HV.sim*.8; const kp=us?1:lerp(1,.80,U.u_h.w); U.u_c.x=.97*gun*gb[0]*kp; U.u_c.y=.975*gun*gb[1]*kp; U.u_c.z=(.99*gb[2]+.25*smooth(.6,.95,n))*gun*kp; U.u_c.w=hvEsik(d.b); }
+  /* uçak bulutun içinde mi */
+  let ic=0; if (d.b>.05&&ch>tb-60&&ch<ust+60) { const hh=clamp((ch-tb)/d.kal,0,1), e=hvEsik(d.b)+hh*hh*.17; ic=smooth(e,e+.14,hvYer(HV.x,HV.y))*smooth(tb-60,tb+80,ch)*(1-smooth(ust-80,ust+60,ch)); } HV.ic+=(ic-HV.ic)*(1-Math.exp(-dt*2.5)); if (kus) HV.ic=0;
+  /* sis ve yağış geçişi */
+  const yk=smooth(0,1,alt)*(kus?0:1), ya=d.y*yk, kr=d.k*yk, gerek=d.s>1e-6||ya>.01||kr>.01||HV.ic>.01||HV.sim>.02; if (!gerek) { if (HV.st) HV.st.enabled=false; return; } if (!HV.st) hvGecis(); HV.st.enabled=true;
+  const G=HV.G, R=cam.rightWC, Y=cam.upWC, D=cam.directionWC, goz=(a,c)=>{ c.x=a[0]*R.x+a[1]*R.y+a[2]*R.z; c.y=a[0]*Y.x+a[1]*Y.y+a[2]*Y.z; c.z=-(a[0]*D.x+a[1]*D.y+a[2]*D.z); }; goz(x.U,G.u_yuk);
+  G.u_sis.x=d.s*(kus?.12:1); G.u_sis.y=(HV.zem+d.u)-ch; if (Math.abs(G.u_sis.y)<1) G.u_sis.y=1; G.u_sis.z=HV.ic/150; const fk=lerp(.86,.66,gok)*gun; G.u_renk.x=fk*gb[0]; G.u_renk.y=fk*1.02*gb[1]; G.u_renk.z=fk*(1.05*gb[2]+.3*smooth(.6,.95,n)); G.u_renk.w=HV.sim;
+  /* parçacık ekseni: yağışın uçağa göre geldiği yön */
+  const dus=ya>=kr?9:1.6, hz=F.ground&&F.v<1?0:F.v, a=norm3(x.mix(x.f,hz+.01,x.U,dus,x.E,1.2)), V=Math.hypot(hz,dus), Lc=clamp(V*.09,1.1,9); goz(a,G.u_ek); goz(norm3(cross3(a,Math.abs(dot3(a,x.U))>.9?x.N:x.U)),G.u_yan); if (!F.paused) HV.faz=(HV.faz+V*dt/Lc)%997;
+  G.u_hiz.x=HV.faz; G.u_hiz.y=Lc; G.u_hiz.z=2*Math.tan(cam.frustum.fovy/2)/Math.max(200,scene.drawingBufferHeight); G.u_hiz.w=hvIcMi()?45:0; G.u_yag.x=ya*.62; G.u_yag.y=kr*.6; G.u_yag.z=clamp(V*.022,.22,3.6); G.u_yag.w=clamp(V*.012,.05,2);
+}
+/* bulutta ve fırtınada hafif sarsıntı: yalnız görüntü */
+function hvSars(x){ const d=HV.d; if (!d||!F||F.ground||F.paused||opt.canli==='0'||AZHAREKET.matches) return x; const k=(d.r*HV.al*.5+HV.ic*.6)*smooth(20,250,F.alt-F.gs); if (k<.01) return x; const t=HV.t, a=.011*k*(Math.sin(t*2.1)+.6*Math.sin(t*3.7+1)+.4*Math.sin(t*6.3+2)), b=.005*k*(Math.sin(t*1.7+4)+.6*Math.sin(t*4.1)); return axes(F.lat,F.lon,F.hdg,F.pit+b,F.roll+a); }
 /* ---------- 3B yolcu kabini (Blender ile hazırlandı, bizim tasarım) ----------
    Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.
    Model yalnız kabine girince indirilir, çıkınca bellekten silinir. Eksen: +x sol, +y yukarı, +z burun; başlangıç gövdenin ortasında, tabanda. */
@@ -1924,7 +2027,7 @@ function kbTick(){   // kamera yerleştikten sonra
   const su=[-D3(x.r),D3(x.u)*lerp(1,.22,ak),D3(x.f)], sl=Math.hypot(...su)||1; S.setUniform('u_s',V3(...su.map(q=>q/sl)));   // akşam ışığı kabini boydan geçsin diye alçaltılır
   S.setUniform('u_g',mix3([.98,.97,.95],[.52,.36,.30],[.016,.024,.045])); S.setUniform('u_l',mix3([.60,.57,.52],[.62,.50,.39],[.80,.60,.42]));
   kbeTick(S);
-  const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q));
+  const q=lerp(1,1.15,ak)*(1-ge); S.setUniform('u_gc',new C.Cartesian4(1,lerp(.95,.60,ak),lerp(.86,.27,ak),d>.8?0:q*(1-HV.gok)));
 }
 /* ---------- uçuş efektleri: motor izi, teker dumanı, gövde yansıması ----------
    Motor izi: uçağa bağlı, kameraya dönük ince şeritler; soğuk ve yüksek havada belirir. Teker dumanı: değme anında yerde kalan yumuşak bulutçuklar. "Akıcı" kalitede ikisi de kapalı. */
@@ -2105,7 +2208,7 @@ async function uzBasla(){
   UZ.ms=Date.now(); const q=issAt(UZ.ms), p=yerNokta(q.r); uzAnaKapat();
   F={uzay:1,P:ISSP,b:{ground:0,parts:[]},from:null,to:null,lat:p.lat,lon:p.lon,hdg:0,roll:0,pit:0,gam:0,alt:p.h,gs:0,v:q.hiz,ground:false,auto:true,thr:0,phase:'nav',warp:1,eff:1,paused:false,over:false,t:0,dist:0,total:0,vs:0,model:null,tk:false,gp:0,gc:0};
   Object.assign(view,{mode:0,yaw:uzYaw(q.r,q.v),pitch:0,zoom:1,idle:0}); home.spin=false; MM.z=0; warpMenu(false); viewMenu(false); NIGHT.d=.1; uzSahne(true); UZ.ev=null; UZ.ab=0;
-  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.add('uzay'); $('card').hidden=true; homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); W.resize();
+  hvSil(); document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.add('uzay'); $('card').hidden=true; homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); W.resize();
   $('pF').textContent='ISS'; $('pT').textContent=''; scene.globe.tileCacheSize=DOKUNMA?(Math.min(screen.width,screen.height)>=700?400:320):opt.q==='1'?300:700; ekKontrol(); paintHud(); snd();
   toast(UZ.taze?'İstasyon şu an gerçekten burada':'Güncel yörünge verisi alınamadı, konum yaklaşık',4500);
   try { const me=F, sh=uzShader(), m=await C.Model.fromGltfAsync({url:veri,basePath:'uzay/iss/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:true,environmentMapOptions:{enabled:false}}); m._uz=sh; if (F===me) F.model=scene.primitives.add(m); } catch (e) { console.error(e); toast('İstasyonun modeli yüklenemedi',4000); }
@@ -2287,7 +2390,7 @@ function elevAt(p,z=9){
 }
 
 /* ---------- durum ---------- */
-const opt = Object.assign({img:'oto',unit:'m',tod:'gun',bina:'1',lab:'1',trf:'2',snd:'1',inv:'0',q:'2',ctl:'dok',kisik:'1',canli:'1'}, store.get('opt',{})); if (!opt.v2) { opt.v2=1; opt.q='2'; delete opt.logo; } if (!opt.v3) { opt.v3=1; opt.snd='1'; }
+const opt = Object.assign({img:'oto',unit:'m',tod:'gun',bina:'1',lab:'1',trf:'2',snd:'1',hava:'gercek',inv:'0',q:'2',ctl:'dok',kisik:'1',canli:'1'}, store.get('opt',{})); if (!opt.v2) { opt.v2=1; opt.q='2'; delete opt.logo; } if (!opt.v3) { opt.v3=1; opt.snd='1'; }
 /* çökme koruması: sayfa ekrandayken kapanırsa (ör. iPad belleği dolarsa) bir sonraki açılış hafif kalitede olur */
 const COKTU=(()=>{ let v=null; try { v=localStorage.getItem('ufuk.acik'); } catch {}
   const yaz=on=>{ try { on?localStorage.setItem('ufuk.acik','1'):localStorage.removeItem('ufuk.acik'); } catch {} };
@@ -2754,7 +2857,7 @@ function tick(){
     for (let i=0;i<n&&F===me&&!F.over;i++) step(T/n);
     if (F===me&&!F.over) ucusTick(dt);
   }
-  place(dt); camera(dt); trTick(dt); efTick(dt); blend(F.alt-F.gs); nightTick(dt,F,F.alt-F.gs); navLights(F.ax); guideTick(); binaTick(dt); if (NIGHT.d>.3) papiTick(); sesTick(dt);
+  place(dt); camera(dt); hvTick(dt); trTick(dt); efTick(dt); blend(F.alt-F.gs); nightTick(dt,F,F.alt-F.gs); navLights(F.ax); guideTick(); binaTick(dt); if (NIGHT.d>.3) papiTick(); sesTick(dt);
   if ((hudT-=dt)<0) { hudT=.12; hud(); } if ((nearT-=dt)<0) { nearT=1.2; nearby(); } if ((miniT-=dt)<0) { miniT=MM.z>3?.2:.4; mini(); }
 }
 const A3={};                                     // yeniden kullanılan vektörler
@@ -2765,7 +2868,7 @@ function axes(lat,lon,hdg,pit,roll){
 }
 const c3=a=>new C.Cartesian3(a[0],a[1],a[2]);
 function place(dt){
-  const x=axes(F.lat,F.lon,F.hdg,F.pit,F.roll), o=v3(F,visAlt(F.alt)+hOff(F)+.08); F.ax=x; F.pos=o;
+  const x=hvSars(axes(F.lat,F.lon,F.hdg,F.pit,F.roll)), o=v3(F,visAlt(F.alt)+hOff(F)+.08); F.ax=x; F.pos=o;
   sunLight(x);
   const m=F.model; if (!m) return;
   m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1);
@@ -2894,7 +2997,7 @@ function tekerBoya(){ const b=$('bTeker'); if (!F||!F.tk) { b.hidden=true; retur
   b.classList.toggle('uyar',!F.auto&&!F.ground&&F.gp<1&&!F.gc&&F.alt-F.gs-F.b.ground<300&&F.vs<-.8); }
 function karinBitti(){ F.over=true; F.v=0; card('Gövde üstü indin','Tekerlekleri açmayı unuttun. Piste yaklaşırken Teker düğmesine bas, yeşil yanınca inebilirsin.',[],[['Yeniden yaklaş',()=>{ const s=4000, q=dest(F,F.hdg+Math.PI,s); Object.assign(F,{over:false,belly:false,ground:false,landed:false,lat:q.lat,lon:q.lon,gam:-3*D2R,roll:0,pit:0,v:F.P.vr*1.3,thr:.15,gp:1,gc:1,auto:false,phase:'nav',told:0,still:0,uyT:0}); F.alt=F.gs+F.b.ground+s*.0524; F.vs=F.v*Math.sin(F.gam); view.hdg=F.hdg; paintHud(); paintThr(); }],['Ana ekran',goHome]]); }
 function crash(){ F.over=true; card('Yere çarptın','Biraz yukarıdan devam edebilir ya da baştan başlayabilirsin.',[],[['600 m yukarıdan devam et',()=>{ F.over=false; F.alt=F.gs+600; F.gam=0; F.roll=0; F.v=Math.max(F.v,F.P.vr*1.4); F.thr=.5; F.auto=true; F.phase='nav'; setPlan(); paintHud(); }],['Ana ekran',goHome]]); }
-function goHome(){ if (F&&F.uzay) uzBitir(); else if (F) ucusSil(); if (F&&F.model) scene.primitives.remove(F.model); F=null; applyImg(true); kGoster(false); kbSil(); kbPerde(false); efSil(); trSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
+function goHome(){ if (F&&F.uzay) uzBitir(); else if (F) ucusSil(); if (F&&F.model) scene.primitives.remove(F.model); F=null; applyImg(true); kGoster(false); kbSil(); kbPerde(false); efSil(); hvSil(); trSil(); ekKontrol(); if (guide) guide.removeAll(); NIGHT.t=0; $('hud').hidden=true; $('card').hidden=true; $('home').hidden=false; document.body.classList.add('home'); homePts.show=true; scene.globe.tileCacheSize=240; paintHome(); homeView(true); snd(); }
 function menu(){ if (F.uzay) return uzMenu(); if (F.over) { card('Uçuş bitti',F.to?F.to.name:'',[],[['Ana ekran',goHome],['Etrafa bakmaya devam',()=>{}]]); return; } F.paused=true; hudT=0; card('Mola',F.to?`${F.from.code} → ${F.to.code}, ${F.P.name}`:`Serbest uçuş, ${F.P.name}`,[],[['Uçuşa dön',()=>{F.paused=false;}],['Ayarlar',()=>openSheet('settings')],['Uçuşu bitir',goHome]]); }
 
 /* ---------- ses ---------- */
@@ -2925,9 +3028,9 @@ function results(){
   else if (!L.length) head='<p>Eşleşen havaalanı yok. Kodla ya da İngilizce şehir adıyla dene.</p>';
   box.innerHTML=head+L.map(a=>`<button data-i="${a.i}"><b class="${a.code.length>4?'l':''}">${esc(a.code)}</b><span>${esc(cityOf(a))}<small>${esc(a.name)}, ${esc(country(a.cc))}. ${TYPE[a.t]}${a.rw?', '+n0(a.rw.len)+' m pist':''}</small></span></button>`).join(''); box.scrollTop=0;
 }
-const SETS={sTod:'tod',tod:'tod',sImg:'img',sUnit:'unit',sLab:'lab',sTrf:'trf',sSnd:'snd',sInv:'inv',sBina:'bina',sQ:'q',sCtl:'ctl',sCanli:'canli'};
+const SETS={sTod:'tod',tod:'tod',sImg:'img',sUnit:'unit',sLab:'lab',sTrf:'trf',sHava:'hava',sSnd:'snd',sInv:'inv',sBina:'bina',sQ:'q',sCtl:'ctl',sCanli:'canli'};
 const NOTE={oto:'Yüksekte bulutsuz 2025 uydu mozaiği, yere yaklaşınca en keskin hava fotoğrafı.',s2:'Her yerde bulutsuz, 2025 çekimleri. Yere yakınken bulanıklaşır, çünkü bir piksel 10 metredir.',esri:'Her yükseklikte en ayrıntılı görüntü. Çekim tarihi bölgeye göre değişir, bazı yerlerde bulut kalmış olabilir.',google:'Google Earth\'teki 3B binalar ve ağaçlar. Anahtar gerekir.'};
-function paintSet(){ for (const id in SETS) document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(opt[SETS[id]]))); $('imgNote').textContent=NOTE[opt.img]; $('tok').value=store.get('tok',''); $('imgBox').hidden=$('tokBox').hidden=$('binaBox').hidden=live===false; }
+function paintSet(){ hvNot(); for (const id in SETS) document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(opt[SETS[id]]))); $('imgNote').textContent=NOTE[opt.img]; $('tok').value=store.get('tok',''); $('imgBox').hidden=$('tokBox').hidden=$('binaBox').hidden=live===false; }
 
 /* ---------- olaylar ---------- */
 $('bFrom').onclick=()=>openSearch('from'); $('bTo').onclick=()=>openSearch('to');
@@ -2951,7 +3054,7 @@ stKur(); $('hLogo').innerHTML=logoSvg(CIN.mark,CIN.mb,CIN.col)+logoSvg(CIN.yazi,
 $('startMode').onclick=e=>{ const v=e.target.dataset.v; if (v) { sel.mode=v; store.set('mode',v); paintHome(); } };
 $('devam').onclick=devamEt;
 $('fly').onclick=()=>{ if (sel.plane.uzay) return uzBasla(); if (!sel.from) return openSearch('from'); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); startFlight(sel.from,sel.to,sel.plane,sel.mode); };
-for (const id in SETS) $(id).onclick=e=>{ const v=e.target.dataset.v; if (!v) return; const k=SETS[id]; opt[k]=v; if (k==='img') { if (v==='google'&&!store.get('tok','')) { paintSet(); $('tok').focus(); opt.img='oto'; return; } applyImg(); } store.set('opt',opt); if (k==='q'&&W) quality(); if (k==='tod') NIGHT.t=0; if (k==='snd') snd(); if (k==='ctl') { if (v==='egim') egimIste(); else egimKapat(); } if (k==='lab') nearT=0; paintSet(); homeInfo(); };
+for (const id in SETS) $(id).onclick=e=>{ const v=e.target.dataset.v; if (!v) return; const k=SETS[id]; opt[k]=v; if (k==='img') { if (v==='google'&&!store.get('tok','')) { paintSet(); $('tok').focus(); opt.img='oto'; return; } applyImg(); } store.set('opt',opt); if (k==='q'&&W) quality(); if (k==='tod') NIGHT.t=0; if (k==='hava') { NIGHT.t=0; HV.soy=null; hvNot(); } if (k==='snd') snd(); if (k==='ctl') { if (v==='egim') egimIste(); else egimKapat(); } if (k==='lab') nearT=0; paintSet(); homeInfo(); };
 $('tokSave').onclick=()=>{ const t=$('tok').value.trim(); store.set('tok',t); if (gTiles) { scene.primitives.remove(gTiles); gTiles=null; } opt.img=t?'google':'oto'; store.set('opt',opt); paintSet(); applyImg(); };
 const apTus=()=>{ const a=F.auto; setAuto(!F.auto); if (F.auto!==a) sesOlay(F.auto?'ap1':'ap0'); }; $('bAuto').onclick=apTus; $('bTeker').onclick=teker; $('bView').onclick=()=>viewMenu($('views').hidden); $('views').onclick=e=>{ const v=e.target.dataset.v; if (v!==undefined) setView(+v); }; $('bWarp').onclick=()=>warpMenu($('warps').hidden); $('warps').onclick=e=>{ const w=+e.target.dataset.w; if (w) setWarp(w); };
 $('mIn').onclick=()=>miniZoom(1); $('mOut').onclick=()=>miniZoom(-1); $('mini').addEventListener('wheel',e=>{ e.preventDefault(); miniZoom(-e.deltaY*.004); },{passive:false});

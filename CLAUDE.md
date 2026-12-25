@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + hava.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -121,6 +121,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kabin.js` | 3B yolcu kabini: koltuktan pencere bakışı ve koridor görünümü (§7.9) |
 | `radar.js` | Uçaktaki ekranlarda gerçek yağış radarı ve canlı uçak trafiği (§7.10) |
 | `trafik.js` | Hava trafiği: radardaki gerçek uçaklar gökyüzünde (§7.11) |
+| `hava.js` | Hava durumu: bulut, yağmur, kar, sis, fırtına; gerçek hava verisi (§7.12) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -324,6 +325,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Tip, ICAO kodundan `TR_TIP` ile seçilir; ilk uyan satır geçerlidir. Kuyruk renkleri rastgeledir, havayolu boyası ya da logosu koyma.
 - Modeller: `node araclar/ucak/trafik.mjs` → `u/t_<id>.glb` (2–4,6 bin üçgen, dokusuz, hepsi 0,6 MB). Uçak modelleri değişirse yeniden çalıştır.
 
+### 7.12 Hava durumu (`hava.js`)
+- Ayar `opt.hava`: `'0'` kapalı (eski bulutsuz hal, aynen), `'gercek'` (varsayılan), ya da elle `bulutlu`, `yagmur`, `kar`, `sis`, `firtina` (`HV_TIP`). Yalnız görüntü ve sestir; `step()` ve otopilot havadan etkilenmez, böyle kalsın.
+- **Gerçek hava:** Open-Meteo (`api.open-meteo.com`, anahtarsız, CC BY 4.0, yalnız ticari olmayan kullanım; günde 10.000 istek). 60 km'de ya da 15 dakikada bir sorulur. `hvCevir` yanıtı görünüme çevirir. Gelmezse gökyüzü açık kalır; kota dolunca (429) yarım saat sorulmaz. Bulut ortamının ortak adresinde kota çoğu zaman doludur, orada gerçek yanıt görülemeyebilir. Ticari olursa bu kaynak da değişmeli.
+- **Bulut:** oyuncuyu izleyen, dünyaya sabit desenli 5 ince kat (Akıcı'da 3), tek çizim, 256'lık tek doku. Aynı desen işlemcide de okunur (`hvYer`): uçak bulutun içindeyse görüntü beyazlar.
+- **Sis, yağmur, kar:** tek ekran geçişi (`PostProcessStage`), gerekmedikçe kapalıdır. Derinliği ham okur: `czm_windowToEyeCoordinates` logaritmik derinliği kendi çevirir, `czm_readDepth` ile iki kez çevrilirse uçak da sise gömülür. Kokpit ve kabinde 45 m'den yakına uygulanmaz (`u_hiz.w`), içeri yağmaz.
+- `HV.gok` ve `HV.isik` gökyüzünü soldurur, güneşi kısar (`nightTick`, `sunLight`, `kabin.js`). Kapatınca, ana ekranda ve uzayda `hvSil()` her şeyi bellekten siler.
+- Sarsıntı (`hvSars`) yalnız çizilen duruşu oynatır; "canlı kamera" kapalıysa ya da cihazda "hareketi azalt" açıksa yoktur.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -353,6 +362,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t113.py [id,id]` | Donma: bütün uçaklarda kokpit ve kabinde uçarken yeni çizim yüzeyi ve çevre haritası hesabı yok | `sorunsuz 26` |
 | `t114.py akis\|bak [uçak]` | Radar ekranları ve öne bakan teker kamerası; `bak` → `rd_<uçak>.png` (`GERCEK=<klasör>` önceden indirilmiş gerçek veriyle) | akis: `sorunsuz 23` |
 | `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 19` |
+| `t116.py akis\|bak [gece]` | Hava durumu; `bak` → `hv_bak.png` / `hv_gece.png` kolajı | akis: `sorunsuz 16` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
