@@ -5,10 +5,11 @@ const V2={sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]
 let omtTpl=null;
 const omt=()=>omtTpl||(omtTpl=fetch('https://tiles.openfreemap.org/planet').then(r=>{ if (!r.ok) throw new Error('osm'); return r.json(); }).then(j=>j.tiles[0]).catch(e=>{ omtTpl=null; throw e; }));
 async function osmRaw(a){                         // merkezden başlayıp pist/taksi yolu olan karolara yayıl
-  const U=await omt(), z=14, n=2**z, fx=(a.lon/Math.PI+1)/2*n, fy=mercY(a.lat)*n, X=Math.floor(fx), Y=Math.floor(fy), seen=new Set(), out=[];
+  const U=await omt(), z=14, n=2**z, fx=(a.lon/Math.PI+1)/2*n, fy=mercY(a.lat)*n, X=Math.floor(fx), Y=Math.floor(fy), seen=new Set(), out=[]; out.bina=[];
   const one=async(x,y)=>{ const r=await fetch(U.replace('{z}',z).replace('{x}',((x%n)+n)%n).replace('{y}',y)); if (r.status===404||r.status===204) return false; if (!r.ok) throw new Error('osm '+r.status); const b=await r.arrayBuffer(); if (!b.byteLength) return false; const L=mvtLayer(b,'aeroway'); if (!L) return false; let any=false;
     const pt=([u,v])=>toM(a,{lon:((x+u/L.extent)/n*2-1)*Math.PI,lat:mercLat((y+v/L.extent)/n)});
     for (const f of L.features) { const c=f.props.class; if (f.type===2) { for (const g of f.geom) for (const s of clipLine(g,L.extent)) if (s.length>1) out.push({c,t:2,ref:f.props.ref||'',p:s.map(pt)}); if (c==='runway'||c==='taxiway') any=true; } else if (f.type===3) { for (const g of f.geom) out.push({c,t:3,ref:f.props.ref||'',p:g.map(pt)}); if (c==='runway'||c==='apron'||c==='taxiway') any=true; } else out.push({c,t:1,ref:f.props.ref||'',p:f.geom.flat().map(pt)}); }
+    if (L.features.some(f=>f.props.class==='gate'||f.props.class==='apron')) { const Q=mvtLayer(b,'building'); if (Q) for (const f of Q.features) if (f.type===3) for (const g of f.geom) { const p=g.map(pt); let s=0; for (let i=1;i<p.length;i++) s+=V2.cr(p[i-1],p[i]); if (Math.abs(s)>300) out.bina.push(p); } }   // terminal duvarları: park eden uçaklar için (meydan.js)
     return any; };
   let q=[]; const add=(x,y)=>{ const k=x+'/'+y; if (!seen.has(k)&&seen.size<42&&Math.hypot(x+.5-fx,y+.5-fy)*40075016*Math.cos(a.lat)/n<7500) { seen.add(k); q.push([x,y]); } };
   const ox=fx-X<.5?-1:1, oy=fy-Y<.5?-1:1; add(X,Y); add(X+ox,Y); add(X,Y+oy); add(X+ox,Y+oy);
@@ -118,16 +119,18 @@ function apBuild(a,raw){
 function apInfo(a){
   const h=APT.get(a); if (h) return h; const j=(async()=>{ let r=null; if (live!==false&&a.t!=='B') for (let k=0;k<2&&!r;k++) { try { r=apBuild(a,await osmRaw(a)); } catch (e) { if (!k) await new Promise(q=>setTimeout(q,500)); } } r=r||apFallback(a); if (typeof apGround==='function') await apGround(r); j.info=r; return r; })(); APT.set(a,j); return j;
 }
+/* üstünde uçak olmayan park yerleri (meydan.js); hepsi doluysa hepsi */
+const bosYer=I=>{ const b=I.stands.filter(s=>!s.dolu); return b.length?b:I.stands; };
 /* inişten sonra: ilk uygun çıkış ve park yeri. al: pist başından metre, sgn: A→B yönünde +1 */
 function taxiIn(I,r,sgn,al,v,R){
   if (!I.G||!I.stands.length) return null; const ri=I.rws.indexOf(r), {N,E}=I.G, dir=sgn>0?r.u:V2.add([0,0],r.u,-1), vx=8, min=al+Math.max(60,(v*v-vx*vx)/(2*2.5)), pos=n=>{ const t=V2.dot(V2.sub(N[n].p,r.A),r.u); return sgn>0?t:r.len-t; };
-  const ex=N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)).map(i=>[pos(i),i]).filter(x=>x[0]>min).sort((x,y)=>x[0]-y[0]).slice(0,6); const sk=new Map(I.stands.map(s=>[s.n,s])); let best=null;
+  const ex=N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)).map(i=>[pos(i),i]).filter(x=>x[0]>min).sort((x,y)=>x[0]-y[0]).slice(0,6); const sk=new Map(bosYer(I).map(s=>[s.n,s])); let best=null;
   for (const [p,n] of ex) { const g=(b,c,e)=>e.r<0&&sk.has(b)&&sk.get(b).k<1.6; g.max=7; let d=taxiPath(I.G,n,g,dir,-9); if (!d.length) { const g2=(b,c,e)=>e.r<0&&sk.has(b); d=taxiPath(I.G,n,g2,dir,-9); } for (const q of d) { const c=q.cost+(p-min)*.8+(q.cost<260?400:0)+sk.get(q.end).k*150; if (!best||c<best.c) best={c,n,p,q,st:sk.get(q.end)}; } }
   if (!best) return null; const at=V2.add(r.A,r.u,sgn>0?al:r.len-al); return {exit:best.p,stand:best.st,make:from=>smoothPath([from,...best.q.path.map(i=>N[i].p)],R,11,0)};
 }
 /* bütün çıkışlar geride kaldıysa: pistte dönüp en yakın çıkışa git */
 function taxiBack(I,r,sgn,al,R){
-  if (!I.G||!I.stands.length) return null; const ri=I.rws.indexOf(r), {N,E}=I.G, f=sgn>0?r.u:[-r.u[0],-r.u[1]], o=sgn>0?r.A:r.B, pos=n=>V2.dot(V2.sub(N[n].p,o),f), sk=new Map(I.stands.map(s=>[s.n,s]));
+  if (!I.G||!I.stands.length) return null; const ri=I.rws.indexOf(r), {N,E}=I.G, f=sgn>0?r.u:[-r.u[0],-r.u[1]], o=sgn>0?r.A:r.B, pos=n=>V2.dot(V2.sub(N[n].p,o),f), sk=new Map(bosYer(I).map(s=>[s.n,s]));
   const ex=N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)).sort((x,y)=>Math.abs(pos(x)-al)-Math.abs(pos(y)-al)).slice(0,5); let best=null;
   for (const n of ex) { const p=pos(n), d=p<al?[-f[0],-f[1]]:f, g=(b,c,e)=>e.r<0&&sk.has(b); g.max=4; for (const q of taxiPath(I.G,n,g,d,-9)) { const c=q.cost+Math.abs(p-al); if (!best||c<best.c) best={c,p,q,st:sk.get(q.end)}; } }
   if (!best) return null; return {exit:al,stand:best.st,make:from=>smoothPath([from,...(best.p<al?[V2.add(from,f,6)]:[]),...best.q.path.map(i=>N[i].p)],R,11,0)};
@@ -135,7 +138,7 @@ function taxiBack(I,r,sgn,al,R){
 /* kalkışta: park yerinden pist başına */
 function taxiOut(I,r,sgn,R,from){
   if (!I.G) return null; const ri=I.rws.indexOf(r), {N,E}=I.G, pos=n=>{ const t=V2.dot(V2.sub(N[n].p,r.A),r.u); return sgn>0?t:r.len-t; }, lim=Math.min(r.len*.3,700), ent=new Set(N.map((n,i)=>i).filter(i=>N[i].e.some(k=>E[k].r===ri)&&N[i].e.some(k=>E[k].r<0)&&pos(i)<lim)); if (!ent.size) return null;
-  let res=null; const goal=(b,c,e)=>ent.has(b)&&e.r<0; goal.max=4; const score=q=>q.cost+pos(q.end)*2.2; let S=from!==undefined?[{n:from,k:0}]:I.stands.slice().sort((x,y)=>x.k-y.k); if (from===undefined) { const k0=S.length?S[0].k:0; S=S.filter(s=>s.k<=k0+.6); for (let i=S.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [S[i],S[j]]=[S[j],S[i]]; } S=S.slice(0,10); }
+  let res=null; const goal=(b,c,e)=>ent.has(b)&&e.r<0; goal.max=4; const score=q=>q.cost+pos(q.end)*2.2; let S=from!==undefined?[{n:from,k:0}]:bosYer(I).slice().sort((x,y)=>x.k-y.k); if (from===undefined) { const k0=S.length?S[0].k:0; S=S.filter(s=>s.k<=k0+.6); for (let i=S.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [S[i],S[j]]=[S[j],S[i]]; } S=S.slice(0,10); }
   const c=[]; for (const s of S) for (const q of taxiPath(I.G,s.n,goal,null,-9)) c.push([score(q)+(q.cost<350?900:0),q,s]); c.sort((x,y)=>x[0]-y[0]); if (!c.length) return null; res=from===undefined?c[Math.random()*Math.min(3,c.length)|0]:c[0];
   const [,q,s]=res, d=sgn>0?r.u:[-r.u[0],-r.u[1]], o=sgn>0?r.A:r.B, e=pos(q.end), line=e+Math.max(70,R*2.2); return {stand:s,path:smoothPath([...q.path.map(i=>N[i].p),V2.add(o,d,line)],R,11,0),line};
 }

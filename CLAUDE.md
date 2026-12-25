@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -122,6 +122,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kabin.js` | 3B yolcu kabini: koltuktan pencere bakışı ve koridor görünümü (§7.9) |
 | `radar.js` | Uçaktaki ekranlarda gerçek yağış radarı ve canlı uçak trafiği (§7.10) |
 | `trafik.js` | Hava trafiği: radardaki gerçek uçaklar gökyüzünde (§7.11) |
+| `meydan.js` | Canlı havaalanı: park eden uçaklar, yer araçları, kalkan ve inen uçaklar (§7.15) |
 | `hava.js` | Hava durumu: bulut, yağmur, kar, sis, fırtına; gerçek hava verisi (§7.12) |
 | `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
@@ -349,6 +350,12 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Metinler `TEL_S`'dedir; iki dilde de aynı anahtarlar olmalı. `telSoyle(anahtar,{...})` kuyruğa koyar, kule öne geçer, süresi geçen söylenmez. Kabinde kule duyulmaz. `telSil()` ana ekranda ve uzayda her şeyi susturur.
 - Metinler oyunun kendisinindir; gerçek havayolu ya da çağrı adı koyma. Belediye adıyla geçen havaalanlarının şehri `TEL_SEH`'dedir.
 
+### 7.15 Canlı havaalanı (`meydan.js`)
+- Ayar `opt.yer` (`'1'` açık, `'0'` kapalı). Oyuncu 9 km'ye ve 1900 m'nin altına gelince `mdKur`, uzaklaşınca `mdSil`. Hepsi oyunun kendi uçaklarıdır; kuyruklar rastgele renktir, logo koyma. Google 3B açıkken ve uzayda yoktur.
+- **Yerleşim (`mdYerler`, metre cinsinden, çizimden bağımsız):** kapı noktaları terminal duvarına göre (`raw.bina`, `osmRaw` haritanın `building` katmanından alır), sonra çıkmaz taksi uçları, azsa apronlar. Binaya, piste, taksi yoluna ve oyuncunun yoluna girmez. Dolu park yeri `s.dolu`; taksi hesapları `bosYer(I)` kullanır, yeni taksi kodunda da onu kullan.
+- **Çizim:** duranlar 700 m'lik kümelerde tek GLB'ye kaynatılır (`mdGlb`, küme başına uçak ve gölge). Uçaklar `t_<id>.glb`'dir; teker (`mdTakim`), araçlar (`MD_ARAC`) ve körük kodla çizilir. Arazi ayrıntılanınca küme zemine yeniden oturur (`q.dh`). En çok uçak: Akıcı 10, dokunmatik 34, masaüstü 48; hareketli 2, 4, 6.
+- **Pist sırası (`mdSira`, `mdYurut`):** evreler `taksi > hiza > kos > tir` ve `yak > rule > cik > park`. Oyuncuya hep yol verilir; o pistteyse inen uçak pas geçer. Otopilot öndeki uçağa yanaşmaz, pist doluysa bekler (`mdTaksiHiz`). İnen uçak yalnız oyuncu pist başına varmadan pisti boşaltacaksa gönderilir; bekleme 60 saniyeyi geçmemeli.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -381,6 +388,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t116.py akis\|bak [gece]` | Hava durumu; `bak` → `hv_bak.png` / `hv_gece.png` kolajı | akis: `sorunsuz 16` |
 | `t117.py ruzgar [id,id]\|akis\|bak` | Rüzgârda iniş (13 uçak, 4 yön), kolay/gerçekçi, pas geçme, konuşmalar; `bak` → `rz_bak.png`. `ruzgar`ı üç dört parçaya bölüp aynı anda çalıştır | ruzgar: `sorunsuz 52`, akis: `sorunsuz 24` |
 | `t118.py` | Duraklayan uçuş: "Devam et" tuşu; kol, gaz, otopilot, tuş takımı ve eğimle sürdürme; `du_*.png` | `sorunsuz 11` |
+| `t119.py kalkis\|inis\|akis` | Canlı havaalanı: pistte tek uçak, çarpışma yok, bekleme 60 sn'den az, ayar ve temizlik | `sorunsuz 12`, `12`, `13` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
