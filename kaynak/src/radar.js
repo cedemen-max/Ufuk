@@ -1,7 +1,7 @@
 /* ---------- gerçek radar: yağış (RainViewer) ve canlı uçak trafiği (AvioADSB) ----------
    Yağış yalnız uçaktaki ekranlar görünürken istenir, trafik uçuş boyunca (gökyüzündeki uçaklar için, trafik.js). Yağış: uçağın çevresinden tek 512'lik görüntü, 10 dakikada bir yenilenir.
    Trafik: anahtarsız günlük hak ağ başına 100 istektir; bu yüzden 90 sn arayla (hızlı zamanda 60, çevre boşsa 180) sorulur, arada uçaklar hız ve yönleriyle yürütülür. Yalnız oyundaki uçağın yeri gönderilir. */
-const RDR={zaman:0,yol:null,mt:-1e9,g:null,yuk:0,son:-1e9,hata:0,trf:null,tt:-1e9,tl:null,dur:0,tyuk:0,tl0:null};
+const RDR={zaman:0,yol:null,mt:-1e9,g:null,yuk:0,son:-1e9,hata:0,trf:null,tt:-1e9,tl:null,dur:0,tyuk:0,thata:0,oyun:[],no:0};
 /* kaynağın rengi (15 dBZ ve üstü) -> dört kademe: yeşil, sarı, kırmızı, mor. 15'in altı ekranda çok soluk */
 const RDR_R=[[15,'88ddee'],[20,'00a3e0'],[25,'0077aa'],[30,'005588'],[34,'004768'],[35,'ffee00'],[40,'ffaa00'],[45,'ff4400'],[50,'c10000'],[54,'5d0000'],[55,'ffaaff'],[60,'ff77ff'],[65,'ffffff']].map(([d,h])=>[d,kHex('#'+h)]);
 const rdrRenk=d=>d>=50?[214,60,200]:d>=40?[232,46,40]:d>=30?[240,214,40]:d>=20?[34,190,70]:[18,112,48];
@@ -23,8 +23,8 @@ async function rdrYagis(m){
 async function rdrTrafik(){
   const t=performance.now(); if (RDR.tyuk||Date.now()<RDR.dur||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
   try { const r=await fetch(`https://avioadsb.org/v1/point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`); if (r.status===429) { RDR.dur=Date.now()+clamp(+r.headers.get('Retry-After')||600,60,86400)*1e3; throw 0; } if (!r.ok) throw 0; const j=await r.json();
-    RDR.trf=(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,150).map(a=>({id:a.hex||(a.flight||'')+a.lat,tip:a.t||'',lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3})); RDR.tl=t;
-  } catch {} RDR.tyuk=0;
+    RDR.trf=(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,150).map(a=>({id:a.hex||(a.flight||'')+a.lat,tip:a.t||'',lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3})); RDR.tl=t; RDR.thata=0;
+  } catch { RDR.thata=1; } RDR.tyuk=0;
 }
 /* ekran çizilirken çağrılır */
 function rdrIste(m){ if (!F||F.uzay||window.LOCAL_TILES||document.hidden) return; rdrYagis(m); rdrTrafik(); }
@@ -33,10 +33,10 @@ const rdrVar=()=>RDR.g&&dist(F,RDR.g)<RDR.g.r?RDR.g:null, rdrTrfVar=()=>!!RDR.tl
 function rdrCiz(x,R,m,yon,W,ay={}){
   rdrIste(m); const g=rdrVar();
   if (g) { const s=R/m*g.r/256, q=(lat)=>Math.log(Math.tan(Math.PI/4+lat/2)), k=256/(g.r/Math.cos(g.lat)/6378137), dx=wrap(F.lon-g.lon)*k, dy=-(q(F.lat)-q(g.lat))*k; x.save(); x.rotate(-yon); x.scale(s,s); x.imageSmoothingEnabled=true; x.drawImage(g.c,-256-dx,-256-dy); x.restore(); }
-  let n=0; if (rdrTrfVar()) { const t=performance.now(), L=[]; for (const a of RDR.trf) { const dt=(t-a.t)/1e3, u=a.v*dt/RE, p={lat:a.lat+Math.cos(a.y)*u,lon:a.lon+Math.sin(a.y)*u/Math.cos(a.lat)}, d=dist(F,p); if (d>m) continue; L.push([d,a,course(F,p),a.h+a.vs*Math.min(dt,60)]); } L.sort((a,b)=>a[0]-b[0]); n=L.length; const yz=[], bos=(X,Y,g,h)=>{ if (yz.some(q=>Math.abs(q[0]-X)<g&&Math.abs(q[1]-Y)<h)||Math.hypot(X,Y)<h*2) return false; yz.push([X,Y]); return true; };   // yazılar üst üste binmesin
-    L.slice(0,ay.en||24).forEach(([d,a,b,h])=>{ const t=b-yon-Math.PI/2, X=Math.cos(t)*R*d/m, Y=Math.sin(t)*R*d/m, f=h-F.alt, ya=d<11e3&&Math.abs(f)<370, r=W*(ay.s||.016), c=ya?KA:'#dff4ff';
-      if (ay.ucak) { x.save(); x.translate(X,Y); x.rotate(a.y-yon); x.fillStyle='#ffd24a'; x.beginPath(); for (const [u,v] of [[0,-1.5],[.28,-.5],[1.4,.35],[1.4,.65],[.28,.3],[.2,1],[.55,1.35],[-.55,1.35],[-.2,1],[-.28,.3],[-1.4,.65],[-1.4,.35],[-.28,-.5]]) x.lineTo(u*r,v*r); x.fill(); x.restore(); if (a.ad&&yz.length<ay.ad&&bos(X+r*1.8,Y,W*.17,W*.036)) kYaz(x,a.ad,X+r*1.8,Y,W*.024,'#ffe9a8','left',600); return; }
-      x.strokeStyle=x.fillStyle=c; x.lineWidth=W*.005; x.beginPath(); x.moveTo(X,Y-r); x.lineTo(X+r*.75,Y); x.lineTo(X,Y+r); x.lineTo(X-r*.75,Y); x.closePath(); ya?x.fill():x.stroke();
+  let n=0; RDR.no=0; const V=rdrTrfVar(); if (V||RDR.oyun.length) { const t=performance.now(), L=[]; for (const a of [...(V?RDR.trf:[]),...RDR.oyun]) { const dt=(t-a.t)/1e3, u=a.v*dt/RE, p={lat:a.lat+Math.cos(a.y)*u,lon:a.lon+Math.sin(a.y)*u/Math.cos(a.lat)}, d=dist(F,p); if (d>m) continue; L.push([d,a,course(F,p),a.h+a.vs*Math.min(dt,60)]); } L.sort((a,b)=>a[0]-b[0]); for (const q of L) q[1].oyun?RDR.no++:n++; const yz=[], bos=(X,Y,g,h)=>{ if (yz.some(q=>Math.abs(q[0]-X)<g&&Math.abs(q[1]-Y)<h)||Math.hypot(X,Y)<h*2) return false; yz.push([X,Y]); return true; };   // yazılar üst üste binmesin
+    L.slice(0,ay.en||24).forEach(([d,a,b,h])=>{ const t=b-yon-Math.PI/2, X=Math.cos(t)*R*d/m, Y=Math.sin(t)*R*d/m, f=h-F.alt, ya=d<11e3&&Math.abs(f)<370, r=W*(ay.s||.016), c=ya?KA:a.oyun?'#74d69a':'#dff4ff';
+      if (ay.ucak) { x.save(); x.translate(X,Y); x.rotate(a.y-yon); x.fillStyle=a.oyun?'#8fe3ae':'#ffd24a'; x.beginPath(); for (const [u,v] of [[0,-1.5],[.28,-.5],[1.4,.35],[1.4,.65],[.28,.3],[.2,1],[.55,1.35],[-.55,1.35],[-.2,1],[-.28,.3],[-1.4,.65],[-1.4,.35],[-.28,-.5]]) x.lineTo(u*r,v*r); x.fill(); x.restore(); if (a.ad&&yz.length<ay.ad&&bos(X+r*1.8,Y,W*.17,W*.036)) kYaz(x,a.ad,X+r*1.8,Y,W*.024,a.oyun?'#b9f3cf':'#ffe9a8','left',600); return; }
+      x.strokeStyle=x.fillStyle=c; x.lineWidth=W*.005; x.beginPath(); if (a.oyun) x.arc(X,Y,r*.7,0,7); else x.moveTo(X,Y-r), x.lineTo(X+r*.75,Y), x.lineTo(X,Y+r), x.lineTo(X-r*.75,Y); x.closePath(); ya?x.fill():x.stroke();
       if (yz.length<(ay.ad??7)&&bos(X,Y,W*.1,W*.075)) { const v=Math.round(f*(opt.unit==='kt'?3.28084/100:.01)); kYaz(x,(v>0?'+':v<0?'-':'')+String(Math.abs(v)).padStart(2,'0')+(a.vs>2.5?'↑':a.vs<-2.5?'↓':''),X,Y+(f>=0?-1:1)*r*2.1,W*.028,c,'center',600); } }); }
   return n;
 }
@@ -50,7 +50,7 @@ function gRadar(x,W,H,d){
   x.fillStyle='#fff'; x.beginPath(); x.moveTo(0,-W*.05); x.lineTo(-W*.035,W*.035); x.lineTo(W*.035,W*.035); x.fill(); x.restore();
   kYaz(x,rng+(d.kt?' NM':' KM'),W*.04,H*.07,W*.062,'#fff','left',700); if (d.dst) kYaz(x,d.dst,W*.96,H*.07,W*.07,KM,'right',700); rdrAlt(x,W,H,n,W*.055);
 }
-function rdrAlt(x,W,H,n,px){ const y=rdrYas(); kYaz(x,y===null?'RDR --':'RDR '+y+' DK',W*.04,H*.965,px,y===null?'#8a97a3':KY,'left',600); kYaz(x,rdrTrfVar()?'TRF '+n:'TRF --',W*.96,H*.965,px,rdrTrfVar()?'#dff4ff':'#8a97a3','right',600); }
+function rdrAlt(x,W,H,n,px){ const y=rdrYas(); kYaz(x,y===null?'RDR --':'RDR '+y+' DK',W*.04,H*.965,px,y===null?'#8a97a3':KY,'left',600); const V=rdrTrfVar(), o=RDR.no; kYaz(x,o&&!n?'OYUN '+o:V?'TRF '+n+(o?'+'+o:''):'TRF --',W*.96,H*.965,px,o&&!n?'#74d69a':V?'#dff4ff':'#8a97a3','right',600); }
 /* harita ekranı olmayan kokpitlere takılan ekranın yeri; at: yerini aldığı telsizler */
 const REKRAN={ supersonik:{o:[.139,-.228,.552],a:[1,0,0],b:[0,-.9928,-.1197],w:.143,h:.165}, egitim:{o:[.149,-.243,.574],a:[1,0,0],b:[0,-.995,-.0998],w:.13,h:.118,at:1}, deniz:{o:[.279,-.243,.574],a:[1,0,0],b:[0,-.995,-.0998],w:.13,h:.118,at:1}, planor:{o:[-.055,-.282,.478],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09}, akrobasi:{o:[-.055,-.272,.482],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09} };
 /* ---------- kabin ekranları: canlı uçuş haritası ----------
@@ -67,6 +67,6 @@ function kbeCiz(){
   for (const a of [F.from,F.to]) if (a) { const [u,v]=P(a); if (Math.abs(u)<W/2&&Math.abs(v)<H/2-20) { x.fillStyle='#fff'; x.beginPath(); x.arc(u,v,5,0,7); x.fill(); kYaz(x,a.code,u+10,v,17,'#fff','left',700); } }
   x.save(); x.rotate(F.hdg); x.fillStyle='#fff'; x.strokeStyle='#0b2230'; x.lineWidth=2; x.beginPath(); for (const [u,v] of [[0,-19],[4,-7],[18,4],[18,8],[4,4],[2.5,13],[7,17],[-7,17],[-2.5,13],[-4,4],[-18,8],[-18,4],[-4,-7]]) x.lineTo(u,v); x.closePath(); x.fill(); x.stroke(); x.restore(); x.restore();
   x.fillStyle='#081622e6'; x.fillRect(0,0,W,38); x.fillRect(0,H-34,W,34); kYaz(x,(F.from?F.from.code:'')+' › '+(F.to?F.to.code:''),14,20,21,'#fff','left',700); kYaz(x,F.to?Math.round(D/(kt?1852:1000))+(kt?' NM':' km')+' kaldı':'',W-14,20,18,'#ffc45a','right',600);
-  const y=rdrYas(); kYaz(x,y===null?'Yağış radarı bekleniyor':'Yağış radarı, '+y+' dk önce',14,H-16,15,y===null?'#9fb0bd':'#7be39a','left',600); kYaz(x,rdrTrfVar()?'Çevrede '+n+' uçak':'Trafik verisi yok',W-14,H-16,15,'#dff4ff','right',600);
+  const y=rdrYas(); kYaz(x,y===null?'Yağış radarı bekleniyor':'Yağış radarı, '+y+' dk önce',14,H-16,15,y===null?'#9fb0bd':'#7be39a','left',600); kYaz(x,RDR.no?(n?n+' gerçek, ':'')+RDR.no+' oyun uçağı':rdrTrfVar()?'Çevrede '+n+' uçak':'Trafik verisi yok',W-14,H-16,15,'#dff4ff','right',600);
 }
 function kbeTick(M){ const t=performance.now(), yeni=KBE.m!==KB.m; if (!KB.ekr||!yeni&&t-KBE.t<(RDR.g?4000:1500)) return; KBE.t=t; KBE.m=KB.m; kbeCiz(); M.setUniform('u_ekr',new C.TextureUniform({typedArray:new Uint8Array(KBE.x.getImageData(0,0,512,300).data.buffer),width:512,height:300,repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR})); }

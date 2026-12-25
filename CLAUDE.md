@@ -318,7 +318,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Teker kamerası:** Ana tekerin arkasından öne bakar. Özel yerler `TKKAM` (app.js); yoksa `kam` noktasının teker ekseninin arkasındaki eşi kullanılır.
 
 ### 7.11 Hava trafiği (`trafik.js`)
-- `RDR.trf`'deki gerçek uçaklar gökyüzünde uçar. Uydurma uçak eklenmez; veri olmayan bölgede gökyüzü boştur. Ayar: `opt.trf` (2 adlarıyla, 1 adsız, 0 kapalı).
+- `RDR.trf`'deki gerçek uçaklar gökyüzünde uçar. 80 km içinde dörtten az gerçek uçak varsa ya da kaynak gelmezse `trOyun` sayıyı 6'ya (Akıcı'da 4) tamamlar (`RDR.oyun`). Oyun uçakları gerçeklerle karıştırılmaz: adları `CNR` ile başlar, yanında "oyun" yazar, radarda yeşil yuvarlaktır ve ayrı sayılır (`TRF 2+4`, `OYUN 6`). Ayar: `opt.trf` (2 adlarıyla, 1 adsız, 0 kapalı).
 - En yakın 14 uçak ad ve ışıkla, 35 km içindeki en çok 8'i (Akıcı'da 4) modelle görünür. Uzaktaki model ekranda `TR_PX` boyda kalacak kadar büyütülür (en çok `TR_BUY` kat), yaklaşınca gerçek boyuna iner.
 - Uçaklar gerçek zamanda yürür, zaman hızından etkilenmez. Yeni veri gelince `dx,dy,dh` farkı 6 sn'de erir, sıçrama olmaz. Oyuncunun uçağına çok yaklaşan, üstünden ya da altından geçirilir (`ya`). Yere 45 m'den yakın olan gösterilmez.
 - Tip, ICAO kodundan `TR_TIP` ile seçilir; ilk uyan satır geçerlidir. Kuyruk renkleri rastgeledir, havayolu boyası ya da logosu koyma.
@@ -352,7 +352,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t112.py` | Uçuşa devam, yan tutulan telefonda ana ekran, klavye ipuçları; `d_*.png` | `sorunsuz 17` |
 | `t113.py [id,id]` | Donma: bütün uçaklarda kokpit ve kabinde uçarken yeni çizim yüzeyi ve çevre haritası hesabı yok | `sorunsuz 26` |
 | `t114.py akis\|bak [uçak]` | Radar ekranları ve öne bakan teker kamerası; `bak` → `rd_<uçak>.png` (`GERCEK=<klasör>` önceden indirilmiş gerçek veriyle) | akis: `sorunsuz 23` |
-| `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 14` |
+| `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 19` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
