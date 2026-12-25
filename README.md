@@ -33,3 +33,5 @@ Görünüm menüsünde "Kokpit geniş" pilot koltuklarının arkasından bütün
 ## Geliştirme
 
 Oyunun kaynak kodu `kaynak/` klasöründedir: uygulama parçaları (`kaynak/src`), tek dosyaya birleştirme (`kaynak/build.py`), testler (`kaynak/test`), kokpit ve uçak modeli araçları (`kaynak/araclar`). Sitedeki `index.html` bu kaynaktan üretilir; elle düzenlenmez. Ayrıntılı teknik belge: [CLAUDE.md](CLAUDE.md).
+
+Uçuş havadayken yarım kalırsa (sayfa kapanır ya da yenilenirse) ana ekrandaki "Uçuşa devam et" tuşu seni aynı yere götürür. Bilgisayarda ilk uçuşta klavye tuşları ekranda görünür; H ile yeniden açabilirsin.
