@@ -130,6 +130,9 @@ const view={mode:0,yaw:0,pitch:0,zoom:1,hdg:0,idle:0}, VIEWS=['Takip','Kokpit','
 const input={x:0,y:0,kx:0,ky:0,kt:0,tx:0,ty:0};
 
 /* ---------- dünya ---------- */
+/* görüntü motoru durdu (iOS, bellek darlığında ya da arka planda çizim bağlamını geri alabilir): ana ekran uygulamasında yenile tuşu olmadığından biz veririz */
+let DURDU=false;
+function durdu(){ if (DURDU) return; DURDU=true; if (SES.ac) SES.ac.suspend().catch(()=>{}); if (F) F.paused=true; card('Görüntü durdu','Cihaz, oyunun görüntü belleğini geri aldı. Yenileyince oyun baştan açılır.',[],[['Oyunu yenile',()=>location.reload()]]); }
 function bootFail(){ $('fly').textContent='Dünya yüklenemedi'; $('homeInfo').textContent='3B motor indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile.'; }
 async function boot(){
   C = typeof Cesium==='undefined' ? window.Cesium : Cesium; C.Ion.defaultAccessToken = '';
@@ -149,7 +152,7 @@ async function boot(){
   scene.backgroundColor=C.Color.fromCssColorString('#071a2b'); gl.baseColor=C.Color.fromCssColorString('#12344d'); gl.enableLighting=false; gl.depthTestAgainstTerrain=true; gl.tileCacheSize=240; gl.preloadSiblings=false; suKur(gl);
   if (scene.sun) scene.sun.show=false; if (scene.moon) scene.moon.show=false;
   scene.screenSpaceCameraController.enableInputs=false; scene.camera.frustum.near=.4; scene.fog.density=1.2e-4; scene.fog.screenSpaceErrorFactor=3.6; scene.light=new C.DirectionalLight({direction:new C.Cartesian3(0,0,-1),intensity:2.4});
-  scene.renderError.addEventListener(()=>{ toast('Görüntü motoru durdu. Sayfayı yenile.',8000); });
+  scene.renderError.addEventListener(durdu); W.canvas.addEventListener('webglcontextlost',durdu);
   const base=await C.SingleTileImageryProvider.fromUrl(EARTH,{credit:'NASA Blue Marble'}); layers.base=L.addImageryProvider(base);
   if (!live&&window.LOCAL_TILES) layers.local=L.addImageryProvider(new C.UrlTemplateImageryProvider({url:new URL('t/',location.href).href+'{z}/{x}/{y}.jpg',tilingScheme:new C.GeographicTilingScheme(),tileWidth:2048,tileHeight:2048,maximumLevel:2,credit:new C.Credit('Real Solar System Textures (KSP-RO), CC BY-NC-SA, NASA verisinden',true)}));
   if (live) {
@@ -738,8 +741,10 @@ function zoom(k){ if (F) { view.zoom=clamp(view.zoom*k,view.mode===8&&kbAcik()&&
 function tapGlobe(e){ if (sel.plane.uzay) return; const r=gEl.getBoundingClientRect(), p=scene.camera.pickEllipsoid(new C.Cartesian2(e.clientX-r.left,e.clientY-r.top)); if (!p) return; const c=C.Cartographic.fromCartesian(p), q={lat:c.latitude,lon:c.longitude}, N=nearAir(q,clamp(home.r/1000*.05,20,600),a=>home.r<1.2e6||a.t==='L'||a.t==='M'); if (!N.length) { $('homeInfo').textContent='Bu noktada havaalanı yok. Yakınlaştırıp tekrar dokun.'; return; } const a=N[0][1]; if (!sel.from||(sel.from&&sel.to)) { sel.from=a; sel.to=null; } else if (a!==sel.from) sel.to=a; paintHome(); homeMarks(); home.spin=false; }
 /* klavye */
 const KEY={ArrowLeft:['kx',-1],ArrowRight:['kx',1],ArrowUp:['ky',1],ArrowDown:['ky',-1],KeyW:['kt',1],KeyS:['kt',-1]};
-addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); return; } if (!F||e.target.tagName==='INPUT'||!$('settings').hidden) return; const k=KEY[e.code]; if (k) { e.preventDefault(); if (F.auto&&!e.repeat) setAuto(false); input[k[0]]=k[1]*(k[0]==='ky'&&opt.inv==='1'?-1:1); if (k[0]==='kt') requestAnimationFrame(function f(){ if (F&&input.kt) { paintThr(); requestAnimationFrame(f); } }); return; } if (e.repeat) return; if (!$('card').hidden) return; if (e.code==='KeyP') apTus(); else if (e.code==='KeyB') kbBolum(); else if (e.code==='KeyC') { const S=gorSira(); setView(S[(S.indexOf(view.mode)+1)%S.length]); } else if (e.code==='KeyG') teker(); else if (e.code==='Space') { e.preventDefault(); $('bPause').click(); } else if (/^Digit[1-7]$/.test(e.code)) setWarp(WARPS[+e.code[5]-1]); });
-addEventListener('keyup',e=>{ const k=KEY[e.code]; if (k) input[k[0]]=0; }); addEventListener('blur',()=>{ input.kx=input.ky=input.kt=0; });
+addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); else if (F&&F.paused&&!F.over&&!DURDU) $('cardB').firstElementChild.click(); return; }
+  if (e.ctrlKey||e.metaKey||e.altKey||!F||e.target.tagName==='INPUT'||!$('settings').hidden||!$('card').hidden) return;   // tarayıcı kısayolları (Ctrl+C, Cmd+S) uçağı oynatmasın; kart açıkken kumanda çalışmaz
+  const k=KEY[e.code]; if (k) { e.preventDefault(); if (F.auto&&!e.repeat) setAuto(false); input[k[0]]=k[1]*(k[0]==='ky'&&opt.inv==='1'?-1:1); if (k[0]==='kt') requestAnimationFrame(function f(){ if (F&&input.kt) { paintThr(); requestAnimationFrame(f); } }); return; } if (e.repeat) return; if (e.code==='KeyP') apTus(); else if (e.code==='KeyB') kbBolum(); else if (e.code==='KeyC') { const S=gorSira(); setView(S[(S.indexOf(view.mode)+1)%S.length]); } else if (e.code==='KeyG') teker(); else if (e.code==='Space') { e.preventDefault(); $('bPause').click(); } else if (/^Digit[1-7]$/.test(e.code)) setWarp(WARPS[+e.code[5]-1]); });
+addEventListener('keyup',e=>{ const k=KEY[e.code]; if (k) input[k[0]]=0; else if (e.key==='Meta') input.kx=input.ky=input.kt=0; }); addEventListener('blur',()=>{ input.kx=input.ky=input.kt=0; });
 document.addEventListener('visibilitychange',()=>{ if (document.hidden&&F&&!F.over&&!F.paused&&F.warp===1&&!F.auto) F.paused=true; });
 
 /* ---------- başlat ---------- */

@@ -32,7 +32,8 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   vec3 c=gok*(u_g+u_gc.rgb*u_gc.w*(.10+.10*(1.-yan)))+lam*u_l; c+=(gok*1.5+.04)*u_gc.rgb*u_gc.w*gn*${M.acik?'.9':'3.'};
   c=c/(1.+max(0.,max(c.r,max(c.g,c.b))-.6)*.55); m.diffuse=c; m.emissive=vec3(0.); }`;
 async function kbKur(){
-  if (!kbVar()||KB.yuk||(KB.m&&KB.id===kbId())) return; const id=kbId(), me=F; kbSil(); KB.yuk=1; KB.id=id;
+  if (!kbVar()||KB.yuk||(KB.m&&KB.id===kbId())) return; const id=kbId(), me=F; kbSil(); if (DOKUNMA) kModelSil(); KB.yuk=1;   // telefonda kokpit ve kabin aynı anda bellekte durmaz
+  KB.id=id;
   try { const r=await fetch('u/i_'+id+'.glb'); if (!r.ok) throw new Error('kabin '+r.status); const veri=new Uint8Array(await r.arrayBuffer()); if (F!==me||!kbIc()||id!==kbId()) throw 0;
     const U=C.UniformType, V=()=>({type:U.VEC3,value:new C.Cartesian3()}), M=KBMETA[id];
     const sh=new C.CustomShader({lightingModel:C.LightingModel.UNLIT,uniforms:{u_o:V(),u_x:V(),u_y:V(),u_z:V(),u_s:V(),u_g:V(),u_l:V(),u_gc:{type:U.VEC4,value:new C.Cartesian4()},u_pk:{type:U.FLOAT,value:M.pk||1},u_b:{type:U.VEC4,value:new C.Cartesian4(M.R,M.uc,M.pen,M.pu)}},fragmentShaderText:KB_FS(M)});

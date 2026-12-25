@@ -145,7 +145,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
-**Klavye:** oklar (kumanda), W/S (gaz), C, G (teker), P, Boşluk, Enter, Escape.
+**Klavye:** oklar (kumanda), W/S (gaz), C, G (teker), B (bölüm), P, Boşluk, Enter, Escape (molayı açar ve kapatır). Ctrl, Cmd ve Alt'lı basışlar yok sayılır; kart açıkken uçuş tuşları çalışmaz.
 
 **Uçuş akışı:**
 - `startFlight(from,to,P,mode)` uçuşu başlatır; mode `park`, `pist` veya `hava`.
@@ -166,6 +166,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çökme koruması (`COKTU`):**
   - Sayfa ekrandayken `localStorage 'ufuk.acik'` işareti konur; normal kapanışta silinir.
   - İşaret duruyorsa önceki açılış çökmüş demektir. O zaman kalite "Akıcı"ya düşer ve kullanıcıya bildirilir.
+- **Kokpit ve kabin:** Dokunmatik cihazda kabine girince kokpit modeli bellekten çıkar (`kbKur` → `kModelSil`), kokpite dönünce yeniden kurulur; ≈60 MB doku kazandırır.
+- **Görüntü durursa (`durdu`):** iOS çizim bağlamını geri alınca "Oyunu yenile" tuşlu kart çıkar; uçuş kaybolur.
 - **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı. Telefon boyutunda da ölç ve bundan aşağıda tut.
 
 ### 7.2 Uydu görüntüsü ve arazi
@@ -325,6 +327,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t110.py` | Yükseklik verisi geç gelse de pistler araziye oturur | `sorunsuz 8` |
 | `t109.py bolum genisgovde\|dev` | Bölüm tuşu (`bak genisgovde eko` → ekonomi kolajı). `dev`de adlar Üst kat ve Alt kattır; `merdivenden cikinca` Üst kat olmalı | `koltukta` ekonomi, `business` ve `yeni ucus` business, `ayni anda tek model 1`, `dosya gelmezse` business, `tek bolumlu ucak` tuş gizli (`True`) |
 | `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, `govde lambasi iceride False kanat ucu True` (helikopterde `False`), kargoda `yuruyus` boy 9.2→-9.3 giderken yan 0→1.68→0.3 civarı, takip `[False, False, True, 0.4]`, kabinsiz uçakta (test bir uçağın kaydını silerek taklit eder) menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
+| `t111.py` | Klavye kısayolları, Esc, kokpitin bellekten çıkması, görüntü durunca yenileme tuşu | `sorunsuz 11` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
