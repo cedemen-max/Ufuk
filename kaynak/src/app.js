@@ -711,7 +711,7 @@ function egimIste(){   // dokunma anında çağrılır: iOS izni ancak böyle so
 }
 function egimKapat(){ EGIM.on=false; input.tx=input.ty=0; if (opt.ctl!=='dok') { opt.ctl='dok'; store.set('opt',opt); } egimBoya(); paintSet(); $('stick').firstElementChild.style.transform=''; }
 function egimBoya(){ ekKontrol(); $('hud').classList.toggle('egim',EGIM.on); const b=$('bEgim'); b.hidden=!DOKUNMA&&!EGIM.on; b.setAttribute('aria-pressed',EGIM.on); b.setAttribute('aria-label',EGIM.on?'Eğim açık, kapatmak için dokun':'Eğimle kumanda'); }
-$('bIsik').onclick=kIsikDegis; $('bBolum').onclick=kbBolum;
+$('bIsik').onclick=kIsikDegis; $('bBolum').onclick=()=>kbBolum();
 if (window.ResizeObserver) new ResizeObserver(()=>document.body.style.setProperty('--kx',Math.max(0,$('credits').offsetHeight-10)+'px')).observe($('credits'));   // harita kaynak yazısı kaç satırsa alttaki tuşlar o kadar yukarıda
 $('bEgim').onclick=()=>{ if (EGIM.on) { egimKapat(); toast('Dokunmatik kol açık'); } else egimIste(); };
 $('stick').addEventListener('pointerdown',()=>{ if (EGIM.on) { EGIM.r0=null; toast('Eğim ortalandı: bu tutuş düz uçuş',2200); } });

@@ -26,7 +26,7 @@ Ticari olmayan kişisel bir projedir.
 
 Yerde uçak yalnızca pist, taksi yolu ve apron üstünde gider; havaalanı dışına çıkamaz, taksi yolunda hız en çok 70 km/sa olur.
 
-Bütün uçakların 3B bir iç mekânı vardır: "Pencere" yolcu koltuğundan dışarıyı, "Kabin" içeriyi gösterir. Geniş gövdeli uçakta business ile ekonomi, çift katlı dev uçakta üst kat ile alt kat arasında "Bölüm" tuşuyla geçilir. Küçük uçaklarda misafir pilotun arkasındaki koltukta oturur. Kabinler bizim çizimimizdir.
+Bütün uçakların 3B bir iç mekânı vardır: "Pencere" yolcu koltuğundan dışarıyı, "Kabin" içeriyi gösterir. Dar ve geniş gövdeli uçakta ekonomi ile business, çift katlı dev uçakta süit, business ve ekonomi (alt kat) arasında "Bölüm" tuşuyla geçilir. Küçük uçaklarda misafir pilotun arkasındaki koltukta oturur. Kabinler bizim çizimimizdir.
 
 Görünüm menüsünde "Kokpit geniş" pilot koltuklarının arkasından bütün kokpiti gösterir. Kuşbakışında uçak düz simge yerine gerçek 3B modeliyle görünür. Kokpit panelleri, tavan paneli ve FMS tuş takımları bizim çizimimizdir; gece yazılar ışıklı yanar. Kokpitler kapalı kabindir: dışarısı yalnız camlardan görünür, güneş ışığı pencereden içeri düşer. Uydu görüntüsü uçuş başında rota boyunca önceden indirilir; keskin karo gelene dek altta bulutsuz mozaik görünür.
 

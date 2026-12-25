@@ -20,6 +20,11 @@ T={'dargovde':dict(R=1.9,uc=.77,kor=.27,kol=3,duvar='#e9e1d5',tavan='#f3eee6',ko
   # dev uçağın alt katı: 3-4-3 ekonomi; iki uçta kapılı giriş ve üst kata çıkan merdiven. yol: boy, sol, basamak yüksekliği; cik: buraya varınca üst kata geçilir
   'dev_eko':dict(tip='ekonomi',yan3=1,merdiven=1,R=3.235,uc=.75,kx=1.375,ic=3.75,kay=22,ara=[-5,6],yakin=[0,1,2,5],poz=.80,puruz=.34,duvar='#e6ded2',tavan='#f2ebe0',koltuk='#59424c',deri='#a07a58',kabuk='#59544e',hali='#36383e',ahsap='#5a3620',
     goz=dict(k=[2.81,1.21,.53],c=[2.91,1.06,.74],d=[2.37,1.36,.44],kor=[1.315,1.62,2.4,0,-7,14.0],adim=3.6,yol=[[9.8,1.315,0],[10.8,0,0],[11.6,0,0],[14.0,0,1.60]],cik=13.7)),
+  # business bölümleri: bz ve ust koltuk_b kullanır (sarmal kabuklu geniş koltuk). D bölme boyu, dolap bölmedeki dolap kapağı sayısı
+  'dargovde_biz':dict(bz=1,D=2*1.6/3,dolap=1,R=1.9,uc=.77,kay=14,ara=[-2,4],poz=.80,puruz=.34,duvar='#e9e1d5',tavan='#f3eee6',koltuk='#4f6259',deri='#c2a47c',kabuk='#54493f',hali='#3b3833',ahsap='#6b4226',ortu='#a8522c',
+    goz=dict(k=[1.36,1.22,.62],c=[1.54,1.06,.74],d=[.98,1.38,.50],kor=[0,1.60,-1.55,0,-1.8,3.9],adim=1.6)),
+  'dev_biz':dict(tip='business',ust=1,R=2.75,uc=.20,ic=3.75,kay=0,kat=3.02,ara=[-6,7],poz=.62,puruz=.34,duvar='#e8dfd1',tavan='#f3ede3',koltuk='#c9bba3',deri='#41625f',kabuk='#bfb29c',hali='#4a4f52',ahsap='#83583a',ortu='#b5602c',
+    goz=dict(k=[2.02,1.19,.60],c=[2.32,1.05,.74],d=[1.45,1.42,.46],kor=[1.21,1.62,-2.6,0,-9,10.4])),
   # süpersonik: dar ve uzun, iki yanda ikişer deri koltuk; pk pencere ölçeği, ara kabinin arka ve ön bölme numarası
   'supersonik':dict(tip='super',R=1.50,uc=.80,pk=.80,ara=[-7,12],ic=1.72,kay=-6.8,poz=.66,puruz=.34,duvar='#e4e4e2',tavan='#f1f1ee',koltuk='#d9d1c4',deri='#d9d1c4',kabuk='#232f40',hali='#27354a',ahsap='#1d2a3c',
     goz=dict(k=[.93,1.21,.53],c=[1.06,1.07,.74],d=[.55,1.36,.42],kor=[0,1.60,-5.4,0,-10.5,16.5])),
@@ -186,13 +191,13 @@ def ayak(t,f0,A=(.52,1.52),l0=.30,l1=1.78):
     for f in(.10,.40): boru((l0,.34,f0+f),(l1,.34,f0+f),.017,mt)
 def yan(t):   # pencereler, alt panel, tavan dolabı ve ışık oluğu
     x=t.get('kx',0); ob=mat('dolap','#efe9df','plastik'); z=lambda n:np.linspace(0,D,n)
-    for i in range(3): pencere(t,PEN*(i+.5),[0,.0,.0][i])
+    for i in range(round(D/PEN)): pencere(t,PEN*(i+.5),0)
     yama([[(duvar_l(t,u)-.012*(u<.35),u,f) for u in(.0,.03,.10,.20,.33)] for f in z(3)],mat('alt','#8b8377','kumas',olc=.6),ters=True); yama([[(duvar_l(t,.345)-dl,u,f) for dl,u in((.012,.33),(.022,.338),(.022,.352),(-.004,.362))] for f in z(2)],mat('metal','#8f9294'),ters=True)
     for i in range(6): kutu((duvar_l(t,.12)-.012,.12,.2+i*.055),(.006,.09,.018),mat('izgara','#4a463f'),.002)
     # tavan dolabı: alt panel, kapak (hafif kavisli), üst oluk
     alt=[(duvar_l(t,1.50)+.004,1.50),(1.72+x,1.535),(1.66+x,1.565),(1.60+x,1.575),(1.20+x,1.595),(1.13+x,1.60)]; yama([[(l,u,f) for l,u in alt] for f in z(3)],ob,ters=True,yum=50)
     kap=[(1.13,1.60),(1.09,1.603),(1.045,1.62),(1.005,1.655),(.965,1.72),(.935,1.80),(.92,1.88),(.918,1.945),(.93,1.975),(.955,1.985)]
-    for a in(0,1): yama([[(l+x,u,f) for l,u in kap] for f in (a*KP+.003,a*KP+KP/2,a*KP+KP-.003)],ob,ters=True,yum=50); yama([[(l+x+.006,u+.002,f) for l,u in kap] for f in(a*KP-.02,a*KP+.02)],mat('aralik','#55504a'),ters=True); kutu((.968+x,1.705,a*KP+KP/2),(.02,.03,.14),mat('metal','#8f9294'),.007); levha((1.0+x,1.665,a*KP+.14),(0,0,-.10),(.028,-.032,0),mat('no','#d8d2c8'))
+    for a in range(round(D/KP)): yama([[(l+x,u,f) for l,u in kap] for f in (a*KP+.003,a*KP+KP/2,a*KP+KP-.003)],ob,ters=True,yum=50); yama([[(l+x+.006,u+.002,f) for l,u in kap] for f in(a*KP-.02,a*KP+.02)],mat('aralik','#55504a'),ters=True); kutu((.968+x,1.705,a*KP+KP/2),(.02,.03,.14),mat('metal','#8f9294'),.007); levha((1.0+x,1.665,a*KP+.14),(0,0,-.10),(.028,-.032,0),mat('no','#d8d2c8'))
     yama([[(l+x,u,f) for l,u in((.955,1.985),(1.02,1.99),(1.05,2.02),(1.05,2.055),(1.0,2.07))] for f in z(2)],mat('oluk','#f5efe6'),ters=True); yama([[(l+x,u,f) for l,u in((1.035,1.992),(.975,1.9875))] for f in z(2)],mat('led','#ffd9a8',isima=3.2),yum=0)
 def bolme(t):
     if t.get('tip')=='business': return bolme_b(t)
@@ -207,10 +212,11 @@ def bolme(t):
     tav=[(1.0,2.07),(.94,2.062),(.90,2.07),(.80,2.10),(.62,2.128),(.42,2.142),(.40,2.150),(.2,2.155),(0,2.157)]; yama([[(l,u,f) for l,u in tav] for f in z(3)],tv,ters=True,yum=50)
     yama([[(l,2.1525-.006,f) for l in(.13,0)] for f in(.35,D-.35)],mat('tavisik','#fff0dc',isima=2.2),ters=True,yum=0)
     # yolcu servis paneli
-    for a in(0,1):
+    for a in range(round(D/KP)):
         f=a*KP+.52; psu=mat('psu','#cfc8bc','plastik'); kutu((1.40,1.578,f),(.36,.012,.22),psu,.005)
-        for k in range(3): l=1.28+k*.12; boru((l,1.572,f+.05),(l,1.560,f+.05),.019,mat('ekcer','#111214'),14); boru((l,1.561,f+.05),(l,1.5595,f+.05),.013,mat('oku','#fff1da',isima=2.6),14); boru((l,1.572,f-.045),(l,1.553,f-.045),.022,mat('metal','#8f9294'),14); boru((l,1.554,f-.045),(l,1.5515,f-.045),.012,mat('ekcer','#111214'),12)
-    for a in(0,1):
+        for k in range(3-t.get('bz',0)): l=1.28+k*.12; boru((l,1.572,f+.05),(l,1.560,f+.05),.019,mat('ekcer','#111214'),14); boru((l,1.561,f+.05),(l,1.5595,f+.05),.013,mat('oku','#fff1da',isima=2.6),14); boru((l,1.572,f-.045),(l,1.553,f-.045),.022,mat('metal','#8f9294'),14); boru((l,1.554,f-.045),(l,1.5515,f-.045),.012,mat('ekcer','#111214'),12)
+    if 'bz' in t: return sira_b(t)
+    for a in range(round(D/KP)):
         f0=a*KP+.22; ayak(t,f0)
         for k in range(3): koltuk(t,.543+k*.495,f0,k,a)
         for k in range(4): kolluk(t,.295+k*.495,f0)
@@ -288,6 +294,7 @@ def suit(t,a,b,s,yatak):   # a koridor kenarı, b duvar ya da orta çizgi, s kor
         yo=mat('yorgan','#c4b49b','kumas',kon=.07)
         for k in range(3): koy(yastik(.36,.038,.27,.017,(3,1,3),yo),yo,(l-.03,.497+k*.036,-.24))
 def bolme_b(t):
+    if 'ust' in t: return bolme_u(t)
     z=lambda n:np.linspace(0,D,n); yan(t); tv=mat('tavan',t['tavan'],'plastik'); pr=mat('piring','#94703c'); a0,a1=.93,1.49
     yama([[(l,0,f) for l in(0,.45,a0,.5*(a0+a1),a1,2.1,2.64)] for f in z(3)],mat('hali',t['hali'],'hali'),yum=0,ters=True)
     for l in(a0+.035,a1-.035): yama([[(l+q,.0025,f) for q in(-.005,.005)] for f in z(2)],mat('serit','#c39a55'),ters=True,yum=0)
@@ -301,6 +308,59 @@ def bolme_b(t):
     for q in(-.07,.07): boru((2.12+q,1.570,.50),(2.12+q,1.558,.50),.020,pr,14); boru((2.12+q,1.559,.50),(2.12+q,1.5575,.50),.014,mat('oku','#fff1da',isima=2.6),12)
     suit(t,1.51,2.76,1,False); suit(t,.91,.0,-1,True)
     kb=mat('kilif',t['kabuk'],'plastik'); kutu((.014,.52,.8),(.028,1.04,D-.05),mat('ara','#c4b59e','kumas',kon=.08),.006); kutu((.014,1.044,.8),(.036,.012,D-.05),mat('ahsap',t['ahsap'],'ahsap'),.002)
+# ---------- business koltuğu: sarmal kabuklu, geniş; dar gövdede 2+2, dev uçağın üst katında 1-2-1 ----------
+def koltuk_b(t,l,f0,w,res='ekran',yas=1):
+    dr=mat('deri',t['deri'],'deri',kon=.07); km=mat('koltuk',t['koltuk'],'kumas',kon=.14); kb=mat('kilif',t['kabuk'],'plastik'); ah=mat('ahsap',t['ahsap'],'ahsap'); pr=mat('piring','#94703c'); ek=mat('ekcer','#111214'); dk=mat('dikis','#8c7452'); eg=.22; dik=lambda u:-(u-.42)*eg
+    kutu((l,.19,f0+.24),(w-.05,.30,.58),kb,.02); kutu((l,.335,f0+.24),(w-.045,.008,.585),pr,.002)
+    koy(yastik(w,.15,.56,.052,(8,1,8),dr,lambda x,y,z,a,b,c:(x,y+(.018*(1-a*a)*(1-c*c)-.016*max(0,(abs(a)-.72)/.28))*(b>0)-.03*max(0,c-.35)**1.5*(b>0),z),sil=((2,-1),)),dr,(l,.415,f0+.29))
+    koy(yastik(w-.012,.66,.10,.044,(10,8,1),dr,lambda x,y,z,a,b,c:(x*(1-.05*max(0,b)),y,z+dik(.79+y)+(.055*abs(a)**4-.012*(1-a*a)+.020*math.exp(-((b+.45)/.35)**2))*(c>0)),sil=((2,-1),(1,-1))),dr,(l,.79,f0+.01))
+    for k in range(4): u=.575+k*.118; koy(yastik(w*.70,.108,.05,.022,(6,3,1),km,lambda x,y,z,a,b,c:(x,y,z+dik(u+y)+.030*abs(a)**4+.020*math.exp(-(((u+y-.79)/.33+.45)/.35)**2)),sil=((2,-1),)),km,(l,u,f0+.052))   # kumaş dilimler
+    koy(yastik(w-.10,.21,.10,.045,(8,4,1),dr,lambda x,y,z,a,b,c:(x*(1-.10*abs(b)**3),y,z+dik(1.13+y)+(.060*abs(a)**2.6+.012*(b<0)*(1-a*a))*(1 if c>0 else .6)),sil=((2,-1),)),dr,(l,1.13,f0+.052))
+    # kabuk: tek parça, yanlardan öne sarılır; üst kenarı ahşap
+    gw=w+.13; sar=lambda a:.24*abs(a)**4.5
+    koy(yastik(gw,1.10,.042,.019,(14,8,1),kb,lambda x,y,z,a,b,c:(x*(1-.05*max(0,b)**4),y,z+dik(.69+y)+sar(a)*(1-.25*max(0,b)))),kb,(l,.69,f0-.095))
+    koy(yastik(gw*.955,.020,.052,.007,(14,1,1),ah,lambda x,y,z,a,b,c:(x,y,z+dik(1.245)+sar(a)*.75)),ah,(l,1.246,f0-.095))
+    koy(yastik(gw*.985,.010,.050,.003,(14,1,1),pr,lambda x,y,z,a,b,c:(x,y,z+dik(.60)+sar(a)*.97)),pr,(l,.60,f0-.095))
+    # kabuğun arkası: arkadaki yolcunun geniş ekranı, ahşap rafı, dergiliği
+    n=np.array([0,-1,eg])/math.hypot(1,eg); P=lambda u,dx,g:np.array([l+dx,u,f0-.116+dik(u)-g]); eger=lambda x,y,z,a,b,c:(x,y,z-y*eg)
+    kutu(P(1.01,0,.005),(.46,.285,.016),ek,.009,eger); levha(P(1.138,.215,.0145),(-.43,0,0),n*.262,mat(res,'#ffffff',resim=RES+'/'+res+'.png',isima=1.05))
+    kutu(P(.815,0,.045),(w-.10,.022,.10),ah,.007); kutu(P(.802,0,.094),(w-.10,.007,.006),pr,.002)
+    kutu(P(.47,0,.012),(w-.16,.21,.022),mat('cep','#2f2c29','deri'),.010,lambda x,y,z,a,b,c:(x,y,z-y*eg-.016*(1-a*a)*(b>.5))); levha(P(.655,.075,.006),(-.15,0,0),n*.12,mat('kart','#ffffff',resim=RES+'/kart.png'))
+    # ayaklık, kemer, yastık
+    koy(yastik(w-.07,.075,.32,.032,(5,1,4),dr,lambda x,y,z,a,b,c:(x,y-(z+.16)*.72,z)),dr,(l,.365,f0+.72))
+    yama([[(l+x,.512+.014*(1-(x/.24)**2),f0+.24+.05*math.cos(x*7)+d) for d in(-.024,.024)] for x in np.linspace(-.24,.24,9)],mat('kemer','#23262a'),yum=80); kutu((l+.02,.532,f0+.292),(.052,.010,.05),pr,.004)
+    if yas: vr=mat('ortu',t['ortu'],'kumas',kon=.14); don(yastik(.34,.30,.12,.055,(6,6,1),vr,lambda x,y,z,a,b,c:(x*(1-.07*b*b),y*(1-.07*a*a),z*(1-.62*max(abs(a),abs(b))**4))),vr,(l+yas*.07,.655,f0+.150),yas*10,-.34)
+def kol_b(t,l,f0,gen,ah_=False):   # kolçak; ah_ geniş orta sehpa
+    kb=mat('kilif',t['kabuk'],'plastik'); ah=mat('ahsap',t['ahsap'],'ahsap'); pr=mat('piring','#94703c'); dr=mat('deri',t['deri'],'deri',kon=.07)
+    kutu((l,.36,f0+.22),(gen-.012,.56,.62),kb,.014); kutu((l,.645,f0+.22),(gen-.006,.008,.625),pr,.002)
+    if not ah_: koy(yastik(gen,.045,.60,.018,(2,1,5),dr,lambda x,y,z,a,b,c:(x,y-.014*max(0,c)**3,z)),dr,(l,.668,f0+.21)); return
+    kutu((l,.660,f0+.22),(gen,.022,.64),ah,.006); yb=mat('kilifkumas',t['koltuk'],'kumas',kon=.12); yv=lambda b,c:max(abs(b),abs(c),.01)/max((abs(b)**5+abs(c)**5)**.2,.01); koy(yastik(.030,.50,.44,.013,(1,9,9),yb,lambda x,y,z,a,b,c:(x,y*yv(b,c),z*yv(b,c)-.05*max(0,b))),yb,(l,.90,f0+.03))
+    x=l-.045; boru((x,.671,f0+.42),(x,.674,f0+.42),.032,mat('metal','#8f9294'),14); boru((x,.674,f0+.42),(x,.755,f0+.42),.025,mat('bardak','#c9a26a'),14)
+def sira_b(t):   # dar gövde: koridorun iki yanında ikişer koltuk
+    kutu((duvar_l(t,.35)+.018,.35,D/2),(.03,.10,D),mat('metal','#8f9294'),0)   # duvar ek yerinden gök sızmasın
+    f0=.32; w=.53
+    for l,r,y in((.665,'ekran',-1),(1.395,'ekran2',1)): koltuk_b(t,l,f0,w,r,y)
+    kol_b(t,.350,f0,.080); kol_b(t,1.030,f0,.175,True); kol_b(t,1.712,f0,.085)
+    levha((.3085,.50,f0+.27),(0,0,-.10),(0,-.05,0),mat('no','#d8d2c8'))
+def bolme_u(t):   # dev uçağın üst katı: ortada iki, cam kenarında bir koltuk; duvar boyunca dolaplı raf
+    kabuk_d(t,0,D,(1,)); f0=.34; w=.57; a0,a1=.93,1.49; ah=mat('ahsap',t['ahsap'],'ahsap'); pr=mat('piring','#94703c'); kb=mat('kilif',t['kabuk'],'plastik'); mt=mat('metal','#8f9294')
+    for l in(a0+.035,a1-.035): yama([[(l+q,.0025,f) for q in(-.005,.005)] for f in(0,D)],mat('serit','#c39a55'),ters=True,yum=0)
+    koltuk_b(t,.555,f0,w,'ekran2',-1); koltuk_b(t,1.875,f0,w,'ekran',1)
+    kol_b(t,.878,f0,.075); kol_b(t,1.552,f0,.075); kol_b(t,2.200,f0,.075)
+    levha((1.5135,.50,f0+.27),(0,0,-.10),(0,-.05,0),mat('no','#d8d2c8'))
+    def lamba_b(l,f):
+        boru((l,.672,f),(l,.680,f),.045,pr,16); boru((l,.68,f),(l,.80,f),.006,pr,8); boru((l,.78,f),(l,.915,f),.052,mat('aplik','#ffe2b8',isima=2.0),18); boru((l,.915,f),(l,.920,f),.053,pr,18)
+    # orta: alçak bölme ve ortak sehpa
+    yb=mat('kilifkumas',t['koltuk'],'kumas',kon=.12); kutu((.012,.50,.56),(.024,1.00,.92),yb,.006); kutu((.012,1.005,.56),(.032,.014,.93),ah,.003)
+    kutu((.140,.34,.60),(.215,.62,.98),kb,.014); kutu((.140,.660,.60),(.225,.022,1.00),ah,.006); kutu((.140,.645,.60),(.220,.008,.99),pr,.002); lamba_b(.13,.24)
+    boru((.17,.671,.74),(.17,.674,.74),.032,mt,14); boru((.17,.674,.74),(.17,.755,.74),.025,mat('bardak','#c9a26a'),14); kutu((.13,.680,.95),(.13,.018,.18),mat('kitap','#7a3f22','kumas'),.003)
+    # cam kenarı dolabı: kapaklı, raf hizasında
+    x0,x1=2.245,2.60; kutu(((x0+x1)/2,.305,.80),(x1-x0,.58,D-.012),kb,.01)
+    for f in(.40,1.20): kutu(((x0+x1)/2,.606,f),(x1-x0-.004,.024,.785),ah,.006); kutu((x0+.010,.621,f),(.012,.006,.16),pr,.002); kutu((x0-.003,.30,f),(.008,.46,.72),ah,.003)
+    kutu((x0-.008,.545,.80),(.008,.008,D-.02),pr,.002)
+    kutu((2.42,.628,1.28),(.17,.020,.23),mat('kitap2','#24513f','kumas'),.003)
+    yo=mat('yorgan','#d8cbb4','kumas',kon=.07)
+    for k in range(2): koy(yastik(.27,.040,.36,.018,(3,1,3),yo),yo,(2.42,.640+k*.038,.40))
 # ---------- geniş gövdenin ekonomi bölümü: 2-4-2, iki koridor, ortada dolap ----------
 def servis(l,u,f):   # okuma lambası ve hava memesi
     boru((l,u,f+.05),(l,u-.012,f+.05),.019,mat('ekcer','#111214'),12); boru((l,u-.011,f+.05),(l,u-.0125,f+.05),.013,mat('oku','#fff1da',isima=2.6),12); boru((l,u,f-.045),(l,u-.019,f-.045),.022,mat('metal','#8f9294'),12); boru((l,u-.018,f-.045),(l,u-.0205,f-.045),.012,mat('ekcer','#111214'),10)
@@ -483,9 +543,9 @@ def salon_arka(t):   # iki yan birden: f=-SL..0 ve iki uç duvarı
         for k in range(2): don(yastik(.31,.78,.03,.013,(3,4,1),dr),dr,(s*(.52+k*.32),1.05,f-.012),180)
         boru((s*.68,1.52,f-.035),(s*.68,1.66,f-.035),.030,mat('aplik','#ffe2b8',isima=2.0),18); boru((s*.68,1.50,f-.035),(s*.68,1.52,f-.035),.034,pr,18)
 # ---------- çift katlı uçağın üst katında yataklı süit: arkada yatak odası, önde oturma bölümü; boydan boya tek oda ----------
-def kabuk_d(t,f0,f1):
+def kabuk_d(t,f0,f1,yanlar=(1,-1)):
     ah=mat('ahsap',t['ahsap'],'ahsap'); pr=mat('piring','#94703c'); dv=mat('duvar',t['duvar'],'plastik'); tv=mat('tavan',t['tavan'],'plastik'); L=f1-f0; fo=(f0+f1)/2; z=np.linspace(f0-.004*(f1>.5),f1+.004*(f1<.5),3)   # iki yarı birazcık üst üste biner, aradan gök sızmaz
-    for s in(1,-1):
+    for s in yanlar:
         n0=len(NES)
         for i in range(round(L/PEN)): pencere(t,f0+PEN*(i+.5),0)
         yama([[(duvar_l(t,1.47)+.005,1.47,f)]+[(duvar_l(t,u),u,f) for u in(1.50,1.64,1.78,1.90,2.02)] for f in z],dv,ters=True,yum=50); W=duvar_l(t,2.02)
@@ -500,7 +560,7 @@ def kabuk_d(t,f0,f1):
         yama([[(l,0,f) for l in(0,.9,1.8,2.79)] for f in z],mat('hali',t['hali'],'hali'),yum=0,ters=True)
         if s<0:
             for o in NES[n0:]: o.data.transform(__import__('mathutils').Matrix.Scale(-1,4,(1,0,0))); o.data.flip_normals()
-    kutu((0,2.321,fo),(.07,.012,L),ah,.003)
+    kutu((0,2.321,fo),(.07,.012,L),ah,.003) if len(yanlar)>1 else kutu((.0175,2.321,fo),(.035,.012,L+.002),ah,0)   # aynalanınca üst üste binmesin
 def cicek(l,u,f,tohum=6,k=1.):
     boru((l,u,f),(l,u+.16*k,f),.045*k,mat('vazo','#efe9df'),18); rg=np.random.default_rng(tohum)
     for i in range(14):
@@ -1238,7 +1298,7 @@ def cikti(id,L):
         o.data.uv_layers.remove(o.data.uv_layers['resim'])
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o,_ in L]; bpy.ops.export_scene.gltf(filepath=f'{CIK}/i_{id}.glb',export_format='GLB',use_selection=True,export_yup=True,export_image_format='JPEG',export_jpeg_quality=87,export_normals=True,export_texcoords=True)
 if __name__=='__main__':
-    id=sys.argv[1]; hizli='hizli' in sys.argv; t=T[id]; t0=time.time(); HAM='/tmp/kabin_r/ham_'+id+'.npz'
+    id=sys.argv[1]; hizli='hizli' in sys.argv; t=T[id]; t0=time.time(); HAM='/tmp/kabin_r/ham_'+id+'.npz'; D=t.get('D',D); KP=D/t.get('dolap',2)
     if 'doku' in sys.argv:   # pişmişi yeniden kullan, yalnız dokuyu düzenle ve paketle
         bpy.ops.wm.open_mainfile(filepath='/tmp/kabin_r/k_'+id+'.blend'); a,u=bpy.data.objects['bolme'],bpy.data.objects['uc']; h=np.load(HAM); Ra,Ru=[{k[2:]:h[k] for k in h.files if k[0]==q} for q in 'au']
     else:
@@ -1260,8 +1320,9 @@ if __name__=='__main__':
             cam=[];led=[]
             for i in range(-N,N+1):
                 for s in(1,-1):
-                    for k in range(3): cam.append(((s*(duvar_l(t,PU)+.15),PU+.01,i*D+PEN*(k+.5)),(-s,-.28,0),.22*pk,.33*pk,9))
+                    for k in range(round(D/PEN)): cam.append(((s*(duvar_l(t,PU)+.15),PU+.01,i*D+PEN*(k+.5)),(-s,-.28,0),.22*pk,.33*pk,9))
                     if SU: led.append(((s*.862,1.815,i*D+D/2),(-s*.6,.8,0),D,.04,5.)); led.append(((s*1.20,1.50,i*D+D/2),(s*.25,-1,0),D,.03,2.2)); led.append(((s*.32,1.985,i*D+D/2),(0,-1,0),D,.03,6.*(not PV)+1e-4)); [led.append(((0,1.975,i*D+q),(0,-1,0),.14,.14,1.7)) for q in(.4,1.2) if PV and s>0]; continue
+                    if 'ust' in t: led.append(((s*1.93,2.09,i*D+D/2),(-s*.75,.65,0),D,.04,7.)); led.append(((s*1.05,2.29,i*D+.8),(0,-1,0),.5,D*.7,5.)); led.append(((s*.13,.93,i*D+.24),(0,-1,0),.08,.08,1.6)); led.append(((s*2.0,2.0,i*D+D/2),(-.2*s,-1,0),.2,D*.6,2.)); continue
                     x=t.get('kx',0); led.append(((s*(1.02+x),2.02,i*D+D/2),(-s*.5,.85,0),D,.05,5.5)); led.append(((s*(1.70+x),1.52,i*D+D/2),(s*.25,-1,0),D,.04,3.2)); led.append(((s*(.965+x),1.60,i*D+D/2),(-s*.35,-1,0),D,.04,2.2))
                     if BZ: led.append(((s*1.06,2.30,i*D+D/2),(-s*.75,.6,0),D,.04,6.5)); led.append(((s*2.12,1.55,i*D+.5),(0,-1,0),.05,.05,1.6)); led.append(((s*.40,2.41,i*D+D/2),(0,-1,0),.3,D*.6,3.))
                     if EK: led.append(((s*.63,2.05,i*D+D/2),(s*.8,.55,0),D,.04,6.)); led.append(((s*1.315,2.18,i*D+D/2),(0,-1,0),.2,D*.6,3.)); led.append(((s*.30,1.66,i*D+D/2),(0,-1,0),.3,D*.5,1.2))
