@@ -1,6 +1,6 @@
 /* ---------- gerçek radar: yağış (RainViewer) ve canlı uçak trafiği (AvioADSB) ----------
-   Yalnız uçaktaki ekranlar görünürken (kokpit ya da ekranlı kabin) istek atılır. Yağış: uçağın çevresinden tek 512'lik görüntü, 10 dakikada bir yenilenir.
-   Trafik: anahtarsız günlük hak ağ başına 100 istektir; bu yüzden en az 60 sn arayla sorulur, arada uçaklar hız ve yönleriyle yürütülür. Yalnız oyundaki uçağın yeri gönderilir. */
+   Yağış yalnız uçaktaki ekranlar görünürken istenir, trafik uçuş boyunca (gökyüzündeki uçaklar için, trafik.js). Yağış: uçağın çevresinden tek 512'lik görüntü, 10 dakikada bir yenilenir.
+   Trafik: anahtarsız günlük hak ağ başına 100 istektir; bu yüzden 90 sn arayla (hızlı zamanda 60, çevre boşsa 180) sorulur, arada uçaklar hız ve yönleriyle yürütülür. Yalnız oyundaki uçağın yeri gönderilir. */
 const RDR={zaman:0,yol:null,mt:-1e9,g:null,yuk:0,son:-1e9,hata:0,trf:null,tt:-1e9,tl:null,dur:0,tyuk:0,tl0:null};
 /* kaynağın rengi (15 dBZ ve üstü) -> dört kademe: yeşil, sarı, kırmızı, mor. 15'in altı ekranda çok soluk */
 const RDR_R=[[15,'88ddee'],[20,'00a3e0'],[25,'0077aa'],[30,'005588'],[34,'004768'],[35,'ffee00'],[40,'ffaa00'],[45,'ff4400'],[50,'c10000'],[54,'5d0000'],[55,'ffaaff'],[60,'ff77ff'],[65,'ffffff']].map(([d,h])=>[d,kHex('#'+h)]);
@@ -21,14 +21,14 @@ async function rdrYagis(m){
   } catch (e) { RDR.hata++; RDR.mt=-1e9; } RDR.yuk=0;
 }
 async function rdrTrafik(){
-  const t=performance.now(); if (RDR.tyuk||Date.now()<RDR.dur||t-RDR.tt<6e4) return; RDR.tyuk=1; RDR.tt=t; const lat=F.lat, lon=wrap(F.lon);
+  const t=performance.now(); if (RDR.tyuk||Date.now()<RDR.dur||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
   try { const r=await fetch(`https://avioadsb.org/v1/point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`); if (r.status===429) { RDR.dur=Date.now()+clamp(+r.headers.get('Retry-After')||600,60,86400)*1e3; throw 0; } if (!r.ok) throw 0; const j=await r.json();
-    RDR.trf=(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,150).map(a=>({lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3})); RDR.tl=t;
+    RDR.trf=(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,150).map(a=>({id:a.hex||(a.flight||'')+a.lat,tip:a.t||'',lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3})); RDR.tl=t;
   } catch {} RDR.tyuk=0;
 }
 /* ekran çizilirken çağrılır */
 function rdrIste(m){ if (!F||F.uzay||window.LOCAL_TILES||document.hidden) return; rdrYagis(m); rdrTrafik(); }
-const rdrVar=()=>RDR.g&&dist(F,RDR.g)<RDR.g.r?RDR.g:null, rdrTrfVar=()=>!!RDR.tl&&performance.now()-RDR.tl<18e4;
+const rdrVar=()=>RDR.g&&dist(F,RDR.g)<RDR.g.r?RDR.g:null, rdrTrfVar=()=>!!RDR.tl&&performance.now()-RDR.tl<24e4;
 /* çizim: başlangıç uçağın yeri, yukarı uçağın burnu (ya da kuzey: yon=0). R piksel = m metre */
 function rdrCiz(x,R,m,yon,W,ay={}){
   rdrIste(m); const g=rdrVar();

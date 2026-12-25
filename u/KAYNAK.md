@@ -25,3 +25,5 @@ Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve 
 `iss.glb` (uzay istasyonu) bu kaynaklardan gelmez: CinAir'in kendi çizimidir, `kaynak/araclar/ucak/iss.py` üretir.
 
 `i_*.glb` (yolcu kabinleri) CinAir'in kendi çizimidir; `kaynak/araclar/kabin/` ile üretilir, dışarıdan model ya da doku içermez ve GPL kapsamında değildir.
+
+`t_*.glb` (hava trafiğindeki uçaklar) aynı adlı `<id>.glb` modellerinin `kaynak/araclar/ucak/trafik.mjs` ile sadeleştirilmiş halidir; aynı kaynaklara ve GPLv2'ye tabidir.

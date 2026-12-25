@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -120,6 +120,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kokpit.js` | Kokpit görünümü. 3B Blender kokpit modeli yükleme ve hareketli parçalar; CSS 3B göstergeler (canlı canvas'lar); web derlemesinde CSS'ten kurulan yedek kokpit; kokpit gölgesi |
 | `kabin.js` | 3B yolcu kabini: koltuktan pencere bakışı ve koridor görünümü (§7.9) |
 | `radar.js` | Uçaktaki ekranlarda gerçek yağış radarı ve canlı uçak trafiği (§7.10) |
+| `trafik.js` | Hava trafiği: radardaki gerçek uçaklar gökyüzünde (§7.11) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -310,11 +311,18 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 
 ### 7.10 Gerçek radar (`radar.js`) ve teker kamerası
 - **Yağış:** RainViewer (anahtarsız, kişisel kullanım; en çok z7, dakikada 100 istek). Uçağın çevresinden tek 512'lik görüntü alınır; `rdrRenk` kaynağın renklerini yeşil, sarı, kırmızı, mora çevirir. Radarı olmayan bölgede ekran boş kalır.
-- **Trafik:** AvioADSB (`avioadsb.org/v1/point`, CC BY-NC 4.0, anahtarsız). Günlük hak ağ başına 100 istektir: en az 60 sn arayla sorulur, arada uçaklar hız ve yönleriyle yürütülür, 429 gelince beklenir. Bu aralığı kısaltma. adsb.lol, adsb.fi ve OpenSky tarayıcıdan okunamıyor (CORS), airplanes.live anahtar istiyor. Uygulama ticari olursa bu iki kaynak değişmeli.
-- İstekler yalnız ekran çizilirken atılır (`rdrIste`); dış görünümde istek yoktur. Kaynak gelmezse ekranda `RDR --`, `TRF --` yazar.
+- **Trafik:** AvioADSB (`avioadsb.org/v1/point`, CC BY-NC 4.0, anahtarsız). Günlük hak ağ başına 100 istektir: 90 sn arayla sorulur (zaman ×5 ve üstünde 60, çevre boşsa 180; yeni uçuşta en az 12), arada uçaklar hız ve yönleriyle yürütülür, 429 gelince beklenir. Bu aralığı kısaltma. adsb.lol, adsb.fi ve OpenSky tarayıcıdan okunamıyor (CORS), airplanes.live anahtar istiyor. Uygulama ticari olursa bu iki kaynak değişmeli.
+- Yağış yalnız ekran çizilirken istenir (`rdrIste`). Trafik, "Hava trafiği" ayarı açıkken uçuş boyunca her görünümde istenir (`trTick`). Kaynak gelmezse ekranda `RDR --`, `TRF --` yazar.
 - **Kokpit:** `gND`, `gMFD`. Harita ekranı olmayan beş kokpite `REKRAN` tablosundan küçük ekran (`gRadar`) takılır.
 - **Kabin ekranları:** Tek tuval (`kbeCiz`, 512×300) 4 sn'de bir `u_ekr` dokusuna yüklenir. Modeldeki ekran yüzeyleri `araclar/kabin/ekran_isaret.py` ile işaretlidir (doku koordinatı u>.505); `kabin_paket.py` yeniden çalışırsa bu da çalıştırılmalı. Aynalı bölmede yazı gölgelendiricide düzeltilir. Turboprop, planör ve çift kanatlı kabininde ekran yoktur.
 - **Teker kamerası:** Ana tekerin arkasından öne bakar. Özel yerler `TKKAM` (app.js); yoksa `kam` noktasının teker ekseninin arkasındaki eşi kullanılır.
+
+### 7.11 Hava trafiği (`trafik.js`)
+- `RDR.trf`'deki gerçek uçaklar gökyüzünde uçar. Uydurma uçak eklenmez; veri olmayan bölgede gökyüzü boştur. Ayar: `opt.trf` (2 adlarıyla, 1 adsız, 0 kapalı).
+- En yakın 14 uçak ad ve ışıkla, 35 km içindeki en çok 8'i (Akıcı'da 4) modelle görünür. Uzaktaki model ekranda `TR_PX` boyda kalacak kadar büyütülür (en çok `TR_BUY` kat), yaklaşınca gerçek boyuna iner.
+- Uçaklar gerçek zamanda yürür, zaman hızından etkilenmez. Yeni veri gelince `dx,dy,dh` farkı 6 sn'de erir, sıçrama olmaz. Oyuncunun uçağına çok yaklaşan, üstünden ya da altından geçirilir (`ya`). Yere 45 m'den yakın olan gösterilmez.
+- Tip, ICAO kodundan `TR_TIP` ile seçilir; ilk uyan satır geçerlidir. Kuyruk renkleri rastgeledir, havayolu boyası ya da logosu koyma.
+- Modeller: `node araclar/ucak/trafik.mjs` → `u/t_<id>.glb` (2–4,6 bin üçgen, dokusuz, hepsi 0,6 MB). Uçak modelleri değişirse yeniden çalıştır.
 
 ## 8. Testler
 
@@ -344,6 +352,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t112.py` | Uçuşa devam, yan tutulan telefonda ana ekran, klavye ipuçları; `d_*.png` | `sorunsuz 17` |
 | `t113.py [id,id]` | Donma: bütün uçaklarda kokpit ve kabinde uçarken yeni çizim yüzeyi ve çevre haritası hesabı yok | `sorunsuz 26` |
 | `t114.py akis\|bak [uçak]` | Radar ekranları ve öne bakan teker kamerası; `bak` → `rd_<uçak>.png` (`GERCEK=<klasör>` önceden indirilmiş gerçek veriyle) | akis: `sorunsuz 23` |
+| `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 14` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

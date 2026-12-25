@@ -23,7 +23,7 @@ with sync_playwright() as p:
         def de(ad,ok,ek=''):
             global iyi; iyi+=bool(ok); print(ad,'tamam' if ok else 'SORUN',ek,flush=True)
         g.evaluate("(()=>{const f=window.fetch; window.IS=[]; window.fetch=(u,...a)=>{ if(/rainviewer|avioadsb/.test(u)) { IS.push(String(u)); if (window.KES) return Promise.reject(new Error('kesik')); } return f(u,...a); }})()")
-        UC(g,'dargovde'); g.wait_for_timeout(1500); de('dis gorunumde istek yok',g.evaluate("IS.length===0"),g.evaluate("IS.length"))
+        UC(g,'dargovde'); g.wait_for_timeout(1500); de('dis gorunumde yagis istegi yok',g.evaluate("IS.every(u=>/avio/.test(u))"),g.evaluate("IS.length"))
         g.evaluate("setView(1)"); g.wait_for_function('RDR.g&&RDR.trf&&KOK.mhazir'); g.wait_for_timeout(1500); r=g.evaluate("[RDR.g.n,RDR.trf.length,rdrYas(),IS.length,Math.round(dist(F,RDR.g)),rdrTrfVar()]"); de('yagis ve trafik',r[0]>5000 and r[1]==9 and r[2] in(7,8) and r[4]<3000 and r[5],r)
         # yağış ekranda doğru yönde mi: uçak kuzeye bakarken bulut sağ üstte
         q=g.evaluate("""()=>{const h=F.hdg,s=[]; F.paused=true; for (const y of [0,Math.PI/2]) { F.hdg=y; const c=document.createElement('canvas'); c.width=c.height=400; gND(c.getContext('2d'),400,400,kVeri()); const d=c.getContext('2d').getImageData(0,40,400,320).data; let X=0,Y=0,n=0; for (let i=0;i<d.length;i+=4) if (d[i]>200&&d[i+1]<90&&d[i+2]<70) { X+=i/4%400; Y+=i/4/400|0; n++; } s.push([n,Math.round(X/n),Math.round(Y/n)+40]); } F.hdg=h; return s; }"""); de('yon',q[0][0]>30 and q[0][1]>205 and q[0][2]<320 and q[1][0]>30 and q[1][1]<195,q)
