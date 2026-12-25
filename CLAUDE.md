@@ -176,6 +176,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Donma tuzağı (Cesium çevre haritası):** `Model.fromGltfAsync` çevre haritasını kendiliğinden açar; uçak ilerledikçe durmadan yeniden hesaplanır ve telefonu dondurur. Her yeni modele `environmentMapOptions:CEVRESIZ` ver. Ortam ışığını `imageBasedLighting:isikKur()` ile kurulurken ver; sonradan verilirse gölgelendiriciler iki kez derlenir. `ambient` değerleri yerinde değiştirir. Yeni GLB'yi `python3 kaynak/araclar/sirala.py <dosya>` ile düzenle (öznitelik sırası aynı olsun, aynı gölgelendirici bir kez derlensin). Denetim: `t113.py`.
 - **Görüntü durursa (`durdu`):** iOS çizim bağlamını geri alınca "Oyunu yenile" tuşlu kart çıkar.
 - **Yarım kalan uçuş (`ucusYaz`, `ucusTick`, `devamEt`):** Havadayken 5 saniyede bir ve sayfa kapanırken `localStorage ufuk.ucus`'a yazılır. Ana ekranda "Uçuşa devam et" tuşu (`#devam`) çıkar; `startFlight(...,'hava',kayıt)` aynı yerden, en az 600 m yükseklikten sürdürür. İnince, uçuş bitirilince ve yeni uçuşta silinir; 3 günden eskisi gösterilmez. Uzay istasyonunda yoktur.
+- **Duraklatma:** Elle uçarken sayfa arkada kalınca (`visibilitychange`) uçuş duraklar. `durTus` ortada "Devam et" tuşunu (`#bDevam`) gösterir; kola, gaza, otopilota ve uçuş tuşlarına dokunmak da `surdur()` ile sürdürür. Kullanıcı bunu bir kez "yön çalışmadı" diye bildirdi: donmuş uçuşta kol oynuyor, uçak dönmüyordu. Denetim: `t118.py`.
 - **Ölçüm:** Bellek değişikliklerini başsız tarayıcıda WebGL doku sayacıyla ölç. iPad boyutunda açılış ≈230 MB doku olmalı; eskiden 790 MB'tı. Telefon boyutunda da ölç ve bundan aşağıda tut.
 
 ### 7.2 Uydu görüntüsü ve arazi
@@ -379,6 +380,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 19` |
 | `t116.py akis\|bak [gece]` | Hava durumu; `bak` → `hv_bak.png` / `hv_gece.png` kolajı | akis: `sorunsuz 16` |
 | `t117.py ruzgar [id,id]\|akis\|bak` | Rüzgârda iniş (13 uçak, 4 yön), kolay/gerçekçi, pas geçme, konuşmalar; `bak` → `rz_bak.png`. `ruzgar`ı üç dört parçaya bölüp aynı anda çalıştır | ruzgar: `sorunsuz 52`, akis: `sorunsuz 24` |
+| `t118.py` | Duraklayan uçuş: "Devam et" tuşu; kol, gaz, otopilot, tuş takımı ve eğimle sürdürme; `du_*.png` | `sorunsuz 11` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
