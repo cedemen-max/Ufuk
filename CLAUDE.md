@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + hava.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -122,6 +122,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `radar.js` | Uçaktaki ekranlarda gerçek yağış radarı ve canlı uçak trafiği (§7.10) |
 | `trafik.js` | Hava trafiği: radardaki gerçek uçaklar gökyüzünde (§7.11) |
 | `hava.js` | Hava durumu: bulut, yağmur, kar, sis, fırtına; gerçek hava verisi (§7.12) |
+| `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
+| `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -326,12 +328,24 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Modeller: `node araclar/ucak/trafik.mjs` → `u/t_<id>.glb` (2–4,6 bin üçgen, dokusuz, hepsi 0,6 MB). Uçak modelleri değişirse yeniden çalıştır.
 
 ### 7.12 Hava durumu (`hava.js`)
-- Ayar `opt.hava`: `'0'` kapalı (eski bulutsuz hal, aynen), `'gercek'` (varsayılan), ya da elle `bulutlu`, `yagmur`, `kar`, `sis`, `firtina` (`HV_TIP`). Yalnız görüntü ve sestir; `step()` ve otopilot havadan etkilenmez, böyle kalsın.
+- Ayar `opt.hava`: `'0'` kapalı (eski bulutsuz hal, aynen), `'gercek'` (varsayılan), ya da elle `bulutlu`, `yagmur`, `kar`, `sis`, `firtina` (`HV_TIP`). `hava.js` yalnız görüntü ve sestir; uçuşa etkisi `ruzgar.js`'dedir.
 - **Gerçek hava:** Open-Meteo (`api.open-meteo.com`, anahtarsız, CC BY 4.0, yalnız ticari olmayan kullanım; günde 10.000 istek). 60 km'de ya da 15 dakikada bir sorulur. `hvCevir` yanıtı görünüme çevirir. Gelmezse gökyüzü açık kalır; kota dolunca (429) yarım saat sorulmaz. Bulut ortamının ortak adresinde kota çoğu zaman doludur, orada gerçek yanıt görülemeyebilir. Ticari olursa bu kaynak da değişmeli.
 - **Bulut:** oyuncuyu izleyen, dünyaya sabit desenli 5 ince kat (Akıcı'da 3), tek çizim, 256'lık tek doku. Aynı desen işlemcide de okunur (`hvYer`): uçak bulutun içindeyse görüntü beyazlar.
 - **Sis, yağmur, kar:** tek ekran geçişi (`PostProcessStage`), gerekmedikçe kapalıdır. Derinliği ham okur: `czm_windowToEyeCoordinates` logaritmik derinliği kendi çevirir, `czm_readDepth` ile iki kez çevrilirse uçak da sise gömülür. Kokpit ve kabinde 45 m'den yakına uygulanmaz (`u_hiz.w`), içeri yağmaz.
 - `HV.gok` ve `HV.isik` gökyüzünü soldurur, güneşi kısar (`nightTick`, `sunLight`, `kabin.js`). Kapatınca, ana ekranda ve uzayda `hvSil()` her şeyi bellekten siler.
 - Sarsıntı (`hvSars`) yalnız çizilen duruşu oynatır; "canlı kamera" kapalıysa ya da cihazda "hareketi azalt" açıksa yoktur.
+
+### 7.13 Havanın uçuşa etkisi (`ruzgar.js`)
+- Ayar `opt.etki`: `'1'` gerçekçi (varsayılan), `'0'` kolay (hava yalnız görüntü). Hava "Kapalı" iken rüzgâr hiç yoktur.
+- `RZ.v` (m/s) yerdeki rüzgâr, `RZ.y` geldiği yön, `RZ.tb` türbülans. Büyüklük uçağın kalkış hızının %20'siyle sınırlıdır; hiçbir uçak inemeyecek rüzgâr görmez. `rzGuc()` yükseklikle artırır.
+- `rzSurukle` yalnız havada sürükler. Rota tutan her yer burnu `rzBas(iz)` ile rüzgâra çevirir; otopilota yeni rota kodu eklersen onu da kullan. Teker koymadan önce burun pist yönüne getirilir.
+- Pist rüzgâra karşı seçilir (`rzPist`). Bunun için `rzOnden` iki havaalanının havasını tek istekte önceden alır.
+- `ilsVeri` elle yaklaşırken eksen ve süzülüş sapmasını verir: ekranda `#ils`, kokpitte `gPFD` elmasları. "Pas geç" tuşu `#bSkip`'in son yaklaşmadaki halidir; otopilot tırmanıp yeniden yaklaşır (`F.pas`).
+
+### 7.14 Konuşmalar (`telsiz.js`)
+- Ayar `opt.tel`: `tr` (varsayılan), `en`, `'0'`. Cihazın kendi konuşma sesi okur (dosya yok, ağ isteği yok); o dilde ses yoksa, "Uçak sesleri" kapalıysa ya da zaman ×4'ten hızlıysa yalnız yazı (`#telsiz`) çıkar.
+- Metinler `TEL_S`'dedir; iki dilde de aynı anahtarlar olmalı. `telSoyle(anahtar,{...})` kuyruğa koyar, kule öne geçer, süresi geçen söylenmez. Kabinde kule duyulmaz. `telSil()` ana ekranda ve uzayda her şeyi susturur.
+- Metinler oyunun kendisinindir; gerçek havayolu ya da çağrı adı koyma. Belediye adıyla geçen havaalanlarının şehri `TEL_SEH`'dedir.
 
 ## 8. Testler
 
@@ -363,6 +377,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t114.py akis\|bak [uçak]` | Radar ekranları ve öne bakan teker kamerası; `bak` → `rd_<uçak>.png` (`GERCEK=<klasör>` önceden indirilmiş gerçek veriyle) | akis: `sorunsuz 23` |
 | `t115.py akis\|bak` | Hava trafiği; `bak` → `tr_bak.png` (`GERCEK=<a.json>` ile gerçek veri, `TOD=gece`) | akis: `sorunsuz 19` |
 | `t116.py akis\|bak [gece]` | Hava durumu; `bak` → `hv_bak.png` / `hv_gece.png` kolajı | akis: `sorunsuz 16` |
+| `t117.py ruzgar [id,id]\|akis\|bak` | Rüzgârda iniş (13 uçak, 4 yön), kolay/gerçekçi, pas geçme, konuşmalar; `bak` → `rz_bak.png`. `ruzgar`ı üç dört parçaya bölüp aynı anda çalıştır | ruzgar: `sorunsuz 52`, akis: `sorunsuz 24` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

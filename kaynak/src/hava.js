@@ -1,5 +1,5 @@
 /* ---------- hava durumu: bulut, yağmur, kar, sis, fırtına ----------
-   Ayar opt.hava: '0' kapalı, 'gercek' (Open-Meteo, anahtarsız), ya da elle seçilen hava. Yalnız görünüm ve sestir; uçuş hesabını, otopilotu ve inişi etkilemez.
+   Ayar opt.hava: '0' kapalı, 'gercek' (Open-Meteo, anahtarsız), ya da elle seçilen hava. Yalnız görünüm ve sestir; uçuşa etkisi ruzgar.js'dedir.
    Bulut: oyuncuyu izleyen, dünyaya sabitlenmiş desenli birkaç ince kat, tek çizim. Sis, yağmur ve kar: derinliğe bakan tek ekran geçişi; hava açıkken ikisi de kapalıdır. */
 const HV={d:null,F:null,x:0,y:0,la:0,lo:0,t:0,faz:0,sim:0,sil:4,gok:0,isik:1,ic:0,al:1,p:null,st:null,ver:null,vt:-1e9,yuk:0,hata:0,n:null,soy:null,U:null}, HV_N=5, HV_R=15e4, HV_D=256;
 /* b bulut payı, y yağmur, k kar, s sis yoğunluğu (1/m), u sisin üst sınırı, f fırtına, r sarsıntı, tb bulut tabanı (yerden), kal kalınlığı */
@@ -14,10 +14,13 @@ function hvCevir(c){   // Open-Meteo'nun anlık değerleri -> görünüm
   if (sis||V<9000) { o.s=3/clamp(sis?Math.min(V,1500):V,250,9000); o.u=sis?250:1100; }
   o.ad=f?'firtina':kar?'kar':yagar?'yagmur':sis?'sis':o.b>.3?'bulutlu':'acik'; o.isi=c.temperature_2m; o.ruz=c.wind_speed_10m; o.yon=c.wind_direction_10m; return o;
 }
+async function hvAl(L){   // bir ya da iki yerin anlık havası
+  const Y=k=>L.map(a=>((k==='lon'?wrap(a.lon):a.lat)*R2D).toFixed(2)).join(','), r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${Y('lat')}&longitude=${Y('lon')}&current=temperature_2m,rain,showers,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m`);
+  if (r.status===429) HV.kota=performance.now()+18e5; if (!r.ok) throw 0; const j=await r.json(); return Array.isArray(j)?j:[j];   // kota dolduysa yarım saat sorma
+}
 async function hvVeri(){
   const t=performance.now(), v=HV.ver; if (HV.yuk||document.hidden||t<(HV.kota||0)||t-HV.vt<(HV.hata?6e4:HV.soy!==F?2e3:6e4)) return; if (v&&HV.soy===F&&t-HV.vt<9e5&&dist(F,v)<6e4) return; HV.yuk=1; HV.vt=t; const me=F, la=F.lat, lo=wrap(F.lon), ilk=HV.soy!==F;
-  try { const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(la*R2D).toFixed(2)}&longitude=${(lo*R2D).toFixed(2)}&current=temperature_2m,rain,showers,snowfall,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_direction_10m`); if (r.status===429) HV.kota=performance.now()+18e5; if (!r.ok) throw 0;   // kota dolduysa yarım saat sorma
-     const j=await r.json(); HV.ver={lat:la,lon:lo,h:hvCevir(j.current)}; HV.hata=0; HV.soy=me; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); hvNot(); }
+  try { const [j]=await hvAl([{lat:la,lon:lo}]); HV.ver={lat:la,lon:lo,h:hvCevir(j.current)}; HV.hata=0; HV.soy=me; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); hvNot(); }
   catch { HV.hata=1; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&HV.hata&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); HV.soy=me; hvNot(); } HV.yuk=0;
 }
 function hvYazi(){ const h=HV.ver&&HV.ver.h; if (!h) return HV.hata?'Hava verisi alınamadı, gökyüzü açık':'Hava verisi bekleniyor'; const kt=opt.unit==='kt'; return `Burada hava şu an ${HV_AD[h.ad]}, ${Math.round(h.isi)}°, rüzgâr ${n0(kt?h.ruz/1.852:h.ruz)} ${kt?'knot':'km/sa'}`; }
@@ -96,4 +99,4 @@ function hvTick(dt){
   G.u_hiz.x=HV.faz; G.u_hiz.y=Lc; G.u_hiz.z=2*Math.tan(cam.frustum.fovy/2)/Math.max(200,scene.drawingBufferHeight); G.u_hiz.w=hvIcMi()?45:0; G.u_yag.x=ya*.62; G.u_yag.y=kr*.6; G.u_yag.z=clamp(V*.022,.22,3.6); G.u_yag.w=clamp(V*.012,.05,2);
 }
 /* bulutta ve fırtınada hafif sarsıntı: yalnız görüntü */
-function hvSars(x){ const d=HV.d; if (!d||!F||F.ground||F.paused||opt.canli==='0'||AZHAREKET.matches) return x; const k=(d.r*HV.al*.5+HV.ic*.6)*smooth(20,250,F.alt-F.gs); if (k<.01) return x; const t=HV.t, a=.011*k*(Math.sin(t*2.1)+.6*Math.sin(t*3.7+1)+.4*Math.sin(t*6.3+2)), b=.005*k*(Math.sin(t*1.7+4)+.6*Math.sin(t*4.1)); return axes(F.lat,F.lon,F.hdg,F.pit+b,F.roll+a); }
+function hvSars(x){ const d=HV.d; if (!d||!F||F.ground||F.paused||opt.canli==='0'||AZHAREKET.matches) return x; const k=(opt.etki==='0'?1:.45)*(d.r*HV.al*.5+HV.ic*.6)*smooth(20,250,F.alt-F.gs); if (k<.01) return x; const t=HV.t, a=.011*k*(Math.sin(t*2.1)+.6*Math.sin(t*3.7+1)+.4*Math.sin(t*6.3+2)), b=.005*k*(Math.sin(t*1.7+4)+.6*Math.sin(t*4.1)); return axes(F.lat,F.lon,F.hdg,F.pit+b,F.roll+a); }
