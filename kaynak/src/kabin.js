@@ -9,11 +9,12 @@ const kbVar=()=>!!(F&&!F.uzay&&KBMETA[F.P.id]&&F.model&&F.model._gercek&&KB.hata
 let kbPT=0;
 function kbPerde(on){ clearTimeout(kbPT); $('perde').classList.toggle('on',on); if (on) kbPT=setTimeout(()=>kbPerde(false),12000); }
 function kbBolum(){ if (!F||!kbIc()||!kbIki()||KB.yuk||$('perde').classList.contains('on')) return; const me=F; kbPerde(true); setTimeout(()=>{ if (F!==me||!kbIc()) { kbPerde(false); return; } F.bolum=F.bolum?0:1; kbSil(); view.yaw=view.pitch=0; view.zoom=1; paintHud(); },420); }
-function kbBoya(){ const b=$('bBolum'), on=!!F&&kbIc()&&kbIki(); if (b.hidden===on) b.hidden=!on; if (on) b.lastElementChild.textContent=F.bolum?'Ekonomi':'Business'; else if ($('perde').classList.contains('on')) kbPerde(false); }
+const kbAd=b=>(F.P.id==='dev'?['Üst kat','Alt kat']:['Business','Ekonomi'])[b?1:0];
+function kbBoya(){ const b=$('bBolum'), on=!!F&&kbIc()&&kbIki(); if (b.hidden===on) b.hidden=!on; if (on) b.lastElementChild.textContent=kbAd(F.bolum); else if ($('perde').classList.contains('on')) kbPerde(false); }
 function kbSil(){ if (KB.m) { try { scene.primitives.remove(KB.m); } catch {} } KB.m=null; KB.id=null; KB.hazir=false; }
 /* güneş hangi camdan giriyor? k: camın kenarına göre uzaklık (1 kenar), t: ışının cama kadar yolu */
 const KB_CAM={ acik:M=>`float x=u_s.x<0.?-1.:1., t1=clamp((x*${M.acik[0].toFixed(3)}-p.x)/(abs(u_s.x)<1e-3?x*1e-3:u_s.x),0.,9.); vec3 c=p+u_s*t1; float S=mix(${M.acik[1].toFixed(3)},${M.acik[2].toFixed(3)},clamp((c.z-(${M.acik[3].toFixed(3)}))/${(M.acik[4]-M.acik[3]).toFixed(3)},0.,1.)); k=1.-(c.y-S)*4.; t=min(t1,.5);`,   // üstü açık: güneş yan duvarın üstünden giriyor mu
-  boru:M=>`vec2 a=vec2(p.x,p.y-u_b.y), s=u_s.xy; float A=dot(s,s), B=dot(a,s), R=u_b.x+.13, D=B*B-A*(dot(a,a)-R*R); if(D>0.&&A>1e-4){ t=(sqrt(D)-B)/A; vec3 c=p+u_s*t; float z=mod(c.z,u_b.z)-u_b.z*.5; k=${M.yuv?`length(vec2(z,c.y-u_b.w))/${M.yuv.toFixed(3)}`:'kose(vec2(z,c.y-u_b.w)/(vec2(.112,.166)*u_pk),3.2)'}; }`,
+  boru:M=>`vec2 a=vec2(p.x,p.y-u_b.y), s=u_s.xy; float A=dot(s,s), B=dot(a,s), R=u_b.x+.13, D=B*B-A*(dot(a,a)-R*R); if(D>0.&&A>1e-4){ t=(sqrt(D)-B)/A; vec3 c=p+u_s*t; float z=mod(c.z,u_b.z)-u_b.z*.5; k=${M.yuv?`length(vec2(z,c.y-u_b.w))/${M.yuv.toFixed(3)}`:'kose(vec2(z,c.y-u_b.w)/(vec2(.112,.166)*u_pk),3.2)'}; ${M.goz.cik?`if(c.z<${(M.ara[0]*M.D).toFixed(2)}||c.z>${(M.ara[1]*M.D).toFixed(2)}) k=9.;`:''} }`,
   duz:M=>`float t1=(sign(u_s.x)*${M.yarim||'.97'}-p.x)/(abs(u_s.x)<1e-3?1e-3:u_s.x), t2=(1.53-p.y)/max(u_s.y,1e-3); vec3 c=p+u_s*t1;
     ${M.camlar.map(q=>`cam(kose(vec2(c.z-(${q[0].toFixed(3)}),c.y-1.05)/vec2(${q[1].toFixed(3)},${q[2].toFixed(3)}),${q[3].toFixed(1)}),t1,k,t);`).join(' ')}
     ${M.tcam?'if(u_s.y>.02){ c=p+u_s*t2; cam(kose(vec2(abs(c.x)-.42,c.z-1.20)/vec2(.27,.41),5.),t2,k,t); }':''}
@@ -38,15 +39,16 @@ async function kbKur(){
     const m=await C.Model.fromGltfAsync({url:veri,basePath:'kabin/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED});
     if (F!==me||!kbIc()||id!==kbId()) { m.destroy(); throw 0; } m._sh=sh; m.show=true; scene.primitives.add(m); KB.m=m; kbYer();
     m.readyEvent.addEventListener(()=>{ if (KB.m!==m) return; KB.hazir=true; paintHud(); kbPerde(false); });
-  } catch (e) { if (e) { console.warn('kabin modeli',e); kbPerde(false); if (F===me&&id!==F.P.id) { F.bolum=0; toast('Ekonomi bölümü yüklenemedi. Biraz sonra yeniden dene.'); paintHud(); } else KB.hata=id; if (F===me&&KB.hata===id&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
+  } catch (e) { if (e) { console.warn('kabin modeli',e); kbPerde(false); if (F===me&&id!==F.P.id) { F.bolum=0; toast((F.P.id==='dev'?'Alt kat':'Ekonomi bölümü')+' yüklenemedi. Biraz sonra yeniden dene.'); paintHud(); } else KB.hata=id; if (F===me&&KB.hata===id&&view.mode===8) setView(2); } if (!KB.m) KB.id=null; }
   KB.yuk=0;
 }
 /* kabinde bakış: 2 cam kenarı koltuk, 8 koridor. Yakınlaştırma koltukta cama eğilmek, koridorda yürümektir. */
 function kbGoz(dt){
   const h=kCanli(dt), j=kTitre(dt), z=Math.log2(view.zoom||1); let g, ya, pt; const G=kbM().goz;
   if (view.mode===2) { const e=clamp(.45-z/2,0,1)*(1-smooth(.35,1.3,view.yaw)), y=clamp(z/2.5,0,1); g=[0,1,2].map(i=>lerp(lerp(G.k[i],G.c[i],e),G.d[i],y)); ya=-lerp(1.12,1.42,e)+(view.yaw=clamp(view.yaw,-1.9,2.7)); pt=lerp(-.12,-.25,e)+(G.eg||0)+view.pitch; }
-  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*(G.adim||3.2)*yon,G.kor[4]??-9,G.kor[5]??8.5)]; ya=view.yaw+don; if (G.yol) { const y=G.yol, i=clamp(y.findIndex(q=>q[0]>g[2]),1,y.length-1); g[0]=y.some(q=>q[0]>g[2])?lerp(y[i-1][1],y[i][1],smooth(y[i-1][0],y[i][0],g[2])):y[y.length-1][1]; }   // don: ilk bakış yönü; business kabininde arkaya
-    pt=-.13+(G.eg||0)+view.pitch; }
+  else { const don=G.kor[3]||0, yon=Math.cos(don)<0?-1:1; g=[G.kor[0],G.kor[1],clamp(G.kor[2]-z*(G.adim||3.2)*yon,G.kor[4]??-9,G.kor[5]??8.5)]; ya=view.yaw+don; if (G.yol) { const y=G.yol, i=clamp(y.findIndex(q=>q[0]>g[2]),1,y.length-1); g[1]+=y.some(q=>q[0]>g[2])?lerp(y[i-1][2]||0,y[i][2]||0,clamp((g[2]-y[i-1][0])/(y[i][0]-y[i-1][0]),0,1)):y[y.length-1][2]||0; g[0]=y.some(q=>q[0]>g[2])?lerp(y[i-1][1],y[i][1],smooth(y[i-1][0],y[i][0],g[2])):y[y.length-1][1]; }   if (G.cik&&g[2]>G.cik) kbBolum();   // merdivenin başına varınca üst kat
+    // don: ilk bakış yönü; business kabininde arkaya
+    pt=-.13+(G.eg||0)+view.pitch+(G.cik?smooth(10.8,12.4,g[2])*.34:0); }
   return {g:[g[0]-h.p[0]*.6,g[1]+h.p[1]*.6,g[2]+h.p[2]*.6],ya:ya+j[0]*.6+h.yaw*.4,pt:clamp(pt+j[1]*.6+h.pit*.4,-1.35,1.35),rol:h.rol*.5};
 }
 function kbTaban(){ const w=F.b.win, M=kbM(); if (M.taban) return [0,...M.taban]; return [0,w[1]-M.pu+(M.kat||0),w[2]+(M.kay||0)]   /* kat: üst kat yüksekliği */; }

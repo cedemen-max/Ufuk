@@ -1,4 +1,4 @@
-# Yolcu kabini. Kullanım: t109.py akis | bolum | bak [uçak] [eko]   (bolum için uçak genisgovde; bak → i_<uçak>.png kolajı)
+# Yolcu kabini. Kullanım: t109.py akis | bolum | bak [uçak] [eko]   (bolum için uçak genisgovde ya da dev; bak → i_<uçak>.png kolajı)
 from harness import *
 import sys
 MOCK=open('mock.js').read(); IS=sys.argv[1] if len(sys.argv)>1 else 'akis'; ID=sys.argv[2] if len(sys.argv)>2 else 'dargovde'
@@ -14,6 +14,8 @@ with sync_playwright() as p:
         B=lambda ad:print(ad,g.evaluate("[KB.id,KB.hazir,!!F.bolum,$('bBolum').hidden,$('bBolum').innerText.replace('\\n',' '),$('perde').classList.contains('on'),gorAd(view.mode)]"))
         def bas(): g.locator('#bBolum').tap(); g.wait_for_timeout(700); g.wait_for_function("KB.hazir&&!$('perde').classList.contains('on')",timeout=60000); g.wait_for_timeout(600)
         B('ilk'); bas(); B('koltukta'); g.evaluate("setView(8)"); g.wait_for_timeout(500); B('koridor'); g.evaluate("setView(0)"); g.wait_for_timeout(500); B('takip'); g.evaluate("setView(8)"); g.wait_for_function('KB.hazir',timeout=60000); B('geri'); bas(); B('business')
+        if ID=='dev':   # alt kattaki merdivenden yürüyerek üst kata çıkılır
+            bas(); B('alt kat'); g.evaluate("view.zoom=.13"); g.wait_for_timeout(500); print('merdiven',g.evaluate('kbGoz(0).g.map(q=>+q.toFixed(1))')); g.evaluate("view.zoom=.1"); g.wait_for_function("KB.hazir&&!F.bolum&&!$('perde').classList.contains('on')",timeout=60000); g.wait_for_timeout(600); B('merdivenden cikinca')
         print('ayni anda tek model',g.evaluate("(()=>{let n=0;for(let i=0;i<scene.primitives.length;i++){const m=scene.primitives.get(i);if(m instanceof C.Model&&m._sh)n++}return n})()")); bas(); g.evaluate("goHome()"); ucus(ID); g.evaluate("setView(2)"); g.wait_for_function('KB.hazir',timeout=60000); B('yeni ucus')
         g.evaluate("window.fetch=(f=>(u,...a)=>String(u).includes('_eko')?Promise.resolve(new Response('',{status:404})):f(u,...a))(window.fetch)"); bas(); B('dosya gelmezse'); ucus('dargovde'); g.evaluate("setView(2)"); g.wait_for_function('KB.hazir',timeout=60000); B('tek bolumlu ucak')
     elif IS=='akis':
