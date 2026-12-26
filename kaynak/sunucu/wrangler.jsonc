@@ -1,8 +1,0 @@
-{
-  "name": "cinair-ucak",
-  "main": "src/index.js",
-  "compatibility_date": "2026-01-01",
-  "observability": { "enabled": false },
-  "durable_objects": { "bindings": [{ "name": "KAPI", "class_name": "Kapi" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Kapi"] }]
-}

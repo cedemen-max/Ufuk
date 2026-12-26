@@ -38,6 +38,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 / (depo kökü = GitHub Pages sitesi)
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
+├─ wrangler.jsonc          ← ara sunucunun Cloudflare ayarı (kökte kalmalı, §7.23)
 ├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
@@ -419,10 +420,10 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Piste 9 km kala `gzPist` gerçeğin yaklaştığı pist başını bulur (`F.ger.pist`, `setPlan` onu kullanır) ve inişi otopilot tamamlar. Sinyal kaybolunca, hak bitince ya da uçak başka yere inince de otopilot sürdürür.
 
 ### 7.23 Ara sunucu (`kaynak/sunucu`)
-- adsb.fi tarayıcıdan okunamaz (CORS). Kullanıcının ücretsiz Cloudflare hesabındaki `cinair-ucak` programı sorar, yanıtı sadeleştirip oyuna verir. Adresi `radar.js` içindeki `ARA` sabitindedir; boşsa oyun yalnız AvioADSB kullanır. adsb.fi Türkiye'yi de görür (İstanbul çevresi ≈45 uçak, AvioADSB 1).
+- adsb.fi tarayıcıdan okunamaz (CORS). Kullanıcının ücretsiz Cloudflare hesabındaki `ufuk` programı sorar, yanıtı sadeleştirip oyuna verir. Adresi `radar.js` içindeki `ARA` sabitindedir; boşsa oyun yalnız AvioADSB kullanır. adsb.fi Türkiye'yi de görür (İstanbul çevresi ≈45 uçak, AvioADSB 1).
 - adsb.fi koşulu: saniyede en çok 1 istek, kişisel ve ticari olmayan kullanım, atıf. Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer; `ARALIK`'ı 1000'in altına indirme. Yalnız `SITE` listesindeki siteye ve iki yola yanıt verir.
 - Bütün uçak istekleri `uckIste` ile gider (`radar.js`). Ara sunucu üç kez susarsa 5 dakika AvioADSB'ye dönülür. Site ya da alan adı değişirse `SITE`'yi de değiştir.
-- Yayın: `README.md`'deki "Deploy to Cloudflare" düğmesi kullanıcının GitHub'ında ayrı bir kopya depo açar; buradaki kod değişince o kendiliğinden yenilenmez. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
+- Yayın: Cloudflare'deki `ufuk` programı bu depoyu izler; `main`'e her gönderimde kökteki `wrangler.jsonc` ile kendiliğinden yenilenir. O dosyayı silme ya da taşıma: bulamazsa bütün siteyi yayınlar, ara sunucu durur. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
 - Evde alıcı çalıştırıp AvioADSB üye anahtarı almak da bir yoldur (ayda 10.000). Anahtarı depoya koyma; hesap ya da adres çoğaltarak sınır aşma.
 
 ## 8. Testler

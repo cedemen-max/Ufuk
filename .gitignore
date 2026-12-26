@@ -9,3 +9,4 @@ __pycache__/
 .bvenv/
 kaynak/modeller/kabin/*.glb
 kaynak/modeller/kabin/*.jpg
+.wrangler/
