@@ -1,0 +1,70 @@
+Danube|Danube|Tuna Nehri|Donau
+Rhine|Rhine|Ren Nehri|Rijn
+Rhein|Rhine|Ren Nehri|Rijn
+Waal|Waal (river)|Waal Nehri|Waal
+Lek|Lek (river)|Lek Nehri|Lek
+IJssel|IJssel|IJssel Nehri|IJssel
+Nederrijn|Nederrijn|Aşağı Ren|Nederrijn
+Elbe|Elbe|Elbe Nehri|Elbe
+Oder|Oder|Oder Nehri|Oder
+Vistula|Vistula|Vistül Nehri|Weichsel
+Loire|Loire|Loire Nehri|Loire
+Seine|Seine|Sen Nehri|Seine
+Ebro|Ebro|Ebro Nehri|Ebro
+Tagus|Tagus|Tejo Nehri|Taag
+Tajo|Tagus|Tejo Nehri|Taag
+Dnieper|Dnieper|Dinyeper Nehri|Dnjepr
+Dnepre|Dnieper|Dinyeper Nehri|Dnjepr
+Volga|Volga|Volga Nehri|Wolga
+Ural|Ural (river)|Ural Nehri|Oeral
+Pechora|Pechora (river)|Peçora Nehri|Petsjora
+Neva|Neva|Neva Nehri|Neva
+Euphrates|Euphrates|Fırat Nehri|Eufraat
+Firat|Euphrates|Fırat Nehri|Eufraat
+Al Furat|Euphrates|Fırat Nehri|Eufraat
+Tigris|Tigris|Dicle Nehri|Tigris
+Dicle|Tigris|Dicle Nehri|Tigris
+Nile|Nile|Nil Nehri|Nijl
+White Nile|White Nile|Beyaz Nil|Witte Nijl
+Blue Nile|Blue Nile|Mavi Nil|Blauwe Nijl
+Niger|Niger River|Nijer Nehri|Niger
+Congo|Congo River|Kongo Nehri|Kongo
+Zambezi|Zambezi|Zambezi Nehri|Zambezi
+Orange|Orange River|Oranj Nehri|Oranjerivier
+Volta|Volta River|Volta Nehri|Volta
+Sénégal|Senegal River|Senegal Nehri|Senegal
+Ganges|Ganges|Ganj Nehri|Ganges
+Indus|Indus River|İndus Nehri|Indus
+Brahmaputra|Brahmaputra River|Brahmaputra Nehri|Brahmaputra
+Irrawaddy|Irrawaddy River|İravadi Nehri|Irrawaddy
+Salween|Salween River|Salween Nehri|Salween
+Mekong|Mekong|Mekong Nehri|Mekong
+Yangtze|Yangtze|Yangtze Nehri|Yangtze
+Huang|Yellow River|Sarı Irmak|Gele Rivier
+Yellow|Yellow River|Sarı Irmak|Gele Rivier
+Amur|Amur|Amur Nehri|Amoer
+Lena|Lena (river)|Lena Nehri|Lena
+Ob|Ob (river)|Obi Nehri|Ob
+Irtysh|Irtysh|İrtiş Nehri|Irtysj
+Yenisey|Yenisey|Yenisey Nehri|Jenisej
+Kolyma|Kolyma (river)|Kolima Nehri|Kolyma
+Syr  Darya|Syr Darya|Seyhun Nehri|Syr Darja
+Amu  Darya|Amu Darya|Ceyhun Nehri|Amu Darja
+Mississippi|Mississippi River|Mississippi Nehri|Mississippi
+Missouri|Missouri River|Missouri Nehri|Missouri
+Ohio|Ohio River|Ohio Nehri|Ohio
+Colorado|Colorado River|Colorado Nehri|Colorado
+Columbia|Columbia River|Columbia Nehri|Columbia
+Rio Grande|Rio Grande|Rio Grande|Rio Grande
+Mackenzie|Mackenzie River|Mackenzie Nehri|Mackenzie
+Yukon|Yukon River|Yukon Nehri|Yukon
+St. Lawrence|St. Lawrence River|Saint Lawrence Nehri|Saint Lawrence
+Niagara|Niagara River|Niagara Nehri|Niagara
+Fraser|Fraser River|Fraser Nehri|Fraser
+Amazonas|Amazon River|Amazon Nehri|Amazone
+Orinoco|Orinoco|Orinoko Nehri|Orinoco
+Paraná|Paraná River|Paraná Nehri|Paraná
+São  Francisco|São Francisco River|São Francisco Nehri|São Francisco
+Magdalena|Magdalena River|Magdalena Nehri|Magdalena
+Murray|Murray River|Murray Nehri|Murray
+Darling|Darling River|Darling Nehri|Darling

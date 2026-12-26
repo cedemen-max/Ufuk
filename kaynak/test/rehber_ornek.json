@@ -1,0 +1,819 @@
+{
+"w": {
+"Q542854": {
+"id": "Q542854",
+"sitelinks": {
+"enwiki": {
+"title": "Gordion"
+},
+"nlwiki": {
+"title": "Gordium"
+},
+"trwiki": {
+"title": "Gordion"
+}
+}
+},
+"Q945388": {
+"id": "Q945388",
+"sitelinks": {
+"enwiki": {
+"title": "Polatlı"
+},
+"trwiki": {
+"title": "Polatlı"
+}
+}
+},
+"Q168866": {
+"id": "Q168866",
+"sitelinks": {
+"enwiki": {
+"title": "Eskişehir"
+},
+"nlwiki": {
+"title": "Eskişehir (stad)"
+},
+"trwiki": {
+"title": "Eskişehir"
+}
+}
+},
+"Q3640": {
+"id": "Q3640",
+"sitelinks": {
+"enwiki": {
+"title": "Ankara"
+},
+"nlwiki": {
+"title": "Ankara"
+},
+"trwiki": {
+"title": "Ankara"
+}
+}
+},
+"Q51614": {
+"id": "Q51614",
+"sitelinks": {
+"enwiki": {
+"title": "Anatolia"
+},
+"nlwiki": {
+"title": "Anatolië"
+},
+"trwiki": {
+"title": "Anadolu"
+}
+}
+},
+"Q200951": {
+"id": "Q200951",
+"sitelinks": {
+"enwiki": {
+"title": "Bolu"
+},
+"nlwiki": {
+"title": "Bolu (stad)"
+},
+"trwiki": {
+"title": "Bolu"
+}
+}
+},
+"Q188894": {
+"id": "Q188894",
+"sitelinks": {
+"enwiki": {
+"title": "Kütahya"
+},
+"nlwiki": {
+"title": "Kütahya (stad)"
+},
+"trwiki": {
+"title": "Kütahya"
+}
+}
+},
+"Q166824": {
+"id": "Q166824",
+"sitelinks": {
+"enwiki": {
+"title": "Afyonkarahisar"
+},
+"nlwiki": {
+"title": "Afyonkarahisar (stad)"
+},
+"trwiki": {
+"title": "Afyonkarahisar"
+}
+}
+},
+"Q175323": {
+"id": "Q175323",
+"sitelinks": {
+"enwiki": {
+"title": "Adapazarı"
+},
+"nlwiki": {
+"title": "Adapazarı"
+},
+"trwiki": {
+"title": "Adapazarı"
+}
+}
+},
+"Q129649": {
+"id": "Q129649",
+"sitelinks": {
+"enwiki": {
+"title": "İzmit"
+},
+"nlwiki": {
+"title": "İzmit"
+},
+"trwiki": {
+"title": "İzmit"
+}
+}
+},
+"Q406": {
+"id": "Q406",
+"sitelinks": {
+"enwiki": {
+"title": "Istanbul"
+},
+"nlwiki": {
+"title": "Istanbul"
+},
+"trwiki": {
+"title": "İstanbul"
+}
+}
+},
+"Q40738": {
+"id": "Q40738",
+"sitelinks": {
+"enwiki": {
+"title": "Bursa"
+},
+"nlwiki": {
+"title": "Bursa (stad)"
+},
+"trwiki": {
+"title": "Bursa"
+}
+}
+},
+"Q211823": {
+"id": "Q211823",
+"sitelinks": {
+"enwiki": {
+"title": "Lake Tuz"
+},
+"nlwiki": {
+"title": "Tuz Gölü"
+},
+"trwiki": {
+"title": "Tuz Gölü"
+}
+}
+},
+"Q206891": {
+"id": "Q206891",
+"sitelinks": {
+"enwiki": {
+"title": "Kırıkkale"
+},
+"nlwiki": {
+"title": "Kırıkkale (stad)"
+},
+"trwiki": {
+"title": "Kırıkkale"
+}
+}
+},
+"Q79857": {
+"id": "Q79857",
+"sitelinks": {
+"enwiki": {
+"title": "Konya"
+},
+"nlwiki": {
+"title": "Konya (stad)"
+},
+"trwiki": {
+"title": "Konya"
+}
+}
+},
+"Q925688": {
+"id": "Q925688",
+"sitelinks": {
+"enwiki": {
+"title": "Uludağ"
+},
+"nlwiki": {
+"title": "Uludağ"
+},
+"trwiki": {
+"title": "Uludağ"
+}
+}
+},
+"Q192522": {
+"id": "Q192522",
+"sitelinks": {
+"enwiki": {
+"title": "Çatalhöyük"
+},
+"nlwiki": {
+"title": "Çatalhöyük"
+},
+"trwiki": {
+"title": "Çatalhöyük"
+}
+}
+},
+"Q25338950": {
+"id": "Q25338950",
+"sitelinks": {
+"enwiki": {
+"title": "Osman Gazi Bridge"
+},
+"nlwiki": {
+"title": "Osman Gazibrug"
+},
+"trwiki": {
+"title": "Osmangazi Köprüsü"
+}
+}
+},
+"Q187895": {
+"id": "Q187895",
+"sitelinks": {
+"enwiki": {
+"title": "Zonguldak"
+},
+"nlwiki": {
+"title": "Zonguldak (stad)"
+},
+"trwiki": {
+"title": "Zonguldak"
+}
+}
+},
+"Q189697": {
+"id": "Q189697",
+"sitelinks": {
+"enwiki": {
+"title": "Karabük"
+},
+"nlwiki": {
+"title": "Karabük (stad)"
+},
+"trwiki": {
+"title": "Karabük"
+}
+}
+},
+"Q4484": {
+"id": "Q4484",
+"sitelinks": {
+"enwiki": {
+"title": "Bosphorus Bridge"
+},
+"nlwiki": {
+"title": "Bosporusbrug"
+},
+"trwiki": {
+"title": "15 Temmuz Şehitler Köprüsü"
+}
+}
+},
+"Q189134": {
+"id": "Q189134",
+"sitelinks": {
+"enwiki": {
+"title": "Uşak"
+},
+"nlwiki": {
+"title": "Uşak (stad)"
+},
+"trwiki": {
+"title": "Uşak"
+}
+}
+},
+"Q803": {
+"id": "Q803",
+"sitelinks": {
+"enwiki": {
+"title": "Utrecht"
+},
+"nlwiki": {
+"title": "Utrecht (stad)"
+},
+"trwiki": {
+"title": "Utrecht"
+}
+}
+},
+"Q914231": {
+"id": "Q914231",
+"sitelinks": {
+"enwiki": {
+"title": "Rietveld Schröder House"
+},
+"nlwiki": {
+"title": "Rietveld Schröderhuis"
+},
+"trwiki": {
+"title": "Rietveld Schröder Evi"
+}
+}
+},
+"Q727": {
+"id": "Q727",
+"sitelinks": {
+"enwiki": {
+"title": "Amsterdam"
+},
+"nlwiki": {
+"title": "Amsterdam"
+},
+"trwiki": {
+"title": "Amsterdam"
+}
+}
+},
+"Q12012965": {
+"id": "Q12012965",
+"sitelinks": {
+"enwiki": {
+"title": "Kinderdijk windmills"
+},
+"nlwiki": {
+"title": "Kinderdijkse molens"
+},
+"trwiki": {
+"title": "Kinderdijk'teki Yeldeğirmenleri"
+}
+}
+},
+"Q34370": {
+"id": "Q34370",
+"sitelinks": {
+"enwiki": {
+"title": "Rotterdam"
+},
+"nlwiki": {
+"title": "Rotterdam"
+},
+"trwiki": {
+"title": "Rotterdam"
+}
+}
+},
+"Q36600": {
+"id": "Q36600",
+"sitelinks": {
+"enwiki": {
+"title": "The Hague"
+},
+"nlwiki": {
+"title": "Den Haag"
+},
+"trwiki": {
+"title": "Lahey"
+}
+}
+},
+"Q2328849": {
+"id": "Q2328849",
+"sitelinks": {
+"enwiki": {
+"title": "Van Nelle Factory"
+},
+"nlwiki": {
+"title": "Van Nellefabriek"
+},
+"trwiki": {
+"title": "Van Nelle Fabrikası"
+}
+}
+},
+"Q2766547": {
+"id": "Q2766547",
+"sitelinks": {
+"enwiki": {
+"title": "'s-Hertogenbosch"
+},
+"nlwiki": {
+"title": "'s-Hertogenbosch"
+},
+"trwiki": {
+"title": "'s-Hertogenbosch"
+}
+}
+},
+"Q9920": {
+"id": "Q9920",
+"sitelinks": {
+"enwiki": {
+"title": "Haarlem"
+},
+"nlwiki": {
+"title": "Haarlem"
+},
+"trwiki": {
+"title": "Haarlem"
+}
+}
+},
+"Q9900": {
+"id": "Q9900",
+"sitelinks": {
+"enwiki": {
+"title": "Beemster"
+},
+"nlwiki": {
+"title": "Beemster"
+},
+"trwiki": {
+"title": "Beemster"
+}
+}
+},
+"Q4121": {
+"id": "Q4121",
+"sitelinks": {
+"enwiki": {
+"title": "IJsselmeer"
+},
+"nlwiki": {
+"title": "IJsselmeer"
+},
+"trwiki": {
+"title": "IJsselmeer"
+}
+}
+},
+"Q9832": {
+"id": "Q9832",
+"sitelinks": {
+"enwiki": {
+"title": "Eindhoven"
+},
+"nlwiki": {
+"title": "Eindhoven"
+},
+"trwiki": {
+"title": "Eindhoven"
+}
+}
+},
+"Q12892": {
+"id": "Q12892",
+"sitelinks": {
+"enwiki": {
+"title": "Antwerp"
+},
+"nlwiki": {
+"title": "Antwerpen (stad)"
+},
+"trwiki": {
+"title": "Anvers"
+}
+}
+},
+"Q140869527": {
+"id": "Q140869527",
+"sitelinks": {
+"enwiki": {
+"title": "Schokland"
+},
+"nlwiki": {
+"title": "Schokland"
+},
+"trwiki": {
+"title": "Schokland"
+}
+}
+},
+"Q30457": {
+"id": "Q30457",
+"sitelinks": {
+"enwiki": {
+"title": "Strahlhorn"
+},
+"nlwiki": {
+"title": "Strahlhorn"
+}
+}
+},
+"Q30455": {
+"id": "Q30455",
+"sitelinks": {
+"enwiki": {
+"title": "Rimpfischhorn"
+},
+"nlwiki": {
+"title": "Rimpfischhorn"
+}
+}
+},
+"Q30525": {
+"id": "Q30525",
+"sitelinks": {
+"enwiki": {
+"title": "Allalinhorn"
+},
+"nlwiki": {
+"title": "Allalinhorn"
+}
+}
+},
+"Q3403": {
+"id": "Q3403",
+"sitelinks": {
+"enwiki": {
+"title": "Dufourspitze"
+},
+"nlwiki": {
+"title": "Dufourspitze"
+},
+"trwiki": {
+"title": "Dufourspitze"
+}
+}
+},
+"Q15130": {
+"id": "Q15130",
+"sitelinks": {
+"enwiki": {
+"title": "Alphubel"
+},
+"nlwiki": {
+"title": "Alphubel"
+}
+}
+},
+"Q30405": {
+"id": "Q30405",
+"sitelinks": {
+"enwiki": {
+"title": "Signalkuppe"
+},
+"nlwiki": {
+"title": "Signalkuppe"
+}
+}
+},
+"Q30400": {
+"id": "Q30400",
+"sitelinks": {
+"enwiki": {
+"title": "Zumsteinspitze"
+},
+"nlwiki": {
+"title": "Zumsteinspitze"
+}
+}
+},
+"Q30529": {
+"id": "Q30529",
+"sitelinks": {
+"enwiki": {
+"title": "Weissmies"
+},
+"nlwiki": {
+"title": "Weissmies"
+}
+}
+},
+"Q30418": {
+"id": "Q30418",
+"sitelinks": {
+"enwiki": {
+"title": "Parrotspitze"
+},
+"nlwiki": {
+"title": "Parrotspitze"
+}
+}
+},
+"Q15117": {
+"id": "Q15117",
+"sitelinks": {
+"enwiki": {
+"title": "Dom (mountain)"
+},
+"nlwiki": {
+"title": "Dom (berg)"
+}
+}
+},
+"Q14668": {
+"id": "Q14668",
+"sitelinks": {
+"enwiki": {
+"title": "Monte Rosa"
+},
+"nlwiki": {
+"title": "Monte Rosa"
+},
+"trwiki": {
+"title": "Monte Rosa"
+}
+}
+},
+"Q30423": {
+"id": "Q30423",
+"sitelinks": {
+"enwiki": {
+"title": "Ludwigshöhe (mountain)"
+},
+"nlwiki": {
+"title": "Ludwigshöhe (berg)"
+}
+}
+},
+"Q30408": {
+"id": "Q30408",
+"sitelinks": {
+"enwiki": {
+"title": "Täschhorn"
+},
+"nlwiki": {
+"title": "Täschhorn"
+}
+}
+},
+"Q15120": {
+"id": "Q15120",
+"sitelinks": {
+"enwiki": {
+"title": "Lyskamm"
+},
+"nlwiki": {
+"title": "Lyskamm"
+}
+}
+}
+},
+"e": {
+"tr": {
+"p": {
+"Afyonkarahisar": "Afyonkarahisar veya eski ve halk arasındaki ismiyle Afyon, Türkiye'nin Afyonkarahisar ilinin merkezi olan şehirdir. Mermercilik, termal turizmi ve gastronomi sektörlerinde Türkiye içinde ve uluslararası alanda isim yapmıştır. Şehrin Afyon olan ismi, 2005 yılında Afyonkarahisar olarak değiştirilmiştir.\nAfyonkarahisar şehir merkezinin rakımı (deniz seviyesinden yüksekliği) 1.021 metredir.",
+"Bolu": "Bolu, Bolu ilinin merkezi olan şehirdir.",
+"Eskişehir": "Eskişehir, Türkiye'nin Eskişehir ilinin merkezi olan şehirdir. 1993 yılında çıkarılan kanunla büyükşehir belediyesi olmuştur. Ortasından Porsuk Çayı geçer.\nEskişehir'in en büyük kurumları, devlet üniversiteleri (Osmangazi Üniversitesi, Eskişehir Teknik Üniversitesi ve Anadolu Üniversitesi ) ve askeri kurumlardır (Muharip Hava Kuvveti Komutanlığı, Hava Füze Savunma Komutanlığı, 1. Hava İkmal ve Bakım Merkezi Komutanlığı ve 1. Ana Jet Üs Komutanlığı, TUSAŞ ). Bu nedenle bir öğrenci ve asker kenti görünümündedir.\nMet helvası, nuga helvası, haşhaşlı çörek, Kalabak suyu, çibörek ve lületaşı ile meşhurdur. Ayrıca balaban kebabı da Eskişehir mutfağında önemli bir yer almaktadır. İşlenebilir lületaşı...",
+"Kütahya": "Kütahya (Latince: Cotyaeum), Ege Bölgesi'nde yer alan Kütahya ilinin merkezi olan şehirdir. Kütahya bölgesi, kuzey ve batıdaki yüksek dağ sırtlarında doruğa ulaşan tarım arazileri ile geniş bir yamaç alanına sahiptir. Kentin Yunanca adı Kotyaion, Roma dönemindeki adı ise Cotyaeum'dur.\nEski kaynaklara, sikke ve yazıtlara göre Kütahya'nın antik dönemdeki adı “Kotiaeion” (Cotiaeion)'dur. Ünlü Antik Çağ coğrafyacısı Strabon bu adın, “Kotys'in Kenti” anlamına geldiğini belirtmektedir. Kotys, Trakya'da yaşayan Odrisler'den olup, Romalılar'ın MS 38'de Anadolu'ya gönderdiği bir komutanın adıdır. Kütahya Arkeoloji Müzesi'nde bulunan bir sikkede bu ad “Koti” olarak geçmektedir. Kütahya adı, eskisine benzetilerek...",
+"Zonguldak": "Zonguldak, Zonguldak ilinin merkezi olan şehirdir. Karadeniz kıyısında bulunur ve limanıyla Türkiye'nin Karadeniz ülkeleriyle olan deniz ticaretinde önemli bir yere sahiptir. Ayrıca Türkiye'nin en zengin taşkömürü madenlerini barındırır.\n\n",
+"Kırıkkale": "Kırıkkale, Kırıkkale ilinin merkezi olan şehirdir. 1941 yılında belediye statüsüne kavuşmuştur. Kırık köyü arazileri üzerine kurulmuş, gelişmiş ve büyümüştür. 1920'lerde mühimmat fabrikasının temellerinin atılması, DDY'nin buradan geçmesi gibi unsurlar şehrin oluşmasında önemli rol oynamıştır. Mühimmat Fabrikasının üretime geçmesiyle şehir göç almaya başlamış ve 12 hanelik Kırık köyü, 1929 yılında bucak yapılarak \"Kırıkkale\" biçiminde kullanılmıştır.\nKırıkkale 1929'da 3000 nüfusa sahip bir Anadolu kasabasıydı. İlk yerleşimler TCDD güzergahında; bugün aynı adı taşıyan Fabrikalar mahallesi, Ovacık mahallesi, Kurtuluş ve Hüseyin Kahya mahallelerinde oluşmaya başlamıştır.\n1935 genel nüfus sayımında...",
+"Karabük": "Karabük, Karabük ilinin merkezi olan şehir.\n\nKarabük merkez olmasına rağmen, Safranbolu ilçesi tarihsel evleri sebebiyle ismini daha çok duyurmuştur. Bunun yanında Türkiye'nin ilk demir çelik fabrikasının bulunduğu Karabük merkezinde, bu fabrika sayesinde geniş bir iş sahası oluşturularak Karabük'ün gelişimi sağlanmıştır. Karabük, kurulan demir çelik fabrikası ve yan sanayilerle hızla gelişmiş ve büyük bir kalkınma örneği yaratmıştır. Ayrıca il genelinde tekstil sanayi özellikle hazır giyim sektöründe gelişmiştir.\nMerkez ilçenin yüzölçümü 790 km²dir.\n\n",
+"Anadolu": "Anadolu (Grekçe: Ἀνατολή, romanize: Anatolḗ), Anadolu Yarımadası (Yunanca: Χερσόνησος τῆς Ἀνατολίας, Chersónisos tis Anatolías) veya coğrafi olarak Asya Kıtası'nın tüm özelliklerini içerdiğinden Küçük Asya (Yunanca: Μικρά Ἀσία, Mikrá Asía), Asya kıtasının en batısında Karadeniz, Akdeniz ve Ege denizi arasında kalan yaklaşık 537.000 km²'lik bir alanı kaplayan dağlık bir yarımadadır.\nBatıdan doğuya olan uzunluk 1.000 km'den fazla, genişlik ise 400 km'den 600 km'ye kadardır. Osmanlı döneminde \"Anadolu\"nun geleneksel doğu sınırı olarak Fırat Nehri kabul edilirken, Cumhuriyetle birlikte Birinci Türk Coğrafya Kongresinden sonra Türkiye'nin Asya'da kalan kısmının tümü aynı coğrafî terime dâhil edilmiştir...",
+"Adapazarı": "Adapazarı, Sakarya ilinin 16 ilçesinden biri. İlin merkezi olmakla beraber, 2020 yılı itibarıyla nüfusu 279.127 kişidir. İlçenin yüzölçümü 324 km²dir. Adapazarı ilçe merkezinin deniz seviyesinden ortalama yüksekliği 29 metredir.",
+"İstanbul": "İstanbul, Türkiye'nin ekonomik, kültürel ve tarihî merkezini oluşturan en kalabalık şehridir. 15,7 milyonu aşan nüfusuyla Türkiye nüfusunun yaklaşık %18,3'ine ev sahipliği yapmaktadır. İstanbul, Avrupa'daki en kalabalık şehirlerden biri olmasının yanı sıra, dünya genelinde de nüfus bakımından en kalabalık şehirler arasında yer alır. İstanbul, iki kıtada yer alan bir şehir olup, nüfusunun yaklaşık üçte ikisi Avrupa Yakasında, geri kalanı ise Asya Yakasında yaşamaktadır. İstanbul; Türkiye'nin kuzeybatısında, Marmara Denizi ile Karadenizi birbirine bağlayan ve dünyanın en işlek su yollarından biri olan Boğaziçi boyunca uzanır. 5.461 km² yüzölçümüne sahip olan İstanbul'un idari sınırları, İstanbul...",
+"Uludağ": "Uludağ, Bursa ili sınırları içinde, 2.543 m yüksekliği ile Türkiye'nin en büyük kış ve doğa sporları merkezi olan dağdır.\nUludağ, Marmara Bölgesinin en yüksek dağıdır. Kuzeybatı-güneydoğu doğrultusunda uzanan Uludağ'ın uzunluğu 40 km'yi bulur. Genişliği ise 15–24 km'dir. Toplu ve heybetli bir görünüşe sahip olan bu dağın Bursa'ya bakan yamaçları kademeli, güneye Orhaneli'ne bakan tarafları ise düz ve daha diktir. En yüksek noktası göller bölgesinde yer alan Uludağ tepe'dir (2.543 m). Uzaktan Bursa'ya yaklaşılırken ve oteller bölgesinde görülen yüksek tepe genelde zirve olarak algılanır. Hâlbuki zirve gibi görünen o tepenin ismi Keşiş Tepedir ve yüksekliği 2.486 m'dir. Uludağ tepe (2.543 m) Keşiş...",
+"İzmit": "İzmit, Türkiye'nin Kocaeli ilinde bulunan bir ilçedir. İzmit Körfezi'nin doğu kıyısında, Marmara Bölgesi'nin Çatalca-Kocaeli bölümünde yer almaktadır. 22.03.2008 tarih ve 5747 Sayılı Kanuna göre tüzel kişilikleri kaldırılan Kuruçeşme, Bekirpaşa, Alikahya ve Akmeşe ilk kademe belediyelerinin Saraybahçe İlk Kademe Belediyesine katılması ve bu belediyenin adının İzmit olarak değiştirilmesiyle kurulup Kocaeli Büyükşehir Belediyesi'nin idaresi altına alınmıştır.\n\n",
+"Polatlı": "Polatlı, Ankara ilinin batı kesiminde, Eskişehir-Ankara Devlet Yolu üzerinde Ankara'ya en yakın ilçedir (76 km). 1 Ağustos 1926 tarihinde 877 sayılı kanunla ilçe olmuştur.",
+"Bursa": "Bursa, Türkiye'nin nüfus bakımından dördüncü büyük ili olan Bursa ilinin merkezidir. Şehir merkezinin ortalama rakımı 155 metredir. Tarih boyunca Bithynia, Roma ve Bizans gibi medeniyetlere ev sahipliği yapan kent; Osmanlı İmparatorluğu'nun ilk başkenti olması nedeniyle tarihi açıdan önemli bir yere sahiptir.\nTürkiye'nin en önemli sanayi kentlerinden biri olan Bursa, 2024 verilerine göre ülkede en fazla ihracat gerçekleştiren 4.il konumundadır. 14. yüzyıldan itibaren ipek ve dokuma sanayisinin merkezi olan şehir, 1970'lerden itibaren kurulan fabrikalarla Türkiye'nin otomotiv üretim üssü hâline gelmiştir. Günümüzde Fiat, Renault ve yerli otomobil Togg gibi üreticilerin tesisleri Bursa'da bulunmaktadır...",
+"Gordion": "Gordion (Frigce: Gordum; Grekçe: Γόρδιον; Türkçe: Gordion veya Gordiyon; Latince: Gordium), Frigya'nın tarihî başkenti olan antik kent. Sakarya Nehri ile Porsuk Çayı'nın birleştiği noktanın yukarısında kurulu bulunan kent günümüzde Ankara'ya 94 kilometre uzaklıkta, Polatlı'nın 29 kilometre kuzeybatısında yer alan Yassıhüyük'te bulunmaktadır.\n1900'lerde Gustav Körte ile Alfred Körte tarafından ilk kazıların yapıldığı antik kentte ikinci kazılar Pennsylvania Üniversitesi Arkeoloji ve Antropoloji Müzesinin denetimi ve Rodney Young'ın başkanlığında 1950-1973 yılları arasında yürütülmüştür.\nSit alanındaki yerleşim, Erken Tunç Çağı'ndan (yaklaşık MÖ 2300) MS 4. yüzyıla kadar kesintisiz olarak devam...",
+"Ankara": "Ankara, Türkiye'nin başkenti ve Ankara ilinin merkezi olan şehirdir. Coğrafi olarak Türkiye'nin merkezine yakın bir konumda bulunur ve İç Anadolu Bölgesi'nde yer alır. Türkiye İstatistik Kurumu'nun 2025 sonuçlarına göre 5.910.320 nüfusuyla ülkenin İstanbul'dan sonra nüfus bakımından ikinci büyük şehridir.\nAnkara'nın 13 Ekim 1923'te başkent ilan edilmesinin ardından hızla gelişen şehir, 1927 nüfus sayımında Türkiye'nin en kalabalık üçüncü şehri olmuş ve 1945 nüfus sayımı itibarıyla İzmir'i geçerek ikinci sıraya yükselmiştir. Türkiye Cumhuriyeti'nin ilk yıllarında ekonomisi hayvancılık ve tarıma dayanan ilin topraklarının yarısı hâlâ tarım amaçlı kullanılmaktadır. Ekonomik etkinlik büyük oranda...",
+"Tuz Gölü": "Tuz Gölü, Türkiye'nin İç Anadolu Bölgesi'nde Ankara, Konya ve Aksaray illerinin sınırının kesiştiği yerde yer alan tuz gölüdür. Türkiye'nin tuz ihtiyacının %40'ı bu gölden sağlanır. Tuz Gölü'nde tuz, meteorolojik suların yer altına süzülerek daha önce oluşmuş tuz domlarını eritmesi ve tektonik hatlar boyunca yüzeye taşımasıyla oluşmaktadır.\nTürkiye'nin yüzölçümü bakımından ikinci büyük gölü olan Tuz Gölü, çevresindeki platolar arasına gömülmüş bulunan geniş bir tektonik çukurluğun en derin yerindedir. Bu çukurluk Neojen'de tektonik hareketlerle oluşmuştur. Tuz Gölü'nün içinde bulunduğu çukurluk doğu, batı ve güneyden faylarla çevrilidir. Kuvaterner'de, daha az yağışlı iklim koşullarında gölün...",
+"Çatalhöyük": "Çatalhöyük, bugün Konya'nın Çumra ilçesine bağlı Küçükköy yakınlarında, milattan önce 7000 yıllarından itibaren Cilalı Taş Devri ve Bakır Çağı'nda yerleşim yeri olarak kullanılmış arkeolojik kalıntılardır.\nDoğu ve batı yönlerinde yan yana iki höyükten oluşmaktadır. Doğudaki Çatalhöyük (Doğu) olarak adlandırılan yerleşme Neolitik Çağ'da, Çatalhöyük (Batı) olarak adlandırılan batıdaki höyük ise Kalkolitik Çağ'da iskan görmüştür. Bugünkü Konya şehrinin 52 km. güneydoğusunda, Hasandağı'nın yaklaşık olarak 136 kilometre uzağında, Çumra ilçesinin 11 km. kuzeyinde, Konya Ovası'na hakim buğdaylık arazide bulunmaktadır. Doğu yerleşimini, en son Cilalı Taş Devri sırasında ovadan 20 metre yüksekliğe kadar...",
+"Konya": "Konya, Türkiye'nin Konya ilinin merkezi olan şehirdir. 1875'te kurulan Konya Belediyesi, 1987'de çıkarılan 3399 sayılı yasa gereğince \"büyükşehir\" statüsüne kavuşmuş olup 1989'dan beri belediye hizmetleri bu statüye göre yürütülmektedir. 2014'te 6360 sayılı kanun ile büyükşehir belediyesinin sınırları il mülki sınırları olmuştur.\nEkonomik açıdan Türkiye'nin gelişmiş kentlerinden biri olan Konya doğal ve tarihsel zenginlikleriyle de önem taşır. Dünyanın en eski yerleşimlerinden biri olan Çatalhöyük, 2012 yılında UNESCO Dünya Mirası listesine alınmıştır. Şehir Anadolu Selçuklularının ve Karamanoğullarının başkentliğini yapmıştır. Türkiye'nin en önemli sanayi kentlerinden birisidir. Anadolu Kaplanlarındandır...",
+"Osmangazi Köprüsü": "Osmangazi Köprüsü ya da İzmit Körfez Köprüsü, Otoyol 5   kapsamında, İzmit Körfezi'ndeki Dilovası Dil Burnu ile Altınova Hersek Burnu arasında inşa edilen, 1.550 metre orta açıklığı ve 2.682 metre toplam uzunluğu ile dünyanın dördüncü en uzun açıklıklı asma köprüsüdür.\n\n",
+"Uşak": "Uşak, Ege Bölgesi üzerinde yer alan Uşak ilinin merkezi olan şehirdir. Uşak ilinin deniz seviyesinden yüksekliği 920 metredir. Uşak merkez ilçesinin yüzölçümü 1.655 km²dir.",
+"Amsterdam": "Amsterdam, Hollanda'nın başkenti ve en büyük şehridir. Haziran 2024'te şehir merkezinde 933.680, kentsel alanda 1.457.018 ve metropol alanında 2.480.394 nüfusa sahiptir. Hollanda'nın Kuzey Hollanda eyaletinde yer alan Amsterdam, çok sayıda kanalı nedeniyle halk arasında \"Kuzeyin Venediği\" olarak anılır ve bu kanallar artık UNESCO Dünya Mirası Alanı'dır.\nAmsterdam, taşkınları kontrol etmek için baraj yapılan Amstel Nehri'nin ağzında kurulmuştur. Başlangıçta 12. yüzyılda küçük bir balıkçı köyü olan Amsterdam, Hollanda'nın ekonomik bir güç merkezi olduğu 17. yüzyıldaki Hollanda Altın Çağı'nda önemli bir dünya limanı haline geldi. Amsterdam, finans ve ticaretin önde gelen merkezi olmasının yanı sıra...",
+"15 Temmuz Şehitler Köprüsü": "15 Temmuz Şehitler Köprüsü, eski adıyla Boğaziçi Köprüsü ya da boğaza inşa edilen ilk köprü olmasına atıfla halk arasında Birinci Köprü; Karadeniz ile Marmara Denizi'ni birbirine bağlayan İstanbul Boğazı üzerinde yer alan üç asma köprüden biri ve ilkidir. Köprünün ayakları Avrupa Yakası'nda Ortaköy, Anadolu Yakası'nda Beylerbeyi semtlerindedir.\nİstanbul Boğazı üzerine yapılan ilk köprü olmasına atfen halk arasında Birinci Köprü olarak da adlandırılan Boğaziçi Köprüsü, daha sonra yapılan Fatih Sultan Mehmet Köprüsü, Yavuz Sultan Selim Köprüsü ve Avrasya Tüneli'yle birlikte kentin iki yakası arasındaki kesintisiz kara ulaşımını sağlar. 20 Şubat 1970 tarihinde yapımına başlanan köprü, 30 Ekim 1973...",
+"Haarlem": "Haarlem, Hollanda'nın batısında, Kuzey Hollanda eyaletinde yer alan bir belediyedir. Spaarne Nehri kıyısında kurulan kent, Amsterdam'ın yaklaşık 20 kilometre batısında bulunur. Tarihi mimarisi, sanat mirası ve kültürel yaşamıyla Hollanda'nın önde gelen şehirlerinden biridir.\nAyrıca New York şehrinin bir bölümü olan Harlem'in adı da bu şehirden gelir.",
+"Eindhoven": "Eindhoven, Kuzey Brabant ilinde bulunan Hollanda'nın beşinci büyük şehridir.",
+"Lahey": "Lahey (Hollandaca: Den Haag veya s-Gravenhage), Hollanda'nın Güney Hollanda eyaletinin başkentidir. Yarım milyondan fazla nüfusuyla Hollanda'nın üçüncü büyük şehridir. Kuzey Denizi'ne bakan batı kıyısında yer alan Lahey, ülkenin idari merkezi ve hükûmet merkezidir ve Hollanda Cumhuriyeti döneminden beri ülkenin fiili başkenti olarak tanımlanmıştır; Amsterdam ise Hollanda'nın resmî başkentidir.\nLahey, 800.000'den fazla sakini olan Büyük Lahey kentsel alanının çekirdek belediyesidir ve aynı zamanda yaklaşık 2,6 milyonluk nüfusuyla Hollanda'nın en büyük metropol alanı olan Rotterdam-Lahey metropol alanının bir parçasıdır. Şehir ayrıca Avrupa'nın en büyük kentsel bölgelerinden biri olan Randstad...",
+"Anvers": "Anvers (Fransızca: Anvers [ɑ̃vɛʁs]  ( dinle)), Antwerpen veya Antwerp (Felemenkçe: Antwerpen [ˈɑntʋɛrpə(n)]  ( dinle)), Belçika'nın Flaman Bölgesi'nde bir şehir ve belediyedir. Antwerp Eyaleti'nin başkenti ve en büyük şehri olup, 208,22 km² (80,39 mil kare) yüzölçümüyle Belçika'nın üçüncü büyük belediyesidir. 565.615 nüfusuyla Belçika'nın en kalabalık belediyesi ve 1,2 milyondan fazla nüfusa sahip metropol alanı ile Brüksel'den sonra ülkenin ikinci büyük metropol alanıdır.\nAntwerp'ten Scheldt Nehri akar. Antwerp, nehrin Westerschelde haliçiyle Kuzey Denizi'ne bağlanır. Brüksel'in yaklaşık 40 km (25 mil) kuzeyinde ve Hollanda sınırının yaklaşık 15 km (9 mil) güneyindedir. Antwerp Limanı, dünyanın...",
+"Rotterdam": "Rotterdam (Felemenkçe telaffuz: [ˌrɔtərˈdɑm]), Hollanda'nın Güney Hollanda eyaletinde, başkent Amsterdam'dan sonra ülkenin en büyük ikinci şehridir. Ren-Maas Deltası'nın Kuzey Denizi'ne açılan ağzında yer alır. Şehir, önce Maas Nehri'ne, günümüzde ise Ren Nehri'ne bağlanmak amacıyla kazılmış olan Nieuwe Maas (Yeni Meuse) adlı iç nakliye kanalı üzerinde kuruldu.\nRotterdam'ın tarihi, Rotte'de bir barajın inşa edildiği 1270 yılına kadar uzanmaktadır. Rotterdam'a 1340 yılında Hollanda Kontu IV. William tarafından şehir hakları verildi. Yaklaşık 2,7 milyon nüfusa sahip Rotterdam Lahey metropol bölgesi, Avrupa Birliği'nin en büyük 10. kentsel alanı ve Hollanda'nın en kalabalık yerleşim bölgesidir....",
+"IJsselmeer": "IJsselmeer (Frizyece: Iselmar), Hollanda'nın kuzey ve orta kesiminde sığ bir tatlı su gölüdür. Üzerine kurulan Afsluitdijk Barajı ile denizle olan bağlantısı kesilmiş ve zamanla nispeten tuzlu olan göl tatlı su kaynaklarının da yardımıyla tatlı su gölü haline gelmiştir. Yüksekliği 8 m ve uzunluğu 31 km olan Afsluitdijk Barajı, kumla desteklenen ve su düzeyinin hemen altına kadar taşla kaplanan iri kil bloklarıyla yapılmıştır. Küçük deniz taşıtlarının kanal-havuzlar yardımıyla geçtiği baraj üzerinde bir karayolu ve bisiklet yolu bulunmaktadır.\nBu tatlı su kaynağı, ara sıra görülen kurak yazlarda Kuzey Hollanda ili, Güney Hollanda ili ve Frizye ilindeki arazilerde kullanılır. Göl aynı zamanda çevresindeki...",
+"Utrecht": "Utrecht, Hollanda'nın Utrecht eyaletinin başkenti ve en kalabalık şehri olup belediye statüsündedir. Nüfusu 330.772 (2014 sayımına göre) kişidir ve Hollanda'nın dördüncü büyük şehridir. Hollanda'daki büyük şehirleşmiş metropoliten alan olan ve Amsterdam, Rotterdam ve Lahey'i de kapsayan Randstad'ın doğusundadır.\nUtrecht'in merkezinde Orta Çağ başlarından kalma birçok bina vardır. Şehir, 8. yüzyıldan beri Hollanda'nın dinsel merkezlerinden biridir. Katolik Kilisesi'nin Hollanda'daki en yüksek temsili Utrecht Katolik Bașpiskoposu'dur. Hollanda Protestan Kilisesi'nin yönetim binaları da Utrecht'te bulunmaktadır. Hollanda'nın Altın Çağı'na kadar ülkenin en önemli şehri olagelmiş, daha sonra bu konumu...",
+"'s-Hertogenbosch": "'s-Hertogenbosch (yerli konuşma adı: Den Bosch; Fransızca: Bois-le-Duc; Almanca: Herzogenbusch; Latince: Silva Ducis veya Buscum Ducis), Hollanda'nın güneyinde Kuzey Brabant ilinin başkenti olan bir şehir ve belediye. S-Hertogenbosch Amsterdam'ın 80 km güneyinde konumlanmıştır.",
+"Schokland": "Schokland, Hollanda'da, Noordoostpolder belediyesinde Zuiderzee'de yer alan eski bir adadır. Adada 1 Nisan 2014'te 8 kişinin bulunduğu belirtilse de, Hollanda İstatistik Kurumuna göre eski adada beş kişi yaşamaktadır.\nOrta Çağ'da Schokland çok daha büyük ve çekici bir yerleşim alanıydı, ancak 19. yüzyılda deniz seviyesinin yükselmesi nedeniyle sürekli olarak sel baskını tehdidi altındaydı. 1825'te yaşanan büyük bir sel, kitlesel imha getirdi ve 1859'da hükûmet Schokland'da kalıcı bir yerleşime son vermeye karar verdi. Eski belediye olan Schokland, anakaradaki Kampen'e katıldı.\nBugün Schokland, popüler bir arkeolojik alandır ve Schokland Müzesi'ne ev sahipliği yapmaktadır. Schokland, Hollanda...",
+"Kinderdijk'teki Yeldeğirmenleri": "Kinderdijk'teki Yeldeğirmenleri, Hollanda'nın Güney Hollanda eyaletindeki Alblasserwaard Bölgesinde yer alan 19 anıtsal yel değirmeni grubudur. Değirmenlerin çoğu Molenwaard belediyesindeki Kinderdijk köyünün bir parçası ve bir değirmen De Blokker, Alblasserdam belediyesinin bir parçasıdır. 1738 ve 1740'ta suyun polder dışında kalması için inşa edilen bölge, Hollanda'daki eski yeldeğirmenlerinin en yoğun olduğu yer ve Hollanda'nın en ünlü turistik bölgelerinden biridir. Değirmenler ulusal anıtlar olarak listelenmekte ve tüm bölge 1993 yılından bu yana korunan bir köy durumundadır. Yel değirmenleri, 1997 yılında UNESCO tarafından Dünya Mirası olarak ilan edilmiştir.",
+"Beemster": "Beemster, Hollanda'da, Kuzey Hollanda'da bulunan bir belediyedir. Ayrıca, Beemster, Hollanda'da bir gölden, suyun yel değirmenleri tarafından tahliyesi sonucu oluşturulan ilk polderdir. Beemster Polder, 1609 - 1612 yılları arasında kurutulmuştur. Klasik ve Rönesans planlama ilkelerine uygun olarak düzgün biçimde düzenlenmiş arazileri, yolları, kanalları, bentleri ve yerleşim yerlerini korumuştur.\nTarihi önemi ve bölgenin orijinal yapısı hâlâ büyük ölçüde bozulmamış olduğu için Beemster, 1999 yılında UNESCO tarafından Dünya Mirası olarak ilan edilmiştir.\n\n",
+"Rietveld Schröder Evi": "Rietveld Schröder Evi, (Flemenkçe: Rietveld Schröderhuis), Hollanda'nın Utrecht şehrinde 1924 yılında Hollandalı mimar Gerrit Rietveld tarafından Truus Schröder-Schräder ve üç çocuğu için inşâ edilmiş bir evdir.\nEv, duvarları olmadan tasarlanmıştı. Rietveld evin inşasında Schröder-Schräder ile yan yana çalıştı. Ev, De Stijl mimarisinin en iyi bilinen örneklerinden biridir. Bayan Schröder 1985 yılında ölümüne kadar evde yaşadı. Ev, Bertus Mulder tarafından onarıldı ve Centraal Museum tarafından işletilen ziyarete açık bir müze haline getirildi. 1976 yılından beri bir anıt olarak listelenmekte ve 2000 yılından beri UNESCO Dünya Mirası listesinde yer almaktadır.",
+"Van Nelle Fabrikası": "Rotterdam'daki Schie nehri üzerindeki eski Van Nelle Fabrikası (Felemenkçe: Van Nellefabriek), Uluslararası üslubun en önemli örneği olarak görülmektedir (bkz. Konstrüktivizm). 2014 yılında Dünya Mirası olarak belirlenmiştir. Tamamlandıktan sonra, ünlü mimarlar fabrikayı \"modern çağın en güzel görüntüsü\" (1932'de Le Corbusier) ve \"çelik ve camdan bir şiir\" (Robertson ve Yerbury 1930'da) olarak tanımladı.\n\n",
+"Monte Rosa": "Monte Rosa, Pennine Alpleri'nin doğu kesiminde, İtalya'nın (Piedmont ve Aosta Vadisi) ile İsviçre'nin (Valais) arasındaki sınırda bulunan bir dağ masifidir. Masifin 4.000 m'yi aşan birçok zirvesi arasında en yüksek zirvesi, Alpler'in ve Batı Avrupa'nın Mont Blanc'tan sonra 4.634 metre ile ikinci en yüksek dağı olan Dufourspitze'dir. Monte Rosa'nın İtalya'ya bakan doğu yüzü yaklaşık 2.400 metre yüksekliğe sahiptir ve Alpler'in en yüksek dağ duvarıdır.\nDağ ɡrubu, Rhône ve Po havzaları arasındaki havzada yer alır ve Alpler'de 2.165 metre ile yükseklik bakımından beşinci sırada yer alır ve topografik öneme sahiptir.\nMonte Rosa masifinin dört yüzü vardır. Üçü İtalya'da: Val de Gressoney'in yukarısına...",
+"Dufourspitze": "Dufourspitze, Alpler'deki buzla kaplı bir dağ masifi olan Monte Rosa'nın en yüksek zirvesidir. Dufourspitze, hem İsviçre'nin hem de Pennine Alpleri'nin en yüksek dağ zirvesidir ve aynı zamanda Alpler'in ve Batı Avrupa'nın Mont Blanc'tan sonra ikinci en yüksek dağıdır. İsviçre (Valais Kantonu) ve İtalya (Piedmont ve Aosta Vadisi) arasında yer alır. Zirve tamamen İsviçre'de bulunmaktadır.\nOn dokuzuncu yüzyılın başlarında başlayan uzun bir dizi tırmanış girişimlerinin ardından, Monte Rosa'nın zirvesi (o zamanlar hâlâ Höchste Spitze ismiyle anılıyordu), ilk kez 1855 yılında İsviçre Ulusal kutlama günü olan 1 Ağustos'ta Zermatt'tan üç rehberin liderliğinde, sekiz dağcıdan oluşan bir grup tarafından..."
+},
+"redirects": []
+},
+"en": {
+"p": {
+"Ankara": "Ankara is the capital city of Turkey. Located in the central part of Anatolia, the city has a population of over 5.3 million residents in its urban center, out of 6 million residents in Ankara Province. Ankara is Turkey's second-largest city by population after Istanbul.\nAnkara was historically known as Ancyra and Angora. Serving as the capital of the ancient Celtic state of Galatia (280–64 BC), and later of the Roman province with the same name (25 BC–7th century), Ankara has various Hattian, Hittite, Lydian, Phrygian, Galatian, Greek, Persian, Roman, Byzantine, and Ottoman archaeological sites. The Ottomans made the city the capital of the Anatolia Eyalet (1393 – late 15th century), the Angora...",
+"Anatolia": "Anatolia (Greek: Ανατολή, Turkish: Anadolu), also known as Asia Minor, is a peninsula in West Asia that makes up the majority of the land area of Turkey. It is the westernmost protrusion of Asia and is geographically bounded by four seas: the Mediterranean Sea to the south, the Aegean Sea to the west, the Propontis or Sea of Marmara to the northwest (with its two chokepoints: the Hellespont/Dardanelles toward the Mediterranean and the Bosporus toward the  Black Sea), and the Black Sea to the north. The eastern and southeastern limits have been expanded either to the entirety of Asiatic Turkey or to an imprecise line from the Black Sea to the Gulf of Alexandretta. Topographically, the Sea of Marmara...",
+"Afyonkarahisar": "Afyonkarahisar (Turkish pronunciation: [ɑfˌjon.kɑˈɾɑhisɑɾ], Turkish: afyon 'poppy, opium', kara 'black', hisar 'fortress') is a major city in western Turkey. It is the administrative centre of Afyonkarahisar Province and Afyonkarahisar District. Its urban population is 260,577,\nwhile its district has a population of 328,319 (2024). Afyonkarahisar joined the UNESCO Global Network of Learning Cities in 2020.\nAfyon is in the mountainous countryside inland from the Aegean coast, 250 km (155 mi) south-west of Ankara along the Akarçay River. In Turkey, Afyonkarahisar stands out as a capital city of hot springs and spas, an important junction of railway, highway and air traffic in West-Turkey, and the...",
+"Bursa": "Bursa is a city in northwestern Turkey and the administrative center of Bursa Province. It is the fourth-most populous city in Turkey and second-most populous in the Marmara Region after Istanbul. According to 2025 end of year estimate, the province has a population of 3,263,011 while Bursa city has a population of around 2.5 million. Bursa is one of the centers of Turkey's automotive production, becoming an industrial center of the country. The city provides various places of interest to visitors.\nHistorically, Bursa was known as Prusa or Prousa (Ancient Greek: Προῦσα), or Prusa near Olympus or Prusa under Olympus (Προῦσα ἐπὶ τῷ Ὀλύμπῳ, Προῦσα πρὸς τῷ Ὀλύμπῳ). The city became the capital of...",
+"Çatalhöyük": "Çatalhöyük (English: Chatalhoyuk; , cha-tal-HOO-yuhk; Turkish pronunciation: [tʃaˈtaɫhœjyc]; also Çatal Höyük and Çatal Hüyük; from Turkish çatal \"fork\" + höyük \"tumulus\") is a tell (a mounded accretion resulting from long-term human settlement) of a very large Neolithic and Chalcolithic proto-city settlement in southern Anatolia, which existed from around 7500 BC to 5600 BC and flourished around 7000 BC. Çatalhöyük overlooks the Konya Plain, southeast of the present-day city of Konya (ancient Iconium) in Turkey, around 140 km (87 mi) from the twin-coned volcano of Mount Hasan. It is notable for its large size, apparent egalitarian social structure, and value as a well-preserved example of early...",
+"Konya": "Konya is a major city in central Turkey, on the southwestern edge of the Central Anatolian Plateau, and is the capital of Konya Province. During ancient history and into Seljuk times it was known as Iconium.  In 19th-century accounts of the city in English its name is usually spelt Konia or Koniah. In the Late Middle Ages, Konya was the capital of the Seljuk Turks' Sultanate of Rum, from where the sultans ruled over Anatolia. Today it is the spiritual centre of the Mevlevi Order, famous for its Whirling Dervishes.\nAs of 2024, the population of the Metropolitan Province was 2,330,024. 1,433,861 live in the three urban districts (Karatay, Selcuklu, Meram), making Konya the sixth most populous city...",
+"Zonguldak": "Zonguldak (Turkish pronunciation: [zoŋˈguɫdak]) is a city of about 100,000 people in the Black Sea region of Turkey. It is the seat of Zonguldak Province and Zonguldak District. It was established in 1849 as a port town for the nearby coal mines in Ereğli. The current mayor is Tahsin Erdem, representing the CHP.\n\n",
+"Karabük": "Karabük is a city in the Black Sea region of Turkey. It is the seat of Karabük Province and Karabük District. Its population is 125,403 (2022). The town lies at an elevation of 301 m (988 ft).\nKarabük was built in the 1930s as the seat of the iron and steel industry of Turkey, and thus is prone to the hazardous effects of air pollution. Karabük lies in a location near Filyos River formed by the merge of Araç and Soğanlı rivers.\n\n",
+"Adapazarı": "Adapazarı (pronounced [ɑˈdɑpɑzɑɾɯ]) is a municipality and the capital district of Sakarya Province, Turkey. Its area is 324 km2, and its population 281,489 (2022). It covers the central and northern part of the agglomeration of Adapazarı and the adjacent countryside.\n\n",
+"Bolu": "Bolu is a city in northern Turkey, and administrative center of the Bolu Province and of Bolu District, located on the highway between Istanbul and Ankara. Its population as of 2021 was 184,682.\nThe city has been governed by mayor Tanju Özcan (CHP) since local elections in 2019. It was the site of Ancient Claudiopolis and has also been called Eskihisar (\"old fortress\") (and as such has several Turkish namesakes).\nThe old highway (D-100) between Ankara and Istanbul climbs over Mount Bolu, while the new motorway (E-80) passes through Mount Bolu Tunnel, a little distance from the town. It is situated at 742 m (2,434 ft) above sea level on the southern slopes of a bare hill.",
+"Lake Tuz": "Lake Tuz (Turkish: Tuz Gölü [ˈtuz ɟøˈlʏ]; lit. 'Salt Lake') is the second-largest lake in Turkey, with its 1,665 km2 (643 mi2)\nsurface area. It is one of the largest hypersaline lakes in the world. Lake Tuz is located in the Central Anatolia Region, 105 km (65 mi) northeast of Konya, 150 km (93 mi) south-southeast of Ankara and 57 km (35 mi) northwest of Aksaray. In recent years, the lake has become a hotspot for tourists. In October 2021, Lake Tuz temporarily dried up completely due to climate change and unsustainable irrigation practices.",
+"Osman Gazi Bridge": "The Osman Gazi Bridge (Turkish: Osmangazi Köprüsü) is a suspension bridge spanning the Gulf of İzmit at its narrowest point, 2,620 m (8,600 ft). The bridge links the Turkish city of Gebze to the Yalova Province and carries the O-5 motorway across the gulf.\nThe bridge was opened on 1 July 2016 to become the then-longest suspension bridge in Turkey and the fourth-longest (ninth-longest as of 2025) suspension bridge in the world by the length of its central span.\nThe length of the bridge was surpassed by the Çanakkale 1915 Bridge across the Dardanelles strait, which became the longest suspension bridge in the world when it was opened on 18 March 2022.\n\n",
+"Eskişehir": "Eskişehir (US:  ES-kish-ə-HEER, Turkish: [esˈciʃehiɾ]; from eski 'old' and şehir 'city') is a city in northwestern Turkey and the capital of the Eskişehir Province. The urban population of the city is 821,315 (Odunpazarı + Tepebaşı), with a metropolitan population of 921,630.\nThe city is located on the banks of the Porsuk River, 792 m above sea level, where it overlooks the fertile Phrygian Valley. In the nearby hills one can find hot springs. The city is 233 km (145 mi) to the west of Ankara, 330 km (205 mi) to the southeast of Istanbul and 78 km (48 mi) to the northeast of Kütahya. It is located in the vicinity of the ancient city of Dorylaeum.\nKnown as a university town, it houses Eskişehir...",
+"Kütahya": "Kütahya (Turkish pronunciation: [cyˈtahja]) is a city in western Turkey which lies on the Porsuk River, at 969 metres above sea level. It is the seat of Kütahya Province and Kütahya District. Its population is 263,863 (2022). The region of Kütahya has large areas of gentle slopes with agricultural land culminating in high mountain ridges to the north and west.\n\n",
+"Kırıkkale": "Kırıkkale is a city in the Central Anatolia region of Turkey. It is the seat of Kırıkkale Province and Kırıkkale District. Its population is 186,960 (2022). It is located 80 km east of Ankara, the capital city of Turkey. The name of the city means broken castle.\nThe town of Kırıkkale is located on the Ankara-Kayseri railway near the Kızılırmak River in central Turkey. Formerly a village, it owes its rapid rise in population mainly to the establishment of steel mills in the 1950s. These works, among the largest in the country, specialize in high-quality alloy steel and machinery. In the 1960s, chemical plants were added and in 1986, the Tüpraş Kırıkkale Oil Refinery was established.",
+"Istanbul": "Istanbul, historically known as Constantinople, is the largest city in Turkey, housing the country's economic, cultural, and historical center. It has a population of over 15 million, being home to about 18% of the population of Turkey. Istanbul is a megacity considered among the largest cities in Europe. Geographically divided between two continents; about two-thirds of its population live in Europe, while the rest reside in Asia. Istanbul is located in northwestern Turkey, straddling the economically significant Bosphorus Strait between the Sea of Marmara and the Black Sea. Its area of 5,461 square kilometers (2,109 mi2) is coterminous with Istanbul Province.\nThe city developed to become one...",
+"Polatlı": "Polatlı (formerly Ancient Greek: Γόρδιον, Górdion and Latin: Gordium) is a municipality and district of Ankara Province, Turkey. Its area is 3,618 km2, and its population is 128,378 (2022). It is 80 km west of the Turkish capital Ankara, on the road to Eskişehir. Its elevation is 853 m.\n\n",
+"Uludağ": "Uludağ (Turkish pronunciation: [ˈuɫudaː]), known historically as Mysian or Bithynian Olympus (Greek: Όλυμπος), is a mountain in Bursa Province, Turkey, with an elevation of 2,543 m (8,343 ft).\nMt. Uludağ is the highest mountain of the Marmara region. Its highest peak is Kartaltepe at 2,543 m (8,343 ft). To the north are high plateaus: Sarıalan, Kirazlıyayla, Kadıyayla, and Sobra.\nIn Turkish, Uludağ means \"great mountain\". In ancient times, the range it is a part of, extending along the southern edge of Bithynia, was known as Olympos in Greek and Olympus in Latin, the western extremity being known as the Mysian Olympus and the eastern as the Bithynian Olympus, and the city of Bursa was known as...",
+"Gordion": "Gordion (Phrygian: 𐊩𐌏𐌛𐊅𐊄𐌌, romanised: Gordum; Ancient Greek: Γόρδιον, romanized: Górdion; Turkish: Gordion or Gordiyon; Latin: Gordium) was the capital city of ancient Phrygia. It was located at the site of modern Yassıhüyük, about 70–80 km (43–50 mi) southwest of Ankara (capital of Turkey), in the immediate vicinity of Polatlı district. Gordion's location at the confluence of the Sakarya and Porsuk rivers gave it a strategic location with control over fertile land. Gordion lies where the ancient road between Lydia and Assyria/Babylonia crossed the Sangarius river. Occupation at the site is attested from the Early Bronze Age (c. 2300 BCE) continuously until the 4th century CE and again in the...",
+"İzmit": "İzmit (Turkish pronunciation: [ˈizmit]) is a municipality and the capital district of Kocaeli Province, Turkey. Its area is 480 km2, and its population is 376,056 (2022). The capital of Kocaeli Province, it is located at the Gulf of İzmit in the Sea of Marmara, about 100 km (62 mi) east of Istanbul, on the northwestern part of Anatolia. Kocaeli Province (including rural areas) had a population of 2,079,072 inhabitants in 2022, of whom approximately 1.2 million lived in the largely urban İzmit City metro area made up of Kartepe, Başiskele, Körfez, Gölcük, Derince and Sapanca (in Sakarya Province). Similar to Istanbul, the area of İzmit is coterminous with its province. It is also the most populated...",
+"Amsterdam": "Amsterdam (Dutch: [ˌɑmstərˈdɑm] ; lit. 'Dam in the Amstel') is the capital and largest city of the Netherlands. As of 1 January 2026, it had a population of 941,873 within the city proper, 1,457,018 in the urban area and 2,480,394 in the metropolitan area. Located in the Dutch province of North Holland, Amsterdam is colloquially referred to as the \"Venice of the North\", for its large number of canals, now a UNESCO World Heritage Site. Although Amsterdam is the capital of the Netherlands, it is not the seat of government. The main governmental institutions and foreign embassies are located in The Hague.\nAmsterdam was founded at the mouth of the Amstel river, which was dammed to control flooding...",
+"Eindhoven": "Eindhoven ( EYENT-hoh-vən;; Dutch: [ˈɛintˌɦoːvə(n)] ) is a city and municipality in the Netherlands. It is the largest city in the southern province of North Brabant, and is located in the Dutch part of the Campine natural region. With a population of 249,054 (1 January 2025) on a territory of 88.92 km2, it is the fifth-largest city of the Netherlands and the largest outside the Randstad conurbation.\nEindhoven was originally located at the confluence of the Dommel and the Gender. A municipality since the 13th century, Eindhoven witnessed rapid growth starting in the 1900s by textile and tobacco industries. Two well-known companies, DAF Trucks and Philips, were founded in the city; Philips would...",
+"Rotterdam": "Rotterdam ( ROT-ər-dam, UK also  ROT-ər-DAM; Dutch: [ˌrɔtərˈdɑm] ) is the second-largest city in the Netherlands by population and the largest by area (319.4 km2). It is in the province of South Holland, part of the North Sea mouth of the Rhine–Meuse–Scheldt delta, via the New Meuse inland shipping channel, dug to connect to the Meuse at first and now to the Rhine.\nRotterdam's history goes back to 1270, when a dam was constructed in the Rotte. In 1340, Rotterdam was granted city rights by William IV, Count of Holland.\nThe Rotterdam–The Hague metropolitan area, with a population of approximately 2.7 million, is the 10th-largest in the European Union and the most populous in the country.\nA major...",
+"The Hague": "The Hague (Dutch: Den Haag, short for 's-Gravenhage) is the capital city of the South Holland province of the Netherlands. With a population of over half a million, it is the third-largest city in the Netherlands. Situated on the west coast facing the North Sea, The Hague is the country's administrative centre and its seat of government, and has been described as the country's de facto capital since the time of the Dutch Republic, while Amsterdam is the official capital of the Netherlands.\nThe Hague is the core municipality of the Greater The Hague urban area containing over 800,000 residents, and is also part of the Rotterdam–The Hague metropolitan area, which, with a population of approximately...",
+"Utrecht": "Utrecht ( YOO-trekt; Dutch: [ˈytrɛxt] ; Utrecht dialect: Ut(e)reg [ˈyt(ə)ʁɛχ]) is the fourth-largest city of the Netherlands, as well as the capital and the most populous city of the province of Utrecht. The municipality of Utrecht is located in the eastern part of the Randstad conurbation, in the very centre of mainland Netherlands, and includes Haarzuilens, Vleuten and De Meern. It has a population of 378,140 as of January 2026.\nUtrecht's ancient city centre features many buildings and structures, several dating as far back as the High Middle Ages. It has been the religious centre of the Netherlands since the 8th century. It received city rights in 1122. In 1579, the Union of Utrecht was signed...",
+"'s-Hertogenbosch": "'s-Hertogenbosch (Dutch: [ˌsɛrtoːɣə(m)ˈbɔs] ), colloquially known as Den Bosch (pronounced [dɛm ˈbɔs] ), is a city and municipality in the Netherlands with a population of 160,783. It is the capital of the province of North Brabant and its fourth largest city by population. The city is directly south of the Maas river and near the Waal.",
+"IJsselmeer": "The IJsselmeer (Dutch: [ˌɛisəlˈmeːr] ; West Frisian: Iselmar, Dutch Low Saxon: Iesselmeer), also known as Lake IJssel in English, is a closed-off freshwater lake in the central Netherlands bordering the provinces of Flevoland, North Holland and Friesland. It covers an area of 1,100 km2 (420 sq mi) with an average depth of 4.5 m (15 ft). The river IJssel, after which the lake was named, flows into the IJsselmeer.",
+"Haarlem": "Haarlem (Dutch: [ˈɦaːrlɛm] ) is a city and municipality in the Netherlands. It is the capital of the province of North Holland. Haarlem is situated at the northern edge of the Randstad, one of the most populated metropolitan areas in Europe; it is also part of the Amsterdam metropolitan area. Haarlem had a population of 168,898 in 2026.\nHaarlem was granted city status or stadsrechten in 1245, although the first city walls were not built until 1270. The modern city encompasses the former municipality of Schoten as well as parts that previously belonged to Bloemendaal and Heemstede. Apart from the city, the municipality of Haarlem also includes the western part of the village of Spaarndam. Newer...",
+"Beemster": "Beemster (Dutch pronunciation: [ˈbeːmstər] ) is a former municipality in the Netherlands, in the province of North Holland. The Beemster is the first polder in the Netherlands reclaimed from a lake, the water extracted by windmills between 1609 and 1612. The original well-ordered landscape of fields, roads, canals, and dykes has been preserved intact. A grid of canals parallels the grid of roads in the Beemster. The larger feeder canals are offset by approximately one kilometer from the larger roads.\nBeemster merged into the existing municipality of Purmerend on 1 January 2022.",
+"Schokland": "Schokland (Dutch pronunciation: [ˈsxɔklɑnt]) is a former island in the Dutch Zuiderzee, in the municipality of Noordoostpolder. Schokland was an elongated strip of peat land which ceased to be an island when the Noordoostpolder was reclaimed from the sea in 1942. It is now just a slightly elevated part of the polder, with a still partly intact retaining wall of the waterfront of Middelbuurt. On 1 April 2014, it had 8 inhabitants, but according to Statistics Netherlands there are five people living on the former island.",
+"Dufourspitze": "The Dufourspitze is the highest peak of Monte Rosa, an ice-covered mountain massif in the Alps. Dufourspitze is the highest mountain of both Switzerland and the Pennine Alps and is also the second-highest mountain of the Alps and Western Europe, after Mont Blanc. It is located between Switzerland (Canton of Valais) and Italy (Piedmont and Aosta Valley). The peak itself is located wholly in Switzerland.\nFollowing a long series of attempts beginning in the early nineteenth century, Monte Rosa's summit, then still called Höchste Spitze (English: Highest Peak), was first reached on 1 August, the Swiss National celebration day, in 1855 from Zermatt by a party of eight climbers led by three guides...",
+"Rietveld Schröder House": "The Rietveld Schröder House (Dutch: Rietveld Schröderhuis; also known as the Schröder House) in Utrecht (Prins Hendriklaan 50) was built in 1924 by Dutch architect Gerrit Rietveld for Mrs. Truus Schröder-Schräder and her three children.\nShe commissioned the house to be designed preferably without walls. Both Rietveld and Schröder espoused progressive ideals that included \"a fierce commitment to a new openness about relationships within their own families and to truth in their emotional lives. Bourgeois notions of respectability and propriety, with their emphasis on discipline, hierarchy, and containment would be eliminated through architectural design that countered each of these aspects in a...",
+"Uşak": "Uşak (Turkish pronunciation: [ˈuʃak]) is a city in the interior part of the Aegean Region of Turkey. It is the seat of Uşak Province and Uşak District. Its population is 236,366 (2022). It is the ancient Temenothyra(e).\nUşak is located 210 km (130 mi) from İzmir, the region's principal metropolitan center and port city. Benefiting from its location at the crossroads of the Central Anatolian plateau and the coastal Aegean Region, and from a climate and agricultural production incorporating elements of both of these zones, Uşak has also traditionally had a strong industrial base. Uşak was the first city in Turkey to have an urban electricity network, and the first city where a collective labor...",
+"Bosphorus Bridge": "The Bosphorus Bridge (Turkish: Boğaziçi Köprüsü), known officially as the 15 July Martyrs Bridge (Turkish: 15 Temmuz Şehitler Köprüsü) and colloquially as the First Bridge (Turkish: Birinci Köprü), is the oldest and southernmost of the three suspension bridges spanning the Bosphorus strait (Turkish: Boğaziçi) in Istanbul, Turkey, thus connecting Europe and Asia (alongside the Fatih Sultan Mehmet Bridge and Yavuz Sultan Selim Bridge). The bridge extends between Ortaköy (in Europe) and Beylerbeyi (in Asia).\nIt is a gravity-anchored suspension bridge with steel towers and inclined hangers. The aerodynamic deck hangs on steel cables. It is 1,560 m (5,118 ft) long with a deck width of 33.40 m (110...",
+"Allalinhorn": "The Allalinhorn (4,027 m (13,212 ft)) is a mountain in the Pennine Alps in Switzerland. It lies between Zermatt and Saas-Fee in the canton of Valais, and is part of the Mischabel range, which culminates at the Dom (4,545 m).\nIt was first climbed by London barrister Edward Levi Ames, a member of the Imseng family and Franz-Josef Andenmatten on 28 August 1856.\nIn 1984, the addition of the Metro Alpin, an underground funicular railway to the Mittelallalin (3456 m) just below the north-east face, made the mountain easier to ascend. Because of this, the mountain is considered by some to be one of the easiest and most popular 4000-metre peaks of the Alps when approached by the normal route, WNW-Ridge...",
+"Strahlhorn": "The Strahlhorn (4,190 m) is a mountain of the Swiss Pennine Alps, located south of Saas-Fee and east of Zermatt in the canton of Valais. It lies on the range that separates the Mattertal from the Saastal and is located approximately halfway between the Rimpfischhorn and the Schwarzberghorn.\nThere are three less known peaks of the same name in Switzerland (3027m, 3194m, 3200m).",
+"Rimpfischhorn": "The Rimpfischhorn (4,199 m) is a mountain in the Pennine Alps of Switzerland. Along its north ridge lies the prominent sub-peak Grosser Gendarm (4107 m). \nThe first ascent of the mountain was by Leslie Stephen and Robert Living with guides Melchior Anderegg and Johann Zumtaugwald on 9 September 1859. Their route of ascent was from Fluh Alp via the Rimpfischwänge.",
+"Van Nelle Factory": "The former Van Nelle Factory (Dutch: Van Nellefabriek) on the Schie in Rotterdam, is considered a prime example of the modernist and functionalist architecture. It has been a designated UNESCO World Heritage Site since 2014. Soon after it was built, prominent architects described the factory as \"the most beautiful spectacle of the modern age\" (Le Corbusier in 1932) and \"a poem in steel and glass\" (Robertson  in 1930).",
+"Antwerp": "Antwerp ( ; Dutch: Antwerpen [ˈɑntʋɛrpə(n)] ; French: Anvers [ɑ̃vɛʁs] ) is a city and a municipality in the Flemish Region of Belgium. It is the capital and largest city of Antwerp Province, and the third-largest municipality in Belgium by area at 208.22 km2 (80.39 sq mi). With a population of 565,615, it is the most populous municipality in Belgium, and with a metropolitan population of over 1.2 million people, the country's second-largest metropolitan area after Brussels.\nThe river Scheldt flows through Antwerp, linking it to the North Sea by the river's Westerschelde estuary. Antwerp is about 40 km (25 mi) north of Brussels, and about 15 km (9 mi) south of the Dutch border. The Port of Antwerp...",
+"Kinderdijk windmills": "The Kinderdijk windmills are a group of 19 monumental windmills in the Alblasserwaard polder, in the province of South Holland, Netherlands. Most of the mills are part of the village of Kinderdijk in the municipality of Molenlanden, and one mill, De Blokker, is part of the municipality of Alblasserdam. Built in 1738 and 1740, to keep water out of the polder, it is the largest concentration of old windmills in the Netherlands and one of the best-known Dutch tourist sites. The mills are listed as national monuments and the entire area is a protected village view since 1993. They have been a UNESCO World Heritage Site since 1997, and as such are officially named as the Mill Network at Kinderdijk...",
+"Monte Rosa": "Monte Rosa is a mountain massif in the eastern part of the Pennine Alps, on the border between Italy (Piedmont and Aosta Valley) and Switzerland (Valais). The highest peak of the massif, amongst several peaks of over 4,000 m (13,000 ft), is the Dufourspitze (4,634 m, 15,203 ft), the second highest mountain in the Alps and western Europe, after Mont Blanc.\nThe group is on the watershed between the Rhône and Po basins and has a topographic prominence of 2,165 metres (7,103 ft), which is ranked fifth in the Alps.\nThe Monte Rosa massif has four faces: the Liskamm heading above the Val de Gressoney; the Valsesian face above Alagna Valsesia at the upper part of the Valle della Sesia; the east wall...",
+"Dom (mountain)": "The Dom is a mountain of the Pennine Alps, located between Randa and Saas-Fee in the canton of Valais in Switzerland. With a height of 4,546 m (14,915 ft), it is the seventh highest summit in the Alps, overall. Based on prominence, it can be regarded as the third highest mountain in the Alps, and the second highest in Switzerland, after Monte Rosa. The Dom is the main summit of the Mischabel group (German: Mischabelhörner), which is the highest massif lying entirely in Switzerland.\nThe Dom is noteworthy for its 'normal route' of ascent having the greatest vertical height gain of all the alpine 4000 metre peaks, and none of that route's 3,100 metres of height can be achieved using mechanical means...",
+"Weissmies": "The Weissmies 4,013 m (13,166 ft) is a mountain in the Pennine Alps in the canton of Valais in Switzerland near the village of Saas-Fee. It is the easternmost four-thousander of its range.",
+"Lyskamm": "Lyskamm (German: Liskamm, formerly Lyskamm, literally \"crest of the Lys\"), also known as Silberbast (literally \"silver bast\"), is a mountain (4,532 m (14,869 ft)) in the Pennine Alps lying on the border between Switzerland and Italy. It consists of a five-kilometre-long ridge with two distinct peaks. The mountain has gained a reputation for seriousness because of the many cornices lying on the ridge and the frequent avalanches, thus leading to its nickname the Menschenfresser (\"people eater\").",
+"Täschhorn": "The Täschhorn (4,491 metres (14,734 ft)) is a mountain in the Pennine range of the Alps in Switzerland. There are no easy mountaineering routes to its summit, and it is regarded as being among the top ten 4,000-metre mountains in the Alps for difficulty, and \"one of the highest, finest and least accessible 4000m mountains\". It lies immediately north of the Alphubel, and south of the Dom within the Mischabel range, and is very similar in shape to the Dom when seen from the upper Zermatt valley.",
+"Alphubel": "The Alphubel (4,206 m, 13,799 ft) is a mountain of the Swiss Pennine Alps, located between the valleys of Zermatt and Saas in the canton of Valais. It is part of the Allalin Group, a subgroup of the Mischabel Group, which culminates at the Dom (4,545 m, 14,911 ft). The summit of the Alphubel consists of a large ice-covered plateau, part of the Fee Glacier on its east side. The west side of the mountain is more rocky and much steeper. It overlooks the Weingartensee.\nThe nearest settlements are Täsch (north of Zermatt) and Saas-Fee.",
+"Parrotspitze": "The Parrotspitze (in Italian, the Punta Parrot) (4,434 m) is a peak in the Pennine Alps of Italy and Switzerland. It is located south of Dufourspitze in the Monte Rosa Massif. The mountain is named after Johann Jakob Friedrich Wilhelm Parrot, a German doctor, who made an attempt on the Piramide Vincent with Joseph Zumstein in 1816.\nThe first ascent was made by Reginald S. Macdonald, Florence Crauford Grove, Montagu Woodmass and William Edward Hall with guides Melchior Anderegg and Peter Perren on 16 August 1863, four days after the same party's (with an extra guide) first ascent of the nearby Dent d'Hérens.\nThe previous year, on 8 July 1862, a party comprising A. W. Moore and Hereford Brooke...",
+"Signalkuppe": "The Signalkuppe (in German, pronounced seeg-nall-koo-pay) also known as Punta Gnifetti (in Italian) (4,554 m) is a peak in the Pennine Alps on the border between Italy and Switzerland. It is a subpeak of Monte Rosa. The mountain is named after 'the Signal', a prominent gendarme atop the east ridge, named Cresta Signal.\nThe first ascent was made by Giovanni Gnifetti, a parish priest from Alagna Valsesia, together with J. Farinetti, C. Ferraris, C. Grober, J. and G. Giordiano and their porters on 9 August 1842.\nThe highest hut in Europe, the Margherita Hut (Capanna Margherita, named after Italy's Queen consort Margherita of Savoy) lies on the summit of the mountain. Work started in 1890, supported...",
+"Zumsteinspitze": "The Zumsteinspitze (Punta Zumstein in Italian) (4,563 m) is a peak in the Pennine Alps on the border between Italy and Switzerland. It is a subpeak of Monte Rosa.\nThe summit lies between the Dufourspitze (to which it is joined by the Grenzsattel) and the Signalkuppe (to which it is joined  by the Colle Gnifetti).",
+"Ludwigshöhe (mountain)": "The Ludwigshöhe is a mountain in the Pennine Alps on the Swiss-Italian border. It is situated near the Dufourspitze in the Monte Rosa Massif. The summit is the tripoint between Valais, Aosta Valley and Piedmont."
+},
+"redirects": []
+},
+"nl": {
+"p": {
+"Ankara": "Ankara is de hoofdstad van Turkije en tevens van het hoofdstadsdistrict van de gelijknamige provincie Ankara. Met een bevolking van 5.864.049 (2024) is het na de vroegere hoofdstad Istanboel de grootste stad van Turkije. In 1923 was İzmir de tweede stad van het land, maar in de loop der jaren is de stad qua inwoneraantal door Ankara ingehaald.\nVanaf 1920 was Ankara het hoofdkwartier van Atatürk, de grondlegger van de huidige republiek Turkije. Sinds de oprichting van de Republiek in 1923 is de stad de hoofdstad van Turkije, waardoor zij Istanboel (ooit de Byzantijnse hoofdstad Constantinopel) na de val van het Ottomaanse rijk heeft vervangen. Ankara is een belangrijk commercieel en industrieel…",
+"Konya (stad)": "Konya (Grieks: Ικόνιο; Latijn: Iconium) is een stad in het zuidwestelijk deel van Midden-Turkije. De stad ligt op ongeveer 250 kilometer van de Middellandse Zee, op een hoogte van ongeveer 1000 meter boven zeeniveau. Het is de hoofdstad van de gelijknamige provincie Konya. De agglomeratie Konya bestaat uit de districten Karatay, Meram en Selçuklu en telde 1.003.373 inwoners in 2009 (830.796 in 2000, waarvan 742.690 in de stad zelf). Met dit inwonertal is Konya de op zes na grootste stad van Turkije.\n\n",
+"Istanbul": "Istanbul of Istanboel (uitspraak [ˈistɑnbul], Turks: İstanbul, uitspraak [isˈtɑmbul]; historisch: Constantinopel, Byzantion) is de grootste stad van Turkije. De stad ligt verdeeld over het Europese en Aziatische deel van Turkije. Onder de naam Constantinopel was het de hoofdstad van het Ottomaanse Rijk en het Byzantijnse Rijk. De stad is oorspronkelijk in 667 v.Chr. gesticht door Griekse kolonisten, onder de naam Byzantion.\nIstanbul bestaat uit 27 districten, die tezamen de hoofdstad van de gelijknamige provincie vormen. Met 16 miljoen inwoners is Istanbul de 2e metropool van Europa en de 26e metropool van de wereld.",
+"Anatolië": "Anatolië (Turks: Anadolu, Grieks: Ἀνατολία) of Klein-Azië is het schiereiland in het uiterste westen van Azië dat een groot deel van het land Turkije beslaat, maar de gebiedsaanduiding is veel ouder. Sinds de stichting van de Republiek Turkije in 1923 wordt ook het hele land Anatolië genoemd, met uitzondering van Oost-Thracië.\nHet schiereiland Anatolië grenst in het westen aan de Egeïsche Zee, in het noordwesten aan de Zee van Marmara en Thracië, dus aan Europa, in het noorden aan de Zwarte Zee en in het zuiden aan de Middellandse Zee. Wanneer daar het Aziatische deel van Turkije tot Anatolië nog bij wordt gerekend, komen er in het oosten Georgië, Armenië, Azerbeidzjan, door de Azerbeidzjaanse…",
+"Bursa (stad)": "Bursa of Boersa is een stad in Turkije, en hoofdstad van de gelijknamige provincie. In 2024 had de stad 3.238.618 inwoners, waarmee het de op-drie-na grootste stad van Turkije is; alleen Istanboel, Ankara en İzmir zijn groter. De laatste decennia van de twintigste eeuw is de stad enorm gegroeid, zowel wat betreft industrie als inwonertal.\nBursa was  tussen 1335 en 1363 de eerste grote en tweede hoofdstad van de Ottomaanse staat. In de Ottomaanse periode werd de stad Hüdavendigar (Ottomaans Turks: خداوندگار) genoemd, en had als bijnaam Yeşil Bursa (Groene Bursa). Deze bijnaam verwees naar de aanwezigheid van de vele parken en tuinen in de stad, en tegelijk naar de grote bossen van het omliggende…",
+"Gordium": "Gordium of Gordion (huidige naam Yassihöyük) is de oude hoofdstad van Frygië. De huidige stad Yassihöyük ligt in Turkije op 70-80 km ten zuidwesten van Ankara.\nVolgens de mythe is Gordium gesticht door Gordias in de 8e eeuw v.Chr. Veel vroeger al woonden er mensen in de streek: ten noordoosten van de stad werd een Hettitische grafheuvel gevonden die uit de 17e of 16e eeuw v.Chr. stamt. Later zijn in de buurt van deze grafheuvel andere grafkamers ontdekt, waarvan de schatten tegenwoordig in het Archeologisch museum van Ankara te bewonderen zijn.\nVolgens dendrochronologische gegevens werd er in 718 v.Chr in Gordium een praalgraf gebouwd, dat bekendstaat als het graf van de Frygische koning Midas…",
+"İzmit": "İzmit (ook wel Kocaeli genoemd; in de oudheid Nicomedia) is een stad in Noordwest-Anatolië, Turkije, gelegen aan de Golf van İzmit, ongeveer 150 kilometer ten oosten van Istanboel. Het is de hoofdstad van de provincie Kocaeli. In 2012 had de stad ongeveer 302.960 inwoners.\nİzmit is een belangrijke industriestad. Verder is er ook toerisme in de stad en regio. Vanwege de haven en gelegen tussen de steden Istanboel en Ankara heeft de stad ook voor het transport van goederen een strategische ligging.\nIn de oudheid heette de stad Astacus of Olbia, en na een verwoesting werd het in 264 v.Chr. herbouwd onder de naam Nicomedia in de Griekse oudheid, later werd het Nicomedië, en werd het de hoofdstad…",
+"Eskişehir (stad)": "Eskişehir (Turks: oude stad, uitspraak: 'Eskisjehir') is een stad in centraal Turkije met bijna 921.630 inwoners. De oude naam van de stad is Dorylaeum. Het is de hoofdstad van de provincie Eskişehir, die grenst aan de provincies Bilecik, Bolu, Ankara, Afyonkarahisar, Konya en Kütahya. Het riviertje Porsuk loopt dwars door het centrum van Eskişehir. Eskişehir is een van de 15 steden in Turkije die is verdeeld in deelgemeenten: Odunpazarı en Tepebaşı, met overkoepelend de büyükşehir belediyesi (\"grote stadgemeente\") Eskişehir.\nSinds 2008 heeft Eskişehir enkele grote parken zoals het Şelale-park (watervalpark), het Kent-park (stadpark) en de Sazova-park in de wijk Sazova. In het Kent-park is een…",
+"Tuz Gölü": "Het Tuz Gölü (Turks voor \"zoutmeer\") is een zoutmeer en het op een na grootste meer van Turkije. De aangrenzende provincies zijn Ankara, Konya en Aksaray. Het meer is de grootste tijd van het jaar niet dieper dan een tot twee meter. Het Tuz Gölü heeft een lengte van 80 km en een breedte van 50 km en bevindt zich 905 meter boven de zeespiegel. De totale oppervlakte bedraagt 1.500 km².\nHet meer, gelegen in een tektonische depressie van de  Anatolische hoogvlakte, wordt voornamelijk gevoed door twee belangrijke rivieren en grondwater. Het water is extreem zout. De saliniteit (het zoutgehalte) is maximaal 32,9%. Op plaatsen waar het water gedurende de zomer is verdampt, blijft een zoutlaag van 30…",
+"Çatalhöyük": "Çatalhöyük, vroeger Çatal Hüyük (Turks: çatal = vork; hüyük = heuvel), was een belangrijke neolithische en chalcolithische nederzetting in het zuiden van Centraal-Anatolië. De oudste bewoningslagen dateren van ca. 7400 v. Chr. De site werd in 2012 door UNESCO op de werelderfgoedlijst geplaatst. Met zijn 13 hectare is het tot nu toe de grootste en meest ontwikkelde nederzetting uit de late steentijd die gevonden is.\nDe plaats bleef ruim 1000 jaar lang bewoond maar raakte rond 6000 v.Chr. in verval. Çatalhöyük werd verlaten wegens uitputting van de bodem, waarbij men uitweek naar nieuwe gronden. \nIn 1958 werd Çatalhöyük bij toeval door plaatselijke boeren ontdekt. De nederzetting kreeg echter pas…",
+"Adapazarı": "Adapazarı (ook wel Sakarya genoemd) is een stad in het noordwesten van Turkije en de hoofdstad van de provincie Sakarya. De provincie zelf heette oorspronkelijk ook Adapazarı. De stad is een onderdeel van de Marmararegio, wat de dichtstbevolkte regio van het land is. In 2012 had de stad een bevolking van 244.748 inwoners.",
+"Karabük (stad)": "Karabük is een Turkse stad, en de hoofdstad van de gelijknamige provincie. De stad telde anno 2000 100.749 inwoners. In Karabük bevindt zich een belangrijke metaalindustrie. Het vroegere staatsbedrijf Kardemir was er actief; na de privatisering van Kardemir heet het bedrijf Demir Çelik.\nKardemir Karabükspor is de betaaldvoetbalclub van de stad en speelt haar wedstrijden in het Dr. Necmettin Şeyhoğlustadion.",
+"Zonguldak (stad)": "Zonguldak is een stad in Turkije en de hoofdstad van de gelijknamige provincie Zonguldak. In 2000 had de stad 104.276 inwoners. Het is een belangrijke havenstad aan de Zwarte Zee en is beroemd vanwege zijn kolenmijnen.",
+"Kırıkkale (stad)": "Kırıkkale is een stad in Turkije en de hoofdstad van de gelijknamige provincie Kırıkkale. De stad ligt 80 kilometer ten oosten van Ankara en heeft ongeveer 283.053 inwoners.\nDe stad ligt aan veel belangrijke verkeersaders en ontwikkelt zich sinds het begin van de twintigste eeuw tot een belangrijk industrieel centrum. Langs Kırıkkale stroomt de rivier Kızılırmak. In de buurt van de stad ligt het Celal Bayar Park.\nKırıkkale is sinds 1992 een universiteitsstad.\nDe stad staat bekend om haar vele fabrieken, waaronder enkele waar wapens en ander materieel wordt vervaardigd. Daarnaast is Kırıkkale de thuisbasis van de Centraal-Anatolische Kırıkkale-raffinaderij, een van de vijf raffinaderijen van Turkije…",
+"Bosporusbrug": "De Bosporusbrug (Boğaziçi Köprüsü), sinds 2016 officieel de Brug van de martelaars van 15 juli (15 Temmuz Şehitler Köprüsü) genaamd, is een van de drie bruggen over de Bosporus. De brug verbindt het Europese deel van Istanboel (Ortaköy) met het Aziatische deel (Beylerbeyi), en is 1.590 meter lang en 39 meter breed. Het wegdek hangt circa 65 meter boven het wateroppervlakte. Bij de opening in 1973 was de brug de op drie na grootste ter wereld, en later het is de op twaalf na grootste brug ter wereld. Dagelijks gaan er 180.000 voertuigen overheen.",
+"Afyonkarahisar (stad)": "Afyonkarahisar of Afyon is de hoofdstad van de Turkse provincie Afyonkarahisar. De stad heeft  750.193 inwoners (2024). Het district heeft een oppervlakte van 1.025,14 km².",
+"Bolu (stad)": "Bolu (Grieks: Βιθύνιον, Vithinion; Latijn: Bithinium of Claudiopolis) is een stad in Turkije, en het centrum van de provincie Bolu. De bevolkingsgrootte is 326.409 (2024). Bolu ligt op de weg van Istanboel naar Ankara, maar sinds 2007 is deze weg via de Bolu-bergtunnel langs de stad geleid. De provincie Bolu is in Turkije bekend om haar meren en bebost berglandschap.",
+"Kütahya (stad)": "Kütahya is een plaats West-Turkije met ca. 213.000 inwoners (schatting in 2007) en is gelegen aan de rivier de Porsuk op 930 meter boven zeeniveau. Het is de hoofdstad van de gelijknamige provincie. De stad, gelegen in het oude koninkrijk Phrygië, stond vroeger bekend als Kotaion (Grieks) of Cotaeum (Latijn).",
+"Osman Gazibrug": "De Osman Gazibrug (Turks: Osman Gazi Köprüsü), ook bekend als de Golf van İzmitbrug is een brug ten zuiden van de Turkse stad Gebze. De hangbrug gaat over de Golf van İzmit en verbindt Gebze met de provincie Yalova. De tolweg over de brug is de O-5 autosnelweg die Istanboel verbindt met İzmir via Bursa.\nDe overspannen zeeëngte heeft een breedte van 2.620 meter. De brug is in totaal 2.682 meter lang. De grootste overspanning is 1.550 meter. De pylonen zijn 234,4 m hoog. De doorvaarthoogte is 64 m. Het brugoppervlak heeft een breedte van 35,9 m. Dit laat toe twee rijbanen met telkens drie rijstroken te voorzien.\nDe brugconstructie werd ontworpen door het Deense architectenbureau Dissing+Weitling…",
+"Uludağ": "Uludağ is een Turkse naam, die in het Nederlands: grote berg (ulu = groot, dağ = berg) betekent.",
+"Antwerpen (stad)": "Antwerpen (Frans: Anvers) is de grootste centrumstad van Vlaanderen in België. Het is de hoofdstad van de provincie Antwerpen en van het gelijknamige arrondissement. Anno 2025 telt de gemeente ruim 556.138 inwoners op een oppervlakte van 20.822 hectare. Daarmee is het qua inwonertal de grootste gemeente van België en naar oppervlakte de derde na Bastenaken en Doornik.\nDe stad ligt grotendeels op de rechteroever van de Schelde, die deel uitmaakt van de gemeente- en provinciegrens. Rondom de Schelde ligt het uitgestrekte havengebied met internationaal vrachtvervoer. De fusiehaven Port of Antwerp-Bruges is na Rotterdam de grootste containerhaven van Europa. Van groot economisch belang is de petrochemische…",
+"Haarlem": "Haarlem () is een stad en gemeente in Nederland en de hoofdstad van de provincie Noord-Holland. De stad ligt aan de rivier het Spaarne en in de regio Zuid-Kennemerland.\nHaarlem behoort tot de middelgrote steden in de Randstad. Tot de gemeente Haarlem behoren de stad Haarlem en het westelijke deel van het dorp Spaarndam. Haarlem telt 168.946 inwoners en is daarmee na Amsterdam de grootste stad van Noord-Holland en de dertiende gemeente van Nederland. De grootstedelijke agglomeratie Haarlem (Haarlem, Heemstede, Bloemendaal en Zandvoort) telt ongeveer 235.000 inwoners, en het stadsgewest Haarlem (Zuid-Kennemerland en IJmond) ruim 385.000 inwoners.\nHaarlem wordt voor het eerst genoemd in een document…",
+"Eindhoven": "Eindhoven is een stad en gemeente in het zuidoosten van de Nederlandse provincie Noord-Brabant, gelegen in de Brabantse Kempen. Het is naar inwonertal sinds 1961 de vijfde gemeente van Nederland. Ze telt 249.873 inwoners (1 januari 2026) op een grondgebied van 88,92 km². De gemeente omvat naast de gelijknamige stad het dorp Acht en de uitbreidingslocatie Meerhoven.\nDe gemeente maakt deel uit van de Metropoolregio Eindhoven (MRE) en het stedelijk netwerk BrabantStad. Het stadsgewest Eindhoven (dient niet te worden verward met de metropoolregio), bestaande uit onder andere de gemeenten Eindhoven, Veldhoven, Best, Nuenen c.a. en Geldrop-Mierlo, telt bijna 420.000 inwoners op een oppervlakte van…",
+"Den Haag": "Den Haag () is de gebruikelijke naam voor 's-Gravenhage (), een gemeente en stad in Nederland. Het is de hoofdstad van de provincie Zuid-Holland en huisvest de regering en het parlement van Nederland. Met 569.076 inwoners (1 januari 2026) is het de op twee na grootste gemeente van Nederland en onderdeel van de metropoolregio Rotterdam Den Haag met ruim 2,4 miljoen inwoners. In officiële documenten als identiteitsbewijzen wordt 's-Gravenhage gebruikt, maar de gemeente hanteert Den Haag voor alle andere doeleinden.\nHet is de grootste Nederlandse stad aan de Noordzee en heeft een kustlijn van elf kilometer. Door deze ligging beschikt Den Haag over een zeehaven en de badplaatsen Scheveningen en Kijkduin…",
+"Utrecht (stad)": "Utrecht (; Stad-Utrechts: Utreg of Utereg) is een stad en gemeente in Nederland en de hoofdstad van de provincie met dezelfde naam. Met 378.278 inwoners op 1 januari 2026 is Utrecht qua inwonertal de vierde gemeente van Nederland. Deze inwoners zijn verdeeld over vier woonplaatsen, te weten Utrecht met 316.770, Haarzuilens met 620, Vleuten met 28.385 en De Meern met 21.965 inwoners. De agglomeratie Utrecht telde per 1 januari 2019 712.700 inwoners. In 2021 was Utrecht de snelst groeiende stad van Nederland.\nUtrecht is een van de oudste steden van Nederland. Het is ontstaan als een Romeinse fortificatie aan de Limes. In de zevende eeuw werd op de plaats waar dit fort zich bevond een kerkje gebouwd…",
+"IJsselmeer": "Het IJsselmeer is onderdeel van het IJsselmeergebied en ontstond door het afsluiten van een deel van de Zuiderzee. De Afsluitdijk werd voltooid op 28 mei 1932 en de officiële naamsverandering van het afgesloten deel van de Zuiderzee vond plaats op 20 september 1932. Het meer werd genoemd naar de rivier de IJssel, die erin uitmondt. Tegelijkertijd kreeg het niet-afgesloten deel de naam Waddenzee. Later werden de Friese en Groninger wadden ook tot de Waddenzee gerekend.\nDe Zuiderzee is ontstaan in het begin van de dertiende eeuw na Christus, nadat zeewater tijdens overstromingen het Almere binnenstroomde. (Zie voor meer informatie wat dit aangaat: oorsprong Zuiderzee). De Romeinen kenden het Almere…",
+"'s-Hertogenbosch": "'s-Hertogenbosch (), officieus Den Bosch genoemd, is de hoofdstad van de provincie Noord-Brabant. Tevens is het de hoofdplaats van de gemeente 's-Hertogenbosch.\nDe stad draagt de bijnaam 'Moerasdraak'. Deze naam heeft de stad overgehouden aan haar rol in de Tachtigjarige Oorlog. 's-Hertogenbosch was toen een vestingstad omringd door moeras zoals Het Bossche Broek en de Moerputten, waardoor de stad 'onneembaar' werd geacht.\nDe stad ligt aan vier rivieren, de Maas, de Aa, de Dommel en de Dieze.\nOp 1 januari 2023 telde de stad 112.850 inwoners en is daarmee de 4e stad van Noord-Brabant. 's-Hertogenbosch vormt met de andere vier grote Brabantse steden en omliggende gebieden metropoolregio BrabantStad…",
+"Schokland": "Schokland (Nedersaksisch: Skokkelaand) was een eiland in de Zuiderzee. Na de drooglegging van de Noordoostpolder in 1942 maakt het deel uit van het vasteland, eerst bij de provincie Overijssel en vanaf 1986 bij de provincie Flevoland. Vanwege de archeologische rijkdom en geschiedenis is het gebied in 1995 op de Werelderfgoedlijst van UNESCO geplaatst.\nSchokland ligt in de gemeente Noordoostpolder tussen de dorpen Nagele en Ens aan de N352. Het gebied wordt beheerd door stichting Het Flevo-landschap en heeft een oppervlakte van circa 150 ha. Er woonden op 1 januari 2023 5 mensen op Schokland. Het bezoekerscentrum in het gebied is Museum Schokland.\nOp 1 november 2008 werd Schokland (opnieuw) een…",
+"Rietveld Schröderhuis": "Het Rietveld Schröderhuis is een door Truus Schröder-Schräder en Gerrit Rietveld in 1923-1924 ontworpen woonhuis in de stad Utrecht. Het huis is gebouwd in de beeldtaal die door het tijdschrift De Stijl van Theo van Doesburg werd gepropageerd. Rietveld ontwierp het huis voor Truus Schröder-Schräder, die er van januari 1925 tot haar dood in 1985 heeft gewoond. Het huis bevindt zich op het adres Prins Hendriklaan 50 in de buurt Wilhelminapark en is te bezichtigen via een rondleiding. Het staat sinds 2000 op de Werelderfgoedlijst van de UNESCO.",
+"Beemster": "De Beemster () is een droogmakerij (polder) en voormalige gemeente in de Nederlandse provincie Noord-Holland. De gemeente had een oppervlakte van 72,08 km² (waarvan 2,80 km² water).\nBinnen de Beemster liggen de dorpen Middenbeemster, Noordbeemster, Westbeemster en Zuidoostbeemster, alsmede de buurtschappen Halfweg en Klaterbuurt.\nDe gemeente Beemster is op 1 januari 2022 opgeheven en gefuseerd met de gemeente Purmerend, waartoe op 9 januari 2018 was besloten.\nDe voormalige gemeente Beemster maakte deel uit van de Vervoerregio Amsterdam en maakt hier sinds de fusie met Purmerend nog steeds deel vanuit, aangezien Purmerend hier ook onder valt.\nDe polder, die in 1612 droogviel, werd in 1999 op de…",
+"Dufourspitze": "De Dufourspitze is met 4634 meter het hoogste punt van Zwitserland en na de Mont Blanc de op één na hoogste berg in de Alpen.\nDe Dufourspitze behoort tot het Monte-Rosa-Massief in de Walliser Alpen, op de grens tussen Zwitserland en Italië. Hoewel het hele massief als een Zwitsers-Italiaans gebergte gezien wordt, ligt de daadwerkelijke top op ongeveer 160 meter van de grens op Zwitsers gebied.\nOorspronkelijk heette de top in Zwitserland \"Gornerhorn\" en in Italië \"Höchste Spitze\". Door het werk van topografen uit de 19e eeuw werd duidelijk dat Gornerhorn en Höchste Spitze identiek waren. In 1863 werd de bergtop door de Zwitserse bondsraad vernoemd naar de generaal en cartograaf Guillaume-Henri…",
+"Van Nellefabriek": "De voormalige Van Nellefabriek aan de Delfshavense Schie in Rotterdam geldt als het voornaamste industriële monument in Nederland. Dit is als zodanig ook wereldwijd erkend, toen het in juni 2014 tot UNESCO werelderfgoed werd verklaard.",
+"Rimpfischhorn": "De Rimpfischhorn is een vierduizender in de Walliser Alpen. De berg ligt in het zuidelijke deel van het Mischabelmassief.\nUitgangspunten voor de beklimming van de piramidevormige berg zijn Zermatt, Täsch en Saas Fee.\nOp 9 september 1859 werd de Rimpfischhorn voor het eerst beklommen door Melchior Anderegg, Leslie Stephen, R. Liveing en Johann Zumtaugwald.\nDe belangrijkste berghutten in de omgeving van de top zijn de Britannia hütte (3030 m) aan de oostzijde en de Täschhutte (2701 m) aan de westzijde. Vanaf de berghutten duurt de tocht naar de top respectievelijk 5 en 6 uur. Via Zermatt kan men via een overnachting in Fluhalp de top bereiken via de zuidwestkant.",
+"Allalinhorn": "De Allalinhorn is een 4027 meter hoge berg in de Walliser Alpen. De berg ligt in het Mischabelmassief, ten noorden van de Rimpfischhorn (4199 m) en ten zuiden van de Alphubel (4206 m).\nDe berg werd voor het eerst beklommen op 28 augustus 1856 door Franz-Josef Andenmatten, E.L. Ames en Imseng. De beklimming van de top kan worden gestart in Saas-Fee of Täsch. Door gebruik te maken van de kabelbaan en de Metro Alpin van Saas-Fee naar de Mittelallalin (3460 m) wordt de duur van de tocht veel verkort. Mede hierdoor is de Allalinhorn samen met de nabije Breithorn een van de gemakkelijkst te beklimmen vierduizenders van de Alpen.",
+"Alphubel": "De Alphubel is een 4206 meter hoge berg in de Walliser Alpen. De berg ligt in het Mischabelmassief, ten noorden van de Allalinhorn (4027 m) en ten zuiden van de Täschhorn (4491 m).\nDe berg werd voor het eerst beklommen op 9 augustus 1860 door W. Hinchliff, L. Stephen en de gidsen M. Anderegg en P. Perren.\n\nDe normaalroute naar de top gaat vanuit Saas Fee via de Längfluhhütte (2870 m) over de oostflank. De top wordt gevormd door een kilometer lang vergletsjerd plateau waardoor het bij mist moeilijk is de precieze top te lokaliseren. Het is ook mogelijk om vanuit de Täschhütte (2701 m) vanaf de westkant via het Alphubeljoch (3782 m) naar hetzelfde topplateau te lopen.\nEen 3de mogelijkheid is om…",
+"Strahlhorn": "De Strahlhorn is een 4190 meter hoge berg in de Walliser Alpen. Het is de zuidelijkste top van het Mischabelmassief.\nDe berg ligt 1,75 kilometer ten zuiden van de Rimpfischhorn (4199 m) en wordt hiervan gescheiden door de Adlerpas (3789 m). Op 15 augustus 1854 werd de Strahlhorn voor het eerst beklommen door Christopher Smyth, Ulrich Lauener, Edmund J. Grenville en Franz-Josef Andenmatten. Uitgangspunt voor de beklimming van de berg is de Britanniahütte (3030 m), die vanuit Saas Fee (1803 m) bereikbaar is.\nNet ten oosten van de Strahlhorn ligt de 3988 meter hoge Adlerhorn.",
+"Uşak (stad)": "Uşak (Uşşak) is een stad in de provincie Uşak, in het Egeïsche gebied dat in het westen van Turkije ligt. De stad ligt vlak bij steden zoals İzmir, Antalya en Denizli (Pamukkale). Er wonen ongeveer 174.000 mensen (2007).",
+"Kinderdijkse molens": "De molens van Kinderdijk zijn negentien molens in het noordwesten van de Alblasserwaard, een streek in de Nederlandse provincie Zuid-Holland. Alhoewel ze worden aangeduid als behorend tot het dorpje Kinderdijk (gemeente Molenlanden) ligt één molen net daarbuiten (De Blokker), in de gemeente Alblasserdam.\nHet betreft hier boezemmolens, die twee molengangen vormen en een grote (ook internationale) toeristische trekpleister zijn. Sinds 1997 staan ze op de Werelderfgoedlijst van UNESCO en het gebied is tevens een beschermd dorpsgezicht. De molenrijen zijn alleen te voet of per fiets goed te bezichtigen. Drie molens zijn open voor publiek.\nDe molens bij Kinderdijk zijn gebouwd vanaf het einde van…",
+"Amsterdam": "Amsterdam is sinds 1808 de hoofdstad van Nederland en vanaf 1815 de hoofdstad van het Koninkrijk der Nederlanden. De stad ligt aan het IJ, het Noordzeekanaal en de monding van de Amstel in de gelijknamige gemeente Amsterdam in de provincie Noord-Holland. De gemeente Amsterdam is in Nederland de gemeente met de meeste inwoners (918.117 op 1 januari 2023). \nAmsterdam dankt zijn naam aan de ligging bij een in de 13e eeuw aangelegde dam in de Amstel. De stad wordt in het Amsterdams dialect ook Mokum genoemd, een bijnaam afkomstig uit het Jiddisch. De plaats kreeg kort na 1300 stadsrechten, werd in 1345 door het Mirakel van Amsterdam een pelgrimsoord en was in de Gouden Eeuw een van de belangrijkste…",
+"Rotterdam": "Rotterdam () is een havenstad in het westen van Nederland, in de provincie Zuid-Holland. Met 600.015 inwoners (1 januari 2023) is het de op een na grootste stad van Nederland qua inwoneraantal, na Amsterdam. De hele gemeente Rotterdam telt 674.485 inwoners en de grotere metropoolregio Rotterdam Den Haag telt meer dan 2,4 miljoen inwoners. Deze regio maakt op haar beurt deel uit van de Randstad, de verstedelijkte conurbatie in het westen van Nederland.\nRotterdam dankt zijn naam aan een dam in de rivier de Rotte. De stad ligt aan de rivier de Nieuwe Maas, gevoed door Rijnwater. De haven van Rotterdam was lange tijd de grootste ter wereld en is de grootste en belangrijkste van Europa. Het havengebied…",
+"Monte Rosa": "De Monte Rosa (4634 meter) is een bergmassief in de Walliser en de Penninische Alpen. Het massief vormt de grens tussen Zwitserland en Italië. De noordflank ligt in Wallis (Zwitserland). De zuidelijke en oostelijke hellingen liggen in de Italiaanse regio's Aostadal en Piëmont. Het Monte Rosa-massief is na het Mont Blanc-massief de hoogste berggroep van de Alpen.\nIn het Arpitaanse dialect van het Aostadal betekent Rosa \"gletsjer\". De naam Monte Rosa heeft dan ook niets te maken met de gelijknamige kleur, maar betekent \"Gletsjerberg\". In een groot deel van Noord-Italië - bij goed weer zelfs vanuit de Golf van Genua - zijn de witte toppen van de Monte Rosa vaak zichtbaar. Vanuit Zwitserland is het…",
+"Dom (berg)": "De Dom is een berg in de Alpen in Zwitserland in het kanton Wallis. De Dom ligt tussen Saas-Fee in het oosten en Randa in het westen en wordt voornamelijk beklommen vanuit Randa, een gemeente in het Mattertal, vlak bij Zermatt.\nDe berg is 4545 meter hoog en is daarmee de hoogste berg die geheel in Zwitserland ligt. De berg werd het eerst bestegen op 11 september 1858 door J.L. Davies, Johann Zumtaugwald, Johann Kronig en Hieronymous Brantschen.\nDe berg behoort tot de Mischabelgroep, het op één na hoogste bergmassief in Zwitserland, na de Monte Rosa. \n\nDe naam van de berg is in de 19de eeuw bedacht door landmeter Josef Anton Berchtold, een kanunnik van de kathedraal van Sion: de berg zou hem majesteitelijk…",
+"Weissmies": "De Weissmies is een berg in de Walliser Alpen in Zwitserland. De berg met omringend massief wordt in het westen begrensd door het Saastal, in het oosten door de Simplonpas en het Val d'Ossola. Het zuidoosten van het massief ligt in Italië. De Weissmies heeft een vlakke, koepelvormige top bedekt met sneeuw en gletsjers.\nDe eerste beklimming was in 1855 door Jacob Christian Häuser en Peter Josef Zurbriggen.\nOmdat de berg ondanks zijn meer dan 4000 meter relatief eenvoudig te beklimmen is is het een trekpleister voor bergklimmers. De normale route loopt vanaf kabelbaanstation Hohsaas (3140 m) over de gletsjer en is relatief eenvoudig. Een andere veel gebruikte route naar de top voert vanaf Saas…",
+"Lyskamm": "De Lyskamm (Duits: Liskamm) is een 4527 meter hoge berg op de grens van Italië en Zwitserland.\nDe berg bevindt zich ten westen van de Monte Rosagroep. Het is de achtste top van de Alpen wat betreft hoogte. De Lyskam heeft een oostelijke (4527 m) en een westelijke top (4480 m). Ten westen van de top ligt de Castor en aan de oostzijde de pas Colle del Lys, die de scheiding vormt met de Piramide Vincent. De berg heeft een slechte reputatie wat betreft ongelukken, de bijnaam luidt dan ook \"Menschenfresser\".\nOp 19 augustus 1861 werd de Lyskamm voor het eerst beklommen door William Edward Hall, Jean-Pierre Cachat, Peter Perren, Josef-Marie Perren, J.F. Hardy, J.A. Hudson, C.H. Pilkington, A.C. Ramsay…",
+"Ludwigshöhe (berg)": "De Ludwigshöhe is een 4342 meter hoge top in het bergmassief van de Monte Rosa op de grens van Italië en Zwitserland.\nDe top bevindt zich tussen de hogere Parrotspitze (4436 m) en de lagere Corno Nero (4322 m). Hoewel de Ludwigshöhe geen belangrijke top is, wordt hij bezocht door vele alpinisten die graag een vierduizender aan hun rijtje willen toevoegen. Zij nemen de berg mee op hun tocht naar nabijgelegen andere bergen of op weg naar de berghut Capanna Margherita (4559 m).\nIn 1822 was de topograaf Ludwig von Welden de eerste die de top bereikte.",
+"Täschhorn": "De Täschhorn is een 4491 meter hoge berg in de Walliser Alpen. De berg ligt in het Mischabelmassief, ten noorden van de Alphubel (4206 m) en ten zuiden van de Dom (4545 m). Wat betreft hoogte is de Täschhorn de achtste berg van de Alpen.\nDe piramidevormige top heeft drie zijden. Op iedere kant ligt een gletsjer; richting Täsch de Kingletsjer, richting Ottavan Weingartengletsjer en boven Saas Fee de bekende Feegletsjer\nDe berg werd voor het eerst beklommen op 30 juli 1862 door Stefan Zumtaugwald, Johann Zumtaugwald, J.Llewelyn Davies, J.W. Hayward en Peter-Josef Summermatter\nDe Täschhorn wordt meestal beklommen vanuit Randa en Täsch in het Mattertal. Nabij de top liggen aan deze zijde de berghutten…",
+"Zumsteinspitze": "Zumsteinspitze is een 4563 meter hoge top in het bergmassief van de Monte Rosa op de grens van Italië en Zwitserland.\nDe berg behoort tot de 82 vierduizenders van de Alpen. De Zumsteinspitze ligt tussen de Dufourspitze (4634 m) en de Signalkuppe (Italiaans: Punta Gnifetti, 4556 m).",
+"Parrotspitze": "De Parrotspitze (Italiaans: Punta Parrot) is een 4432 meter hoge top in het bergmassief van de Monte Rosa op de grens van Italië en Zwitserland. Wat betreft hoogte is de Parrotspitze de twaalfde berg van de Alpen.\nDe Parrotspitze ligt ten zuiden van de Signalkuppe (Italiaans: Punta Gnifetti, 4559 m) aan het uiteinde van de Walliser Grenzgletscher.\nDe normaalroute naar de top begint bij de Italiaanse berghut Gnifetti (3611 m). Vandaar gaat de route naar de Piodejoch (4283 m) die nabij de Ludwigshöhe ligt (2 uur). Vanaf dit punt is het nog 30 minuten lopen over de 40° steile, ijzige westgraat van de Parrotspitze. Vanuit Zwitserland is de top via de Monte Rosahütte (2795 m) en de Grenzgletscher…",
+"Signalkuppe": "Signalkuppe (Duits) of Punta Gnifetti (Italiaans) is een 4554 meter hoge top in het bergmassief van de Monte Rosa op de grens van Italië en Zwitserland. De berg is wat betreft hoogte de vierde top van het Monte Rosamassief en de negende van de Alpen.\nOp de top van de berg staat het Capanna Regina Margherita, de hoogst gelegen berghut van Europa. De hut is vernoemd naar Margaretha van Savoye die aan het einde van de 19de eeuw koningin van Italië was. De top van de Signalkuppe is vanuit Italië te bereiken via de berghutten Capanna Gnifetti (3647 m) en Rifugio Città di Mantova (3498 m) die langs de Lysgletsjer in het Val d'Ayas liggen. Aan de Zwitserse zijde begint de ruim 6 uur durende tocht naar…"
+},
+"redirects": []
+}
+}
+}

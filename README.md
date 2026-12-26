@@ -37,3 +37,5 @@ Oyunun kaynak kodu `kaynak/` klasöründedir: uygulama parçaları (`kaynak/src`
 Uçuş havadayken yarım kalırsa (sayfa kapanır ya da yenilenirse) ana ekrandaki "Uçuşa devam et" tuşu seni aynı yere götürür. Bilgisayarda ilk uçuşta klavye tuşları ekranda görünür; H ile yeniden açabilirsin.
 
 Oynayan kişi adını yazar, şifre yoktur. Uçuşlar, dersler, seçilen uçak ve havayolu o ada kaydedilir; "Uçuş defteri" gidilen yerleri haritada çizgilerle gösterir. Kayıtlar yalnız o cihazda ve tarayıcıda durur.
+
+**Pencere rehberi:** uçarken altından ve yanından geçilen dağları, gölleri, şehirleri ve ünlü yerleri Türkçe, İngilizce ya da Hollandaca anlatır; yazı ve ses ayrı ayrı kapatılabilir. Kısa metinler uçuş sırasında Vikipedi'den gelir ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr)), yer listesi Natural Earth (kamu malı) ve Wikidata (CC0) verisindendir. Rehber kapalıyken istek gönderilmez.

@@ -35,7 +35,7 @@ const telIc=()=>view.mode===2||view.mode===8;
 function telTick(dt){ if (F&&F.ok) return;
   if (!telAcik()) { if (TEL.F||TEL.son) telSil(); return; } const t=performance.now(); if (TEL.F!==F) { telSil(); TEL.F=F; TEL.t0=F.t; TEL.hava=!F.ground; TEL.trf=t+25e3; TEL.tur=0; }
   if (F.paused||F.over&&!F.landed) { if (TEL.son) { telGizle(true); } return; }
-  if (TEL.son&&t>TEL.bit) telGizle(true); if (!TEL.son) { while (TEL.q.length) { const e=TEL.q.shift(); if (t>e.son||e.kim==='K'&&telIc()) continue; TEL.son=e; TEL.bit=t+Math.max(3200,1400+e.yazi.length*68); const b=$('telsiz'); b.children[0].textContent=(e.kim==='K'?telSehir(e.yer)+' ':'')+TEL_KIM[e.L][e.kim]; b.children[1].textContent=e.yazi; b.hidden=false; telOku(e); break; } }
+  if (TEL.son&&t>TEL.bit) telGizle(true); if (!TEL.son&&TEL.q.length&&REH.ko&&TEL.q[0].kim==='K'&&!telIc()) rehGizle(true); if (!TEL.son&&!REH.ko) { while (TEL.q.length) { const e=TEL.q.shift(); if (t>e.son||e.kim==='K'&&telIc()) continue; TEL.son=e; TEL.bit=t+Math.max(3200,1400+e.yazi.length*68); const b=$('telsiz'); b.children[0].textContent=(e.kim==='K'?telSehir(e.yer)+' ':'')+TEL_KIM[e.L][e.kim]; b.children[1].textContent=e.yazi; b.hidden=false; telOku(e); break; } }
   if ((TEL.t-=dt)>0) return; TEL.t=.35; const P=F.P, f=TEL.f, bir=(k,x,o)=>{ if (!f.has(k)) { f.add(k); telSoyle(k,x,o); } }, agl=F.alt-F.gs-F.b.ground, an=TEL_ANONS.has(P.id), kb=TEL_KABIN.has(P.id), ger=opt.hava==='gercek', zan=F.t-TEL.t0, hiz=(F.eff||1)>4;
   const hv=HV.ver&&HV.soy===F&&F.to&&dist(HV.ver,F.to)<8e4?HV.ver.h:RZ.var&&RZ.var.a===F.to?RZ.var.h:null, hx=ger&&hv?hv:undefined;
   if (F.ground&&!F.landed) {

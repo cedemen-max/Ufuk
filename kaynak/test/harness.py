@@ -64,6 +64,15 @@ def sehir(z,x,y):
     lay=ld(1,b'building')+b''.join(rb)+ld(3,b'render_height')+ld(3,b'render_min_height')+b''.join(ld(4,vi(5<<3)+vi(v)) for v in vals)+vi(5<<3)+vi(4096)+vi(15<<3)+vi(2)
     return ld(3,lay)
 cnt={}; EV=['']
+VIKI={'kapali':False,'istek':[]}; VORN=json.load(open(TEST+'/rehber_ornek.json')) if os.path.exists(TEST+'/rehber_ornek.json') else {'w':{},'e':{}}   # gerçek yanıtlardan örnek (CC BY-SA 4.0), kalanı uydurma
+def viki(u):
+    from urllib.parse import urlparse,parse_qs
+    if VIKI['kapali']: return None
+    q={k:v[0] for k,v in parse_qs(urlparse(u).query).items()}; VIKI['istek'].append((u.split('/')[2],q)); d=lambda x:json.dumps(x).encode()
+    if 'wikidata' in u:
+        if 'ids' in q: return d({'entities':{i:VORN['w'].get(i,{'id':i,'sitelinks':{l+'wiki':{'title':f'{i} {l}'} for l in('tr','en','nl')}}) for i in q['ids'].split('|')}})
+        return d({'entities':{'Q%d'%(9e8+n):{'id':'Q%d'%(9e8+n),'sitelinks':{l+'wiki':{'title':t} for l in('tr','en','nl')}} for n,t in enumerate(q['titles'].split('|'))}})
+    l=u.split('/')[2][:2]; return d({'query':{'redirects':VORN['e'].get(l,{}).get('redirects',[]),'pages':[{'title':t,'extract':VORN['e'].get(l,{}).get('p',{}).get(t) or f'{t} (test) is bir deneme yeridir. İkinci cümle burada durur.'} for t in q['titles'].split('|')]}})
 import http.server,ssl,threading,functools
 ter=functools.lru_cache(600)(ter); img=functools.lru_cache(3000)(img)
 class S(http.server.BaseHTTPRequestHandler):
@@ -98,6 +107,7 @@ class S(http.server.BaseHTTPRequestHandler):
             for r,c in((70,(222,208,151,190)),(58,(0,136,191,255)),(38,(255,197,0,255)),(20,(217,27,0,255))): dr.ellipse((330-r*1.5,190-r,330+r*1.5,190+r),fill=c)
             o=io.BytesIO(); q.save(o,'PNG'); body=o.getvalue()
         elif 'api.open-meteo.com' in u: t='application/json'; body=json.dumps({'current':{'temperature_2m':7.4,'rain':1.2,'showers':0,'snowfall':0,'weather_code':63,'cloud_cover':92,'cloud_cover_low':85,'cloud_cover_mid':60,'cloud_cover_high':20,'visibility':6000,'wind_speed_10m':24,'wind_direction_10m':210}}).encode()
+        elif 'wikidata.org' in u or 'wikipedia.org' in u: body=viki(u); t='application/json'
         elif 'avioadsb.org' in u:
             la,lo=map(float,s.path.split('/')[3:5]); t='application/json'; body=json.dumps({'ac':[{'flight':'TST%d  '%i,'lat':la+.12*math.cos(i*1.05)*(1+i*.35),'lon':lo+.15*math.sin(i*1.05)*(1+i*.35),'alt_baro':3000+i*3500,'gs':420,'track':i*50%360,'baro_rate':(i%3-1)*1200,'seen_pos':1} for i in range(9)]+[{'flight':'YER','lat':la,'lon':lo,'alt_baro':'ground'}]}).encode()
         elif 'blackmarble' in u and os.environ.get('ISIK'):   # sahte şehir ışıkları
@@ -121,8 +131,8 @@ def _sertifika():   # sahte sunucular için yerel, kendinden imzalı sertifika (
     subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','3650','-subj','/CN=test','-keyout',TEST+'/cert/k.pem','-out',TEST+'/cert/c.pem'],check=True,capture_output=True)
 _s=T(('127.0.0.1',0),S); _c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); _sertifika(); _c.load_cert_chain(TEST+'/cert/c.pem',TEST+'/cert/k.pem'); _s.socket=_c.wrap_socket(_s.socket,server_side=True); PORT=_s.server_address[1]
 threading.Thread(target=_s.serve_forever,daemon=True).start()
-def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None):
-    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','api.open-meteo.com']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
+def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None,rehber=False):
+    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','api.open-meteo.com','www.wikidata.org','tr.wikipedia.org','en.wikipedia.org','nl.wikipedia.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
     rules=','.join(f'MAP {q}:443 127.0.0.1:{PORT}' for q in hosts)+',MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules='+rules,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()
@@ -134,4 +144,5 @@ def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touc
     while _t.time()-t0<90:
         if g.evaluate('()=>{try{return ready||/^Uç$|açılamadı|yüklenemedi/.test(document.getElementById("fly").textContent)}catch(e){return false}}'): break
         g.wait_for_timeout(300)
+    if not rehber: g.evaluate("()=>{try{opt.rehG='0'}catch(e){}}")   # rehber öbür testlere karışmasın
     return b,g

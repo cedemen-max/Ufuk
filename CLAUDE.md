@@ -38,7 +38,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 / (depo kökü = GitHub Pages sitesi)
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -52,6 +52,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ modeller/            ← ucak_meta.json (uçak ölçüleri/kamera), kokpit/k_<id>.json (kokpit meta), kabin/i_<id>.json (kabin meta)
    ├─ araclar/kabin/       ← Blender yolcu kabini üreticisi (kabin.py, kabin_paket.py, bak.py)
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
+   ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
    ├─ test/                ← Playwright test düzeneği (harness.py, mock.js) ve testler
    └─ cikti/               ← (git'e girmez) web derlemesi, işçi kodu
@@ -94,7 +95,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -126,6 +127,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `hava.js` | Hava durumu: bulut, yağmur, kar, sis, fırtına; gerçek hava verisi (§7.12) |
 | `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
+| `rehber.js` | Pencere rehberi: geçilen yerleri üç dilde yazılı ve sesli anlatır (§7.20) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
@@ -391,6 +393,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Kayıtlar yalnız o tarayıcıdadır; cihazlar arasında taşınmaz.
 - Testlerde `harness.py` "Deneme" adlı oyuncuyu kendiliğinden koyar; `window.OYUNCUSUZ=1` ilk açılışı dener.
 
+### 7.20 Pencere rehberi (`rehber.js`)
+- Ayarlar: `opt.reh` dil (`tr`, `en`, `nl`), `opt.rehG` kip (`3` yazı ve ses, `1` yazı, `2` ses, `0` kapalı). Uçuşta `#bRehber` tuşu aynı ayarları ve "Ne görüyorum?"u açar. "Uçak sesleri" ve "Konuşmalar" ayarlarından bağımsızdır. Turda, okulda, uzayda ve Claude sayfasında yoktur; inişte, acil durumda ve ana ekranda susar.
+- **Yer listesi** `u/rehber.json` (≈7000 yer, 235 KB sıkışık) ilk gerektiğinde iner. `araclar/rehber/yaz.py` üretir (Natural Earth ve Wikidata). Satır biçimi `rehKur`'un üstündedir. Tür harfleri: `m` dağ, `s` şehir, `l` göl, `i` ada, `k` deniz ve körfez, `B` bölge, `R` ırmak, `u` Dünya Mirası, `y` yapı, `v` şelale, `b` geçit, `c` burun.
+- **Metin** uçuş sırasında Vikipedi'den alınır, depoda durmaz: önce Wikidata'dan madde adları (50 yer tek istekte), sonra girişler (10 madde tek istekte). Aynı anda tek istek, arada en az 2,5 sn; hata olunca `retry-after` kadar beklenir. Bu sınırları gevşetme. Gelmezse ad, yükseklik ve nüfus söylenir. İstekte oyuncuya ait bilgi gönderme.
+- Metin CC BY-SA 4.0'dır; karttaki "Vikipedi, CC BY-SA" bağlantısını kaldırma. `rehOzet` ayraç içlerini atar, cümleyi ortadan kesmez (Türkçede yüklem sondadır), kan ve savaş geçen cümleyi almaz (çocuklar da oynuyor).
+- `rehBul` türe ve yüksekliğe göre görüş uzaklığı, önem ve yöne göre puan verir; bir yer uçuşta bir kez anlatılır, aralar en az 30 sn'dir. Kule konuşması rehberi keser, kaptan ve kabin anonsu onun bitmesini bekler.
+- Testlerde rehber kapalıdır (`open_page(...,rehber=True)` açar).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -429,6 +439,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
 | `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 43` |
 | `t124.py` | Oyuncular ve uçuş defteri; `df_*.png` | `sorunsuz 27` |
+| `t125.py akis\|bak\|rota [IST,AMS]` | Pencere rehberi: diller, kipler, ses, kapatma, bağlantısız durum; `bak` → `rh_bak.png`; `rota` bir uçuşta neyin nerede anlatıldığını yazar | akis: `sorunsuz 28` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
