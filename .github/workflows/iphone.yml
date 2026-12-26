@@ -1,0 +1,22 @@
+# iPhone simülatöründe, gerçek iOS Safari ile canlı siteyi dener. Siteyi değiştirmez. Betik: kaynak/test/ios/dene.py
+name: iPhone simulatoru
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/iphone.yml','kaynak/test/ios/**']
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: kaynak/test/ios }
+      - run: sudo safaridriver --enable
+      - run: python3 -m venv v && v/bin/pip -q install selenium pillow
+      - run: v/bin/python -u kaynak/test/ios/dene.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone, path: cikti-ios, retention-days: 7 }
