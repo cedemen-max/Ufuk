@@ -95,7 +95,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -129,6 +129,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
 | `rehber.js` | Pencere rehberi: geçilen yerleri üç dilde yazılı ve sesli anlatır (§7.20) |
 | `gercek.js` | Gerçek uçuşlar: şu an havadaki bir uçağın yolculuğunu devralma (§7.21) |
+| `izle.js` | Canlı izleme: devralınan uçağın gerçek manevralarını 15 saniye geriden izleme (§7.22) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
@@ -409,6 +410,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - `F.ger` (`id`, `ad`, `h`): seyir yüksekliği gerçeğinden yukarı çıkmaz (`setPlan`), uçağın gerçeği gökyüzünde ayrıca çizilmez. Yarım kalan uçuşta saklanır.
 - Uçak CinAir boyasıyla uçar; havayolu adı ve logosu ekleme, yalnız uçuş kodu yazar. Claude sayfasında yoktur.
 
+### 7.22 Canlı izleme (`izle.js`)
+- Gerçek uçuş devralınınca kendiliğinden başlar. `gzAcik()` iken `step()` yalnız `gzStep`'i çağırır: uçak, gerçeğinin bildirdiği noktalardan geçen eğrinin `GZ_GEC` (15 sn) önceki yerindedir. Fizik, rüzgâr ve acil durum yoktur; yatış ve yunuslama hareketten hesaplanır.
+- Yeni nokta eğriyi değiştirince fark kaymaya (`GZ.x,y,h`) yazılır ve yavaşça kapanır, uçak sıçramaz. 8–12 km'den büyük farkta ekran kararıp gerçeğin yanında açılır (`gzAtla`).
+- **Sorgu (`gzAra`):** düzde 80, dönüş ve alçalmada 22–32, son 60 km'de 11 sn. Yanıttaki `X-RateLimit-Remaining` (`GER.hak`) inişe yetmeyecekse aralıklar uzar; 240 sn'yi geçecekse izleme biter. Kaynak en sık 10 sn'de bir sorulabilir; `GZ_GEC`'i bunun altına indirme. İzlerken radarın trafiği de aynı sorgudan gelir (85 sn'de bir çevre sorgusu), ayrıca istek gitmez.
+- Kumanda alınınca, zaman hızlanınca ya da "Varışa atla" ile durur ve istek gitmez. Otopilot yeniden açılınca 8 km içindeyse sürer; Zaman menüsündeki "Canlı" (`gzDon`) her yerden geri götürür.
+- Piste 9 km kala `gzPist` gerçeğin yaklaştığı pist başını bulur (`F.ger.pist`, `setPlan` onu kullanır) ve inişi otopilot tamamlar. Sinyal kaybolunca, hak bitince ya da uçak başka yere inince de otopilot sürdürür.
+- Hakkı artırmanın yolu: evde alıcı çalıştırıp üye anahtarı almak (ayda 10.000, saniyede 1) ya da tarayıcıdan okunamayan adsb.fi (saniyede 1, kişisel kullanım, atıf ister) için küçük bir ara sunucu. Anahtarı depoya koyma, paylaşma; hesap ya da adres çoğaltarak sınır aşma (koşullara aykırı).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -449,6 +458,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t124.py` | Oyuncular ve uçuş defteri; `df_*.png` | `sorunsuz 27` |
 | `t125.py akis\|bak\|rota [IST,AMS]` | Pencere rehberi: diller, kipler, ses, kapatma, bağlantısız durum; `bak` → `rh_bak.png`; `rota` bir uçuşta neyin nerede anlatıldığını yazar | akis: `sorunsuz 28` |
 | `t126.py akis\|bak` | Gerçek uçuşu devralma: liste, yanlış rotayı eleme, başlangıç yeri, iniş, hak dolması; `bak` → `gr_bak.png` (`VERI=<a.json>` ile gerçek uçaklar, ağ ister) | akis: `sorunsuz 27` |
+| `t127.py akis\|bak\|olc` | Canlı izleme: sapma, sorgu aralığı, hak bitmesi, pist başında devir, kumandayı alma, Canlı'ya dönme; `olc` gerçek kayıtla (`VERI=<jsonl>`) sapmayı ölçer | akis: `sorunsuz 26` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

@@ -23,8 +23,8 @@ async function rdrYagis(m){
 const rdrHak=r=>{ RDR.dur=Date.now()+clamp(+r.headers.get('Retry-After')||600,60,86400)*1e3; };
 const rdrCevir=(j,t,en=150)=>(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,en).map(a=>({id:a.hex||(a.flight||'')+a.lat,tip:a.t||'',lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3}));   // gercek.js de kullanır
 async function rdrTrafik(){
-  const t=performance.now(); if (RDR.tyuk||Date.now()<RDR.dur||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
-  try { const r=await fetch(`https://avioadsb.org/v1/point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`); if (r.status===429) { rdrHak(r); throw 0; } if (!r.ok) throw 0; const j=await r.json();
+  const t=performance.now(); if (RDR.tyuk||gzAcik()||t-GER.son<10500||Date.now()<RDR.dur||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
+  try { const r=await fetch(`https://avioadsb.org/v1/point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`); gzHak(r); if (r.status===429) { rdrHak(r); throw 0; } if (!r.ok) throw 0; const j=await r.json();
     RDR.trf=rdrCevir(j,t).filter(a=>!F||!F.ger||a.id!==F.ger.id); RDR.tl=t; RDR.thata=0;
   } catch { RDR.thata=1; } RDR.tyuk=0;
 }

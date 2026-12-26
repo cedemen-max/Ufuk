@@ -100,7 +100,7 @@ class S(http.server.BaseHTTPRequestHandler):
         elif 'avioadsb.org' in u and GERCEK['uc'] is not None:
             GERCEK['istek'].append(u); t='application/json'
             if GERCEK['uc']=='hak': s.send_response(429); s.send_header('Access-Control-Allow-Origin','*'); s.send_header('Access-Control-Expose-Headers','Retry-After'); s.send_header('Retry-After','600'); s.send_header('Content-Length','0'); s.end_headers(); return
-            body=json.dumps({'ac':GERCEK['uc']}).encode()
+            uc=GERCEK['uc']; body=json.dumps({'ac':uc() if callable(uc) else uc}).encode()
         elif 'raw.githubusercontent.com' in u: p=K+'/veri/'+{'airports.csv':'airports.csv','runways.csv':'runways.csv','earth-blue-marble.jpg':'bm.jpg'}[u.split('/')[-1]]; body=open(p,'rb').read(); t='image/jpeg' if p.endswith('jpg') else 'text/plain'
         elif 'npm/cesium@' in u:
             p=CES+u.split('Build/Cesium/')[1].split('?')[0]

@@ -21,14 +21,14 @@ function gerAyak(a,R){
 async function gerAl(yer){
   const e=GER.onb.get(yer); if (e&&Date.now()-e.z<18e4) return e; if (Date.now()<RDR.dur) throw new Error('hak'); const m=byCode.get(yer); if (!m) throw new Error('yer');
   const bk=GER.son+10500-performance.now(); if (bk>0) await new Promise(r=>setTimeout(r,bk)); if (GER.yer!==yer||$('gercekS').hidden) return null; GER.son=performance.now();
-  const r=await fetch(`https://avioadsb.org/v1/point/${(m.lat*R2D).toFixed(2)}/${(m.lon*R2D).toFixed(2)}/100`); if (r.status===429) { rdrHak(r); throw new Error('hak'); } if (!r.ok) throw new Error('trafik '+r.status);
+  const r=await fetch(`https://avioadsb.org/v1/point/${(m.lat*R2D).toFixed(2)}/${(m.lon*R2D).toFixed(2)}/100`); gzHak(r); if (r.status===429) { rdrHak(r); throw new Error('hak'); } if (!r.ok) throw new Error('trafik '+r.status);
   const t=performance.now(), T=rdrCevir(await r.json(),t,400), U=T.filter(a=>a.h>2400&&a.v>70&&/^[A-Z]{3}\d[A-Z0-9]*$/.test(a.ad)), S=new Map(); for (const a of U) { const k=a.ad.slice(0,3); S.has(k)?S.get(k).push(a.ad):S.set(k,[a.ad]); }
   const K=[...S].sort((a,b)=>b[1].length-a[1].length).slice(0,24); let i=0, ok=0, son=null; await Promise.all([0,1,2,3].map(async()=>{ while (i<K.length) { const [k,L]=K[i++]; try { await gerRotalar(k,L); ok++; } catch (x) { son=x; } } })); if (K.length&&!ok) throw son;
   const L=[]; for (const a of U) { const R=GER.rota.get(a.ad), q=R&&gerAyak(a,R); if (q) L.push({a,A:q[0],B:q[1],d:q[2],D:q[3],P:PLANES.find(p=>p.id===(GER_KARGO.test(a.ad)?'kargo':trTip(a)))}); }
   const ev=q=>q.A.cc==='TR'||q.B.cc==='TR'?0:1; L.sort((x,y)=>ev(x)-ev(y)||x.d-y.d); const o={z:Date.now(),t,T,L,n:U.length}; if (L.length||!U.length) GER.onb.set(yer,o); return o;
 }
 /* uçağın şu anki tahmini yeri: son görüldüğü yerden hızı ve yönüyle ilerler */
-function gerSimdi(a){ const s=clamp((performance.now()-a.t)/1e3,0,600), q=dest(a,a.y,a.v*s); return {lat:q.lat,lon:q.lon,h:Math.max(1200,a.h+a.vs*Math.min(s,60))}; }
+function gerSimdi(a){ const s=clamp((performance.now()-GZ_GEC-a.t)/1e3,0,600), q=dest(a,a.y,a.v*s); return {lat:q.lat,lon:q.lon,h:Math.max(1200,a.h+a.vs*Math.min(s,60))}; }
 function gerListe(){
   const m=byCode.get(GER.yer); $('gercekY').innerHTML=GER_YER.map(([k,ad])=>`<button data-y="${k}" aria-pressed="${k===GER.yer}">${ad}</button>`).join(''); const no=++GER.no, yer=GER.yer, L=$('gercekL'), e=GER.onb.get(yer); if (!e||Date.now()-e.z>=18e4) L.innerHTML='<p class="gb">Gökyüzüne bakılıyor…</p>';
   gerAl(yer).then(o=>{ if (no!==GER.no||!o) return; GER.L=o.L.slice(0,40); L.innerHTML=GER.L.length?GER.L.map((q,i)=>`<button data-i="${i}"><b>${esc(q.A.code)} → ${esc(q.B.code)}</b><i>${eta(q.d/Math.max(q.a.v,60))}</i><span>${esc(telSehir(q.A))} – ${esc(telSehir(q.B))}</span><em>${km(q.d)} kaldı</em><u><s style="width:${Math.round(clamp(1-q.d/q.D,.02,1)*100)}%"></s></u><small>${esc(q.a.ad)}, ${esc(q.P.name)}, ${n0(opt.unit==='kt'?q.a.h/.3048:q.a.h)} ${opt.unit==='kt'?'ft':'m'} yüksekte</small></button>`).join('')
@@ -39,7 +39,7 @@ function gerBasla(q){
   const a=q.a, s=gerSimdi(a), P=q.P, o=GER.onb.get(GER.yer); closeSheets(); sel.from=q.A; sel.to=q.B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste();
   /* listedeki öbür uçaklar da gerçek: radar yeni bir istek yapmadan onları gösterir */
   if (o) { RDR.trf=o.T.filter(x=>x.id!==a.id); RDR.tl=o.t; RDR.thata=0; }
-  return startFlight(q.A,q.B,P,'hava',{canli:a,lat:s.lat,lon:s.lon,hdg:course(s,q.B),alt:s.h,gs:0,v:a.v,thr:.6,total:q.D,ger:{id:a.id,ad:a.ad,h:Math.abs(a.vs)<3||a.vs<0?a.h:0}}).then(()=>{ if (F&&F.ger&&F.ger.id===a.id) { RDR.f=F; if (o) RDR.tt=o.t; } });
+  return startFlight(q.A,q.B,P,'hava',{canli:a,lat:s.lat,lon:s.lon,hdg:course(s,q.B),alt:s.h,gs:0,v:a.v,thr:.6,total:q.D,ger:{id:a.id,ad:a.ad,h:Math.abs(a.vs)<3||a.vs<0?a.h:0}}).then(()=>{ if (F&&F.ger&&F.ger.id===a.id) { RDR.f=F; if (o) RDR.tt=o.t; gzBaslat({t:a.t,lat:a.lat,lon:a.lon,h:a.h,v:a.v,y:a.y,vs:a.vs}); } });
 }
 /* yükleme sürerken gerçek uçak ilerledi: başlangıç o anki yeridir */
 function gerYer(dv,P){ const s=gerSimdi(dv.canli); return {...dv,lat:s.lat,lon:s.lon,alt:Math.min(s.h,P.ceil),hdg:dv.canli.y,v:Math.min(dv.v,P.cruise)}; }

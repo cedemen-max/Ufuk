@@ -19,7 +19,7 @@ function acilSec(){   // bu uçuşun olayı ve ekran saniyesiyle beklemesi
   const P=F.P, L=['motor']; if (ACIL_HASTA.has(P.id)) L.push('hasta'); if (F.to) L.push('kapali'); if (F.ground) L.push('kus'); const q=L.filter(t=>t!==ACIL.son); const tip=q[Math.random()*q.length|0]; F.acilP={tip,t:tip==='kus'?4+Math.random()*9:35+Math.random()*80,b:0};
 }
 function acilUygun(tip){
-  const P=F.P, agl=F.alt-F.gs-F.b.ground, u=F.to?dist(F,F.to):1e9; if (F.phase==='final'||F.pas||F.hold>0) return false; if (tip==='kus') return agl>130&&agl<1400&&F.vs>0;
+  const P=F.P, agl=F.alt-F.gs-F.b.ground, u=F.to?dist(F,F.to):1e9; if (F.phase==='final'||F.pas||F.hold>0||gzAcik()) return false; if (tip==='kus') return agl>130&&agl<1400&&F.vs>0;
   if (tip==='kapali') return agl>200&&u<clamp(P.cruise*300,14e3,13e4)&&u>Math.max(7000,(F.plan?F.plan.D:0)*2.2); return agl>(P.vr>45?1200:P.heli?200:330)&&u>Math.max(12e3,(F.plan?F.plan.D:0)*3);
 }
 /* olayı başlat; uygun havaalanı yoksa false */
