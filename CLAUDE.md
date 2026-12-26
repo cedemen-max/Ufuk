@@ -259,6 +259,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 
 - **Pist geometrisi (`runwaysFrom`, `airport.js`):** Harita pistleri hem çizgi hem alan olarak, karo sınırlarında kesik verir. Eksen çizgiden, genişlik alandan alınır; alanın yönü köşelerden değil uzun kenarlardan okunur (`pistAlani`). Alanın çevre çizgileri atılır, üst üste binen ya da yanına çizilmiş kopyalar elenir (`pistUst`, `pistYan`). Değiştirirsen `t107.py` çalıştır.
 
+- **Eğimli pistte iniş (`pilot`, evre `final`):** Pistin üstünde yükseklik, plandaki `pl.el`'e göre değil uçağın altındaki gerçek zemine (`F.gs`) göre ölçülür; süzülüşe pistin eğimi eklenir. Yoksa aşağı eğimli pistte (Frankfurt 25C) uçak teker koyamadan süzülüp pistin dışına iner. Pistin %40'ını (en az 700 m) havada geçen ya da pistin yanına düşen otopilot pas geçer. Test haritası düz olduğundan bunu yalnız `t120.py` yakalar.
+
 - **Havaalanı zemini (`apGround`, `flatAt`, `tesviye`, `scenery.js`):** Yükseklik verisi yeni havaalanlarından eskidir (İstanbul'da maden çukurları durur), bu yüzden pist, taksi yolu, apron ve çevresi düzlenir. `pistUydur` pist uçlarını araziye uydurur, kesişen pistleri aynı yükseklikte buluşturur, eğimi sınırlar. `apGround`, `ELEV.hazir`'ı bekler; beklemezse pist 0 m'ye, derin bir hendeğin dibine konur. Değiştirirsen `t110.py` çalıştır.
 
 ### 7.6 Dokunmatik, eğim, ekran yönü, ekranı açık tutma
@@ -389,6 +391,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t117.py ruzgar [id,id]\|akis\|bak` | Rüzgârda iniş (13 uçak, 4 yön), kolay/gerçekçi, pas geçme, konuşmalar; `bak` → `rz_bak.png`. `ruzgar`ı üç dört parçaya bölüp aynı anda çalıştır | ruzgar: `sorunsuz 52`, akis: `sorunsuz 24` |
 | `t118.py` | Duraklayan uçuş: "Devam et" tuşu; kol, gaz, otopilot, tuş takımı ve eğimle sürdürme; `du_*.png` | `sorunsuz 11` |
 | `t119.py kalkis\|inis\|akis` | Canlı havaalanı: pistte tek uçak, çarpışma yok, bekleme 60 sn'den az, ayar ve temizlik | `sorunsuz 12`, `12`, `13` |
+| `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
