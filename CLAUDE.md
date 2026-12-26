@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -126,6 +126,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `hava.js` | Hava durumu: bulut, yağmur, kar, sis, fırtına; gerçek hava verisi (§7.12) |
 | `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
+| `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -358,6 +359,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çizim:** duranlar 700 m'lik kümelerde tek GLB'ye kaynatılır (`mdGlb`, küme başına uçak ve gölge). Uçaklar `t_<id>.glb`'dir; teker (`mdTakim`), araçlar (`MD_ARAC`) ve körük kodla çizilir. Arazi ayrıntılanınca küme zemine yeniden oturur (`q.dh`). En çok uçak: Akıcı 10, dokunmatik 34, masaüstü 48; hareketli 2, 4, 6.
 - **Pist sırası (`mdSira`, `mdYurut`):** evreler `taksi > hiza > kos > tir` ve `yak > rule > cik > park`. Oyuncuya hep yol verilir; o pistteyse inen uçak pas geçer. Otopilot öndeki uçağa yanaşmaz, pist doluysa bekler (`mdTaksiHiz`). İnen uçak yalnız oyuncu pist başına varmadan pisti boşaltacaksa gönderilir; bekleme 60 saniyeyi geçmemeli.
 
+### 7.16 Manzara turları (`tur.js`)
+- Ana ekrandaki `#bTur` listeyi (`#turlar`) açar. `TURLAR` tablosu: uçak, yakındaki havaalanı (`hv`), hız, yol noktaları (enlem, boylam, deniz seviyesinden metre) ve duraklar (yer, yapı boyu, ad, Türkçe ve İngilizce rehber metni). `turYol` noktalardan yumuşak yol çizer.
+- Yeni tur ya da yol değişikliğinden sonra `cd kaynak && node test/tur_yol.mjs [id]` çalıştır (gerçek arazi indirir): araziye yakınlık, dönüş sertliği ve metindeki "solda/sağda" sözleri denetlenir.
+- `F.tur` doluyken otopilot `turPilot` ile yolu izler. Kumandayı alan oyuncu serbesttir; otopilot açılınca tur en yakın yerden sürer. Bitince inişe (`turIn`), serbest uçuşa ya da başka tura geçilir.
+- Turda `opt.tod` ve `opt.hava` geçici değişir, eskisi `TUR.eski`'dedir. Bu yüzden ayarları `store.set('opt',opt)` ile değil `optYaz()` ile kaydet; yoksa turun havası oyuncunun ayarı olur.
+- Kamera boştayken sıradaki durağa döner (`turYaw`, `turPit`). Turda park adları, uçak trafiği anonsu ve "uçuşa devam et" kaydı yoktur.
+- Kapadokya'nın balonları kodla çizilir (`turBalon`), dosya yoktur.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -392,6 +401,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t118.py` | Duraklayan uçuş: "Devam et" tuşu; kol, gaz, otopilot, tuş takımı ve eğimle sürdürme; `du_*.png` | `sorunsuz 11` |
 | `t119.py kalkis\|inis\|akis` | Canlı havaalanı: pistte tek uçak, çarpışma yok, bekleme 60 sn'den az, ayar ve temizlik | `sorunsuz 12`, `12`, `13` |
 | `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
+| `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

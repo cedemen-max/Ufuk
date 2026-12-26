@@ -279,7 +279,7 @@ function kLambaTick(Rv,Uv,Fv,pos){
   h.setUniform('u_r',new C.Cartesian3(...K.lamR.map(v=>v*q*.055))); h.setUniform('u_t',new C.Cartesian3(...[1,.70,.42].map(v=>v*q*.22))); h.setUniform('u_k',k);
 }
 function kIsikBoya(){ const b=$('bIsik'), on=!!F&&(view.mode===1||view.mode===5)&&NIGHT.d>.3&&!!(KOK.m&&KOK.m.show), v=KISIK[+opt.kisik]||KISIK[1]; if (b.hidden===on) b.hidden=!on; if (KOK.kis!==v) { KOK.kis=v; b.dataset.k=opt.kisik; b.setAttribute('aria-label','Kokpit ışığı '+v[0]+', değiştirmek için dokun'); if (KOK.el) KOK.el.style.setProperty('--ek',v[2]); } }
-function kIsikDegis(){ opt.kisik=String(((+opt.kisik||0)+1)%3); store.set('opt',opt); kIsikBoya(); toast('Kokpit ışığı: '+KISIK[+opt.kisik][0]); }
+function kIsikDegis(){ opt.kisik=String(((+opt.kisik||0)+1)%3); optYaz(); kIsikBoya(); toast('Kokpit ışığı: '+KISIK[+opt.kisik][0]); }
 /* canlı kamera: pilotun başı hızlanmaya, dönüşe ve havaya tepki verir. p göz kayması (sağ, yukarı, ileri; metre), pit ve yaw bakış, rol baş yatması (radyan) */
 const AZHAREKET=matchMedia('(prefers-reduced-motion:reduce)');
 function kCanli(dt){
