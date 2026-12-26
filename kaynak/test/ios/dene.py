@@ -39,6 +39,7 @@ def adim(ad,f):
 def acilis():
     g.get(URL); E("window._h=[];addEventListener('error',e=>_h.push(String(e.message)+' '+e.lineno));addEventListener('unhandledrejection',e=>_h.push('red '+String(e.reason).slice(0,200)))"); s=bekle("ready",120); T('acilis',s,f'{s} sn'); yaz(E("const c=document.createElement('canvas').getContext('webgl2');return navigator.userAgent+' | '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio+' | '+(c?(c.getParameter(c.MAX_TEXTURE_SIZE)+' webgl2'):'webgl2 yok')")); time.sleep(6); foto('ana'); hatalar('acilis')
 def okul():
+    E("kisiGir('Deneme');closeSheets()"); time.sleep(.6)
     dokun('#bOkul'); T('okul listesi',E("return !$('okulS').hidden")); foto('liste'); E("document.querySelector('[data-d=calistir]').scrollIntoView({block:'center'})"); time.sleep(.6); dokun('[data-d=calistir]'); s=bekle("F&&F.ok&&KOK.mhazir",120); T('kokpit yuklendi',s,f'{s} sn'); time.sleep(6); T('baska pencere yok',E("return $('turlar').hidden&&$('okulS').hidden")); foto('kokpit'); T('saatler cizildi',bekle("KOK.ins.every(i=>i.t>0)",20)); fps('kokpit')
     E("okAdim(1);okBak('elek')"); time.sleep(2.5); q="const c=okKon(arguments[0]),q=okEkran(c),r=gEl.getBoundingClientRect();return [q[0]+r.left,q[1]+r.top]"; dokun(E(q,'bat')); T('salter dokunusla acildi',E("return F.ok.bat===1")); foto('elektrik'); dokun(E(q,'anahtar')); T('kontak penceresi',E("return !$('okPop').hidden")); foto('kontak'); hatalar('motor dersi'); E('goHome()'); time.sleep(2)
 def inis():

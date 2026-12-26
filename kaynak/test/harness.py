@@ -128,6 +128,7 @@ def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touc
     g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()
     g.on('pageerror',lambda e:print('PAGEERR',str(e)[:400])); g.on('console',lambda m:print('CON',m.type,m.text[:300]) if m.type in('error',) and 'ERR_' not in m.text and 'Content Security' not in m.text else None)
     if init: g.add_init_script(init)
+    g.add_init_script("if(!window.OYUNCUSUZ&&!localStorage.getItem('ufuk.oyuncular'))localStorage.setItem('ufuk.oyuncular','[{\"id\":\"\",\"ad\":\"Deneme\"}]')")   # ad sorusu testleri kapatmasın
     g.goto(url)
     import time as _t; t0=_t.time()
     while _t.time()-t0<90:

@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + okul.js + okders.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -129,6 +129,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
+| `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -384,6 +385,12 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Anlatım kartı (`#okul`) `okSigdir` ile altındaki tuşlara kadar uzar, sığmayan yazı kartın içinde kayar. Yeni tuş eklersen oradaki listeye yaz. iPhone'da Safari'nin çubukları yüzünden kalan alan 844 değil ≈659'dur; düzeni 393×659, 375×553, 734×343 ve 667×325'te de dene.
 - `okStep` sabitlerini (`OKM`), `okTut`, `okInis`, `okSuz`'u değiştirirsen `t123.py ders` çalıştır (dörde bölüp aynı anda; `GERCEK=1` gerçek araziyle, ağ ister).
 
+### 7.19 Oyuncular ve uçuş defteri (`defter.js`)
+- Oynayan kişi adını yazar, şifre yoktur. İlk açılışta bir kez, birden çok oyuncu varsa her açılışta sorulur (`kisiSor`). `KISISEL` (app.js) anahtarları (defter, okul, yarım uçuş, uçak, renk, havayolu, son rota) oyuncuya ayrı yazılır: `ufuk.<kimlik>.<ad>`. İlk oyuncunun kimliği boştur, böylece eski kayıtlar onun olur. Ayarlar (`opt`) cihazındır, ortaktır. Kişiye özel yeni kayıt eklersen adını `KISISEL`'e yaz; `kisiSec` bellekteki kopyaları yeniler, orayı da güncelle.
+- `defTick` uçak inip durunca bir satır yazar; yeniden havalanınca yeni uçuş sayılır. Okul ve uzay yazılmaz, bitirilen tur yazılır, havada bırakılan uçuş yazılmaz. En çok 2000 satır. Puan ve rütbe ekleme.
+- Kayıtlar yalnız o tarayıcıdadır; cihazlar arasında taşınmaz.
+- Testlerde `harness.py` "Deneme" adlı oyuncuyu kendiliğinden koyar; `window.OYUNCUSUZ=1` ilk açılışı dener.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -421,6 +428,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
 | `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
 | `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 43` |
+| `t124.py` | Oyuncular ve uçuş defteri; `df_*.png` | `sorunsuz 27` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

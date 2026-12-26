@@ -44,7 +44,7 @@ const acilSon=()=>({motor:F.acil.suz?'Motorsuz süzülerek indin, herkes iyi.':'
 function acilBitir(){ if (F) { F.acil=null; F.sz=null; F.acilP={tip:'',t:1e9}; } }
 /* uçuş fiziğine etkisi: step() içinden */
 function acilEtki(o,dt){
-  const A=F.acil, P=F.P; if (A.suz) { F.thrShow=0; if (F.ground) { o.v=0; F.tx=null; F.back=1; return; } const vb=P.vr*1.28; if (!F.auto) { const s=clamp((F.v-vb)*.012,-.14,.1), agl=F.alt-F.gs-F.b.ground; o.gam=o.gam-1/A.suz*(1-smooth(12,3,agl))+s*smooth(6,25,agl); } if (F.v<vb*.86&&F.alt-F.gs-F.b.ground>14) o.gam=Math.min(o.gam,-1.4/A.suz-(vb*.86-F.v)*.02); const r=F.v/vb; F.v=Math.max(P.vr*.55,F.v-G*(Math.sin(F.gam)+(.5*r*r+.5/(r*r))/A.suz*(1+(F.auto&&F.sz?F.sz.fr:0)))*dt); o.v=F.v; return; }
+  const A=F.acil, P=F.P; if (A.suz) { F.thrShow=0; if (F.ground) { o.v=0; F.tx=null; F.back=1; return; } const vb=P.vr*1.28; if (!F.auto) { const s=clamp((F.v-vb)*.012,-.14,.1), agl=F.alt-F.gs-F.b.ground; o.gam=o.gam-1/A.suz*(1-smooth(12,3,agl))+s*smooth(6,25,agl); } if (F.v<vb*.86&&F.alt-F.gs-F.b.ground>14) o.gam=Math.min(o.gam,-1.4/A.suz-(vb*.86-F.v)*.02); else if (F.v<P.vr*.92) o.gam=Math.min(o.gam,-(P.vr*.92-F.v)/P.vr*.5); const r=F.v/vb; F.v=Math.max(P.vr*.55,F.v-G*(Math.sin(F.gam)+(.5*r*r+.5/(r*r))/A.suz*(1+(F.auto&&F.sz?F.sz.fr:0)))*dt); o.v=F.v; return; }
   if (A.k<1&&!F.ground) { const v0=P.heli?0:P.vr*1.35; if (o.v>v0) o.v=v0+(o.v-v0)*A.k; if (P.heli) o.vs=Math.min(o.vs,P.climb*A.tk); F.thrShow*=A.n>1?1-.5/A.n:.6; if (A.yan&&!F.auto&&!P.heli&&opt.etki!=='0') o.roll-=A.yan*.055*F.thr; }
 }
 const acilTir=()=>F.acil&&!F.acil.suz?F.acil.tk:1;

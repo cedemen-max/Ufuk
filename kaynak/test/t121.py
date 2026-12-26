@@ -19,9 +19,11 @@ with sync_playwright() as p:
     if mod=='akis':
         b,g=open_page(p,w=390,h=844,touch=True,init=OPT%'1'); g.set_default_timeout(60000); g.on('pageerror',lambda e:hata.append(str(e)[:200]))
         g.evaluate("kaliteTick=()=>{}"); g.tap('#bTur'); T('liste',g.evaluate("$('turlarL').children.length===6&&!$('turlar').hidden")); g.screenshot(path='tr_liste.png'); g.keyboard.press('Escape'); T('kapandi',g.evaluate("$('turlar').hidden"))
+        g.evaluate("window.gA=groundAt;groundAt=()=>0;0")   # sahte arazide New York'ta 900 m tepe var; gerçek araziyi tur_yol.mjs denetler
         for i in g.evaluate("TURLAR.map(t=>t.id)"):
             g.evaluate("id=>turBasla(id)",i); g.wait_for_function("F&&F.tur&&F.model"); r=g.evaluate("""()=>{F.paused=true;const S=[],s0=telSoyle;telSoyle=(k,x)=>{if(k==='tur')S.push(x.m)};let yan=0,al=1e9,j=0,sl=0;for(;j<30000&&!F.over&&!F.tur.son;j++){F.gNow=groundAt(F);step(.1);F.tur.ht=0;turTick(.1);if(j>200)yan=Math.max(yan,F.tur.yan);al=Math.min(al,F.alt-(elevAt(F,11)??-1e9));sl=Math.max(sl,Math.abs(F.roll))}telSoyle=s0;const D=F.tur.T.D;return{n:S.length,D:D.length,sira:S.every((m,i)=>i===0||D.findIndex(d=>d.tr===S[i-1])<D.findIndex(d=>d.tr===m)),yan:yan|0,al:al|0,dk:+(j/600).toFixed(1),bek:turDk(F.tur.T),kart:!$('card').hidden,yat:+(sl*57.3).toFixed(0),tod:opt.tod,hava:opt.hava,kay:store.get('opt').tod}}""")
             T(i,r['n']==r['D'] and r['sira'] and r['yan']<260 and r['al']>90 and r['kart'] and abs(r['dk']-r['bek'])<1.6 and r['yat']<32 and r['hava']=='0' and r['kay']=='gece',r); g.evaluate("goHome()")
+        g.evaluate("groundAt=gA;0")
         T('ayar geri geldi',g.evaluate("opt.tod==='gece'&&opt.hava==='yagmur'&&!TUR.eski"))
         g.evaluate("turBasla('bogaz')"); g.wait_for_function("F&&F.tur&&F.model"); g.wait_for_timeout(1500); T('ekran',g.evaluate("/Ayasofya/.test($('pD').textContent)&&$('pF').textContent==='İstanbul Boğazı'"),g.evaluate("[$('pD').textContent,$('bSkip').textContent]"))
         T('kumanda',g.evaluate("(()=>{F.paused=true;setAuto(false);for(let j=0;j<250;j++){F.gNow=groundAt(F);input.x=.6;step(.1);turTick(.1)}input.x=0;const y=F.tur.yan;setAuto(true);for(let j=0;j<1500;j++){F.gNow=groundAt(F);step(.1);turTick(.1)}return y>150&&F.tur.yan<150&&F.phase==='nav'&&!F.over})()"),g.evaluate("F.tur.yan"))
