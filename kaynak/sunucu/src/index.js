@@ -30,9 +30,9 @@ export class Kapi extends DurableObject {
   async sor(yol) {
     this.sirada++; try {
       const n = Date.now(), sira = Math.max(n, this.son + ARALIK); this.son = sira; if (sira > n) await new Promise(r => setTimeout(r, sira - n));
-      const r = await fetch((this.env.KAYNAK || 'https://opendata.adsb.fi/api') + yol, { signal: AbortSignal.timeout(6000) });
-      if (r.status === 429 || r.status === 403) { this.dur = Date.now() + Math.min(600, Math.max(30, +r.headers.get('retry-after') || 0)) * 1e3; return { kod: 503, bekle: 30 }; }
-      if (!r.ok) return { kod: 502, bekle: 5 };
+      const r = await fetch((this.env.KAYNAK || 'https://opendata.adsb.fi/api') + yol, { headers: { 'User-Agent': 'ucak-ara-sunucu/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
+      if (r.status === 429 || r.status === 403) { this.dur = Date.now() + Math.min(600, Math.max(30, +r.headers.get('retry-after') || 0)) * 1e3; return { kod: 503, bekle: 30, kaynak: r.status + ' ' + (await r.text()).slice(0, 160) }; }
+      if (!r.ok) return { kod: 502, bekle: 5, kaynak: String(r.status) };
       const j = await r.json(); return { an: Date.now(), ac: (j.ac || []).slice(0, 400).map(a => Object.fromEntries(ALAN.filter(k => a[k] !== undefined).map(k => [k, a[k]]))) };
     } finally { this.sirada--; }
   }
@@ -46,6 +46,6 @@ export default {
     const b = { 'Access-Control-Allow-Origin': site, 'Access-Control-Expose-Headers': 'Retry-After', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
     const yol = istek.method === 'GET' ? cevir(u.pathname) : null; if (!yol) return new Response('{}', { status: 400, headers: b });
     const s = await env.KAPI.get(env.KAPI.idFromName('tek'), { locationHint: 'weur' }).iste(yol);
-    return s.ac ? new Response(JSON.stringify(s), { headers: b }) : new Response('{}', { status: s.kod, headers: { ...b, 'Retry-After': String(s.bekle) } });
+    return s.ac ? new Response(JSON.stringify(s), { headers: b }) : new Response(JSON.stringify({ kaynak: s.kaynak }), { status: s.kod, headers: { ...b, 'Retry-After': String(s.bekle) } });
   }
 };
