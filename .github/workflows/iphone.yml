@@ -1,4 +1,4 @@
-# iPhone simülatöründe, gerçek iOS Safari ile canlı siteyi dener. Siteyi değiştirmez. Betik: kaynak/test/ios/dene.py
+# iPhone simülatöründe, gerçek iOS Safari ile daldaki derlemeyi dener. Siteyi değiştirmez. Betik: kaynak/test/ios/dene.py
 name: iPhone simulatoru
 on:
   workflow_dispatch:
@@ -15,24 +15,24 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: kaynak/test/ios }
+        with: { sparse-checkout: "kaynak/test/ios\nu" }
       - run: sudo safaridriver --enable
       - run: python3 -m venv v && v/bin/pip -q install selenium pillow
-      - run: v/bin/python -u kaynak/test/ios/dene.py
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && v/bin/python -u kaynak/test/ios/dene.py
+        env: { SITE: 'http://localhost:8000/' }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'iphone-${{ matrix.mac }}', path: cikti-ios, retention-days: 7 }
   # Mac bulunamazsa: Safari'nin motoru WebKit, iPhone boyutunda, Linux'ta (gerçek iOS değildir)
   webkit:
-    strategy: { fail-fast: false, matrix: { hl: ['0','1'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: kaynak/test/ios }
+        with: { sparse-checkout: "kaynak/test/ios\nu" }
       - run: pip -q install playwright pillow && python3 -m playwright install --with-deps webkit
-      - run: xvfb-run -a python3 -u kaynak/test/ios/webkit.py
-        env: { HL: '${{ matrix.hl }}' }
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && xvfb-run -a python3 -u kaynak/test/ios/webkit.py
+        env: { HL: '1', SITE: 'http://localhost:8000/' }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'webkit-${{ matrix.hl }}', path: cikti-ios, retention-days: 7 }
+        with: { name: webkit, path: cikti-ios, retention-days: 7 }

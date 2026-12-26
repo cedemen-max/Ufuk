@@ -271,7 +271,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çoklu dokunuş:**
   - iOS, ekranda başka parmak varken yeni dokunuşa `click` üretmez.
   - Bu yüzden bütün `button`'lar dokunuşun `pointerup`'ından tetiklenir (belge düzeyinde, capture).
-  - Ardından gelen gerçek click yutulur; tuş iki kez çalışmaz.
+  - Ardından gelen gerçek click yutulur; tuş iki kez çalışmaz. Yutma tuşa göre değil dokunulan yere göredir: pencere kapanınca click alttaki tuşa düşer.
   - Yeni tuşları normal `onclick` ile yaz, bu düzenek onları da kapsar.
 - **Eğim kumandası (`EGIM`):**
   - `deviceorientation` kullanır; iOS'ta izin `DeviceOrientationEvent.requestPermission`.
@@ -419,12 +419,14 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
 | `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
 | `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
-| `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 37` |
+| `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 38` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
 - Başsız tarayıcı yavaştır; ekran görüntüsünde boş gösterge görürsen `BEKLE`'yi artır.
 - Yeni özelliğe küçük bir test yaz. Örnek: dokunuş testleri CDP `Input.dispatchTouchEvent` ile çok parmak taklit edebilir. Bir parmağı bırakmak için `touchEnd` içinde yalnız o parmağı ver.
+
+- **iPhone denemesi (GitHub'da):** `.github/workflows/iphone.yml`, oturum dalına bu dosya ya da `kaynak/test/ios/` değişikliği gidince çalışır; daldaki derlemeyi dener. `dene.py` iPhone simülatöründe Safari'yi, `webkit.py` Linux'ta Safari'nin motoru WebKit'i kullanır. Boş Mac bulunamazsa simülatör işi 15 dakikada iptal olur. Sonuç yazıları iş kaydındadır (`gh api repos/.../actions/jobs/<id>/logs`). WebKit'i ekransız (`HL=1`) çalıştır; ekranlı halde CSS perspektifi çizilmez, saatler kaymış görünür. Hiçbiri gerçek telefonun hızını ve belleğini göstermez.
 
 ## 9. Claude sayfası (claude.ai)
 

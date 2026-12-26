@@ -698,13 +698,14 @@ grab($('stick'),e=>{ if (EGIM.on) return; const r=$('stick').getBoundingClientRe
 grab($('thr'),e=>{ const r=$('thr').getBoundingClientRect(); F.thr=clamp((r.bottom-e.clientY)/r.height,0,1); paintThr(); });
 /* ---------- çoklu dokunuş: bir parmak kolu tutarken ya da cihazı kavrayan başparmak ekrana değerken tuşlar yine çalışsın ----------
    iOS, ekranda başka bir parmak varken yeni dokunuşa "click" üretmiyor. Tuşu dokunuşun kendisinden tetikliyoruz,
-   ardından gelen asıl click'i (tek parmakta gelir) yutuyoruz ki iki kez çalışmasın. */
-{ const T=new Map(), SAP=16;
+   ardından gelen asıl click'i (tek parmakta gelir) yutuyoruz ki iki kez çalışmasın. Tuş bastığı anda pencere kapanabilir; asıl click o zaman alttaki tuşa düşer,
+   bu yüzden tuşa göre değil yere göre yutulur. */
+{ const T=new Map(), SAP=16; let son=null;
   document.addEventListener('pointerdown',e=>{ if (e.pointerType!=='touch') return; const b=e.target.closest&&e.target.closest('button'); if (!b||b.disabled) return; T.set(e.pointerId,{b,x:e.clientX,y:e.clientY,t:performance.now()}); },true);
   document.addEventListener('pointermove',e=>{ const d=T.get(e.pointerId); if (d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>SAP) T.delete(e.pointerId); },true);
   document.addEventListener('pointercancel',e=>T.delete(e.pointerId),true);
-  document.addEventListener('pointerup',e=>{ const d=T.get(e.pointerId); T.delete(e.pointerId); if (!d||!d.b.isConnected||d.b.disabled||Math.hypot(e.clientX-d.x,e.clientY-d.y)>SAP||performance.now()-d.t>1500) return; d.b._dok=performance.now(); d.b.click(); },true);
-  document.addEventListener('click',e=>{ if (!e.isTrusted) return; const b=e.target.closest&&e.target.closest('button'); if (b&&b._dok&&performance.now()-b._dok<900) { b._dok=0; e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  document.addEventListener('pointerup',e=>{ const d=T.get(e.pointerId); T.delete(e.pointerId); if (!d||!d.b.isConnected||d.b.disabled||Math.hypot(e.clientX-d.x,e.clientY-d.y)>SAP||performance.now()-d.t>1500) return; son={x:e.clientX,y:e.clientY,t:performance.now()}; d.b._dok=son.t; d.b.click(); },true);
+  document.addEventListener('click',e=>{ if (!e.isTrusted) return; const b=e.target.closest&&e.target.closest('button'); const t=performance.now(); if (b&&b._dok&&t-b._dok<900||son&&t-son.t<900&&Math.hypot(e.clientX-son.x,e.clientY-son.y)<SAP) { if (b) b._dok=0; son=null; e.stopImmediatePropagation(); e.preventDefault(); } },true);
 }
 /* ---------- eğimle kumanda: telefon direksiyon gibi ---------- */
 const EGIM={on:false,r0:null,p0:null,x:0,y:0,son:0,dinle:false};

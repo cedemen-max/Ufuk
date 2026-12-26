@@ -19,7 +19,7 @@ with sync_playwright() as p:
     def ders(i): g.evaluate("i=>okBasla(i)",i); g.wait_for_function("F&&F.ok&&KOK.mhazir")
     def acilis(): g.goto(URL); yaz(g.evaluate("navigator.userAgent+' webgl2 '+!!document.createElement('canvas').getContext('webgl2')")); g.wait_for_function("ready"); g.wait_for_timeout(8000); foto('ana'); hatalar('acilis')
     def okul():
-        g.tap('#bOkul'); g.wait_for_timeout(700); foto('liste'); g.tap('[data-d=calistir]'); g.wait_for_function("F&&F.ok&&KOK.mhazir"); g.wait_for_timeout(8000); olc('kokpit'); foto('kokpit'); g.evaluate("okAdim(1);okBak('elek')"); g.wait_for_timeout(5000); foto('elektrik')
+        g.tap('#bOkul'); g.wait_for_timeout(700); foto('liste'); g.tap('[data-d=calistir]'); g.wait_for_function("F&&F.ok&&KOK.mhazir"); g.wait_for_timeout(8000); olc('kokpit'); T('okul acikken baska pencere yok',g.evaluate("$('turlar').hidden&&$('okulS').hidden")); foto('kokpit'); g.evaluate("okAdim(1);okBak('elek')"); g.wait_for_timeout(5000); foto('elektrik')
         q=g.evaluate("(()=>{const q=okEkran(okKon('bat')),r=gEl.getBoundingClientRect();return [q[0]+r.left,q[1]+r.top]})()"); g.touchscreen.tap(*q); g.wait_for_timeout(900); T('salter',g.evaluate("F.ok.bat===1")); hatalar('okul'); g.evaluate("goHome()")
     def inis(): ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); olc('inis'); foto('inis'); g.evaluate("setView(0)"); g.wait_for_timeout(5000); foto('inis_dis'); hatalar('inis'); g.evaluate("goHome()")
     def normal():
