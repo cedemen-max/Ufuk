@@ -95,7 +95,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -128,6 +128,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
 | `rehber.js` | Pencere rehberi: geçilen yerleri üç dilde yazılı ve sesli anlatır (§7.20) |
+| `gercek.js` | Gerçek uçuşlar: şu an havadaki bir uçağın yolculuğunu devralma (§7.21) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
@@ -401,6 +402,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - `rehBul` türe ve yüksekliğe göre görüş uzaklığı, önem ve yöne göre puan verir; bir yer uçuşta bir kez anlatılır, aralar en az 30 sn'dir. Kule konuşması rehberi keser, kaptan ve kabin anonsu onun bitmesini bekler.
 - Testlerde rehber kapalıdır (`open_page(...,rehber=True)` açar).
 
+### 7.21 Gerçek uçuşlar (`gercek.js`)
+- Ana ekrandaki `#bGercek` (yan ekranda "Canlı") listeyi (`#gercekS`) açar: `GER_YER` bölgelerinden birinin 185 km çevresindeki uçaklar. Seçilen uçak o anki yerinden, yüksekliğinden ve hızıyla başlar (`startFlight(...,'hava',{canli,ger,...})`, yer `gerYer` ile yükleme sonunda yeniden hesaplanır); otopilot açıktır.
+- **Uçaklar** AvioADSB'den gelir ve radarla aynı günlük hakkı (100) kullanır: bir bölge 3 dakika saklanır, istekler arası en az 10,5 sn, 429 gelince `RDR.dur`'a kadar beklenir. Liste radara da verilir, uçuş başında ek istek olmaz. Kapsama Avrupa ve ABD'de iyi, İstanbul, Dubai ve Japonya'da zayıftır.
+- **Rota** uçuş kodundan Virtual Radar Server'ın listesinde aranır (GitHub, CC0, her gün yenilenir). Kod dosyaları `<kod>-all.csv`, 10.000'den çok rotası olanlar `<kod>-<ilk rakam>.csv` (`GER.dos`). Liste bazen yanlıştır; `gerAyak` uçağın yerine ve yönüne uymayan rotayı eler, varışa 90 km'den yakın olanı göstermez.
+- `F.ger` (`id`, `ad`, `h`): seyir yüksekliği gerçeğinden yukarı çıkmaz (`setPlan`), uçağın gerçeği gökyüzünde ayrıca çizilmez. Yarım kalan uçuşta saklanır.
+- Uçak CinAir boyasıyla uçar; havayolu adı ve logosu ekleme, yalnız uçuş kodu yazar. Claude sayfasında yoktur.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -440,6 +448,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 43` |
 | `t124.py` | Oyuncular ve uçuş defteri; `df_*.png` | `sorunsuz 27` |
 | `t125.py akis\|bak\|rota [IST,AMS]` | Pencere rehberi: diller, kipler, ses, kapatma, bağlantısız durum; `bak` → `rh_bak.png`; `rota` bir uçuşta neyin nerede anlatıldığını yazar | akis: `sorunsuz 28` |
+| `t126.py akis\|bak` | Gerçek uçuşu devralma: liste, yanlış rotayı eleme, başlangıç yeri, iniş, hak dolması; `bak` → `gr_bak.png` (`VERI=<a.json>` ile gerçek uçaklar, ağ ister) | akis: `sorunsuz 27` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

@@ -64,6 +64,15 @@ def sehir(z,x,y):
     lay=ld(1,b'building')+b''.join(rb)+ld(3,b'render_height')+ld(3,b'render_min_height')+b''.join(ld(4,vi(5<<3)+vi(v)) for v in vals)+vi(5<<3)+vi(4096)+vi(15<<3)+vi(2)
     return ld(3,lay)
 cnt={}; EV=['']
+GERCEK={'uc':None,'rota':{},'istek':[],'dosya':[],'ag':False}   # gerçek uçuşlar (t126): uydurma uçaklar ve rotalar; ag=True ise rota listesi gerçek ağdan
+def ger_rota(u):
+    f=u.split('/')[-1][:-4]; GERCEK['dosya'].append(f)
+    if GERCEK['ag']:
+        import urllib.request
+        try: return urllib.request.urlopen(u,timeout=20).read()
+        except Exception: return None
+    k,d=f.split('-'); L=[(c,r) for c,r in GERCEK['rota'].items() if c.startswith(k) and (d=='all' or c[3]==d)]
+    return ('\ufeffCallsign,Code,Number,AirlineCode,AirportCodes\n'+''.join(f'{c},{k},{c[3:]},{k},{r}\n' for c,r in L)).encode() if L and not (k=='BUY' and d=='all') else None
 VIKI={'kapali':False,'istek':[]}; VORN=json.load(open(TEST+'/rehber_ornek.json')) if os.path.exists(TEST+'/rehber_ornek.json') else {'w':{},'e':{}}   # gerçek yanıtlardan örnek (CC BY-SA 4.0), kalanı uydurma
 def viki(u):
     from urllib.parse import urlparse,parse_qs
@@ -87,6 +96,11 @@ class S(http.server.BaseHTTPRequestHandler):
             p=DEPO+'/'+(s.path.split('?')[0].replace('/ufuk/','') or 'index.html')
             if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0] or 'text/plain'
         elif 'sc.test' in u: body=open(K+'/cikti/sc/standalone.html','rb').read() if os.path.exists(K+'/cikti/sc/standalone.html') else None; t='text/html'
+        elif 'vradarserver' in u: body=ger_rota(u); t='text/plain'
+        elif 'avioadsb.org' in u and GERCEK['uc'] is not None:
+            GERCEK['istek'].append(u); t='application/json'
+            if GERCEK['uc']=='hak': s.send_response(429); s.send_header('Access-Control-Allow-Origin','*'); s.send_header('Access-Control-Expose-Headers','Retry-After'); s.send_header('Retry-After','600'); s.send_header('Content-Length','0'); s.end_headers(); return
+            body=json.dumps({'ac':GERCEK['uc']}).encode()
         elif 'raw.githubusercontent.com' in u: p=K+'/veri/'+{'airports.csv':'airports.csv','runways.csv':'runways.csv','earth-blue-marble.jpg':'bm.jpg'}[u.split('/')[-1]]; body=open(p,'rb').read(); t='image/jpeg' if p.endswith('jpg') else 'text/plain'
         elif 'npm/cesium@' in u:
             p=CES+u.split('Build/Cesium/')[1].split('?')[0]
