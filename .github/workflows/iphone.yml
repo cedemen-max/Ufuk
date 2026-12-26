@@ -24,6 +24,7 @@ jobs:
         with: { name: 'iphone-${{ matrix.mac }}', path: cikti-ios, retention-days: 7 }
   # Mac bulunamazsa: Safari'nin motoru WebKit, iPhone boyutunda, Linux'ta (gerçek iOS değildir)
   webkit:
+    strategy: { fail-fast: false, matrix: { hl: ['0','1'] } }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,6 +32,7 @@ jobs:
         with: { sparse-checkout: kaynak/test/ios }
       - run: pip -q install playwright pillow && python3 -m playwright install --with-deps webkit
       - run: xvfb-run -a python3 -u kaynak/test/ios/webkit.py
+        env: { HL: '${{ matrix.hl }}' }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: webkit, path: cikti-ios, retention-days: 7 }
+        with: { name: 'webkit-${{ matrix.hl }}', path: cikti-ios, retention-days: 7 }

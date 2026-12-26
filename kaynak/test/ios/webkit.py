@@ -6,10 +6,11 @@ def yaz(*a): s=' '.join(map(str,a)); print(s,flush=True); LOG.write(s+'\n'); LOG
 def T(ad,ok,x=''):
     global kotu; kotu+=not ok; yaz('tamam ' if ok else 'SORUN ',ad,x)
 with sync_playwright() as p:
-    b=p.webkit.launch(headless=False); c=b.new_context(**{**p.devices['iPhone 15 Pro'],'device_scale_factor':1}); g=c.new_page(); g.set_default_timeout(150000)
+    b=p.webkit.launch(headless=os.environ.get('HL')=='1'); c=b.new_context(**{**p.devices['iPhone 15 Pro'],'device_scale_factor':1}); g=c.new_page(); g.set_default_timeout(150000)
     g.on('pageerror',lambda e:H.append('hata '+str(e)[:400])); g.on('console',lambda m:m.type=='error' and H.append('konsol '+m.text[:300])); g.on('crash',lambda _:H.append('SAYFA COKTU'))
     def foto(ad):
         global n; n+=1; g.screenshot(path=f'{O}/{n:02d}_{ad}.jpg',type='jpeg',quality=80,timeout=90000)
+    def olc(ad): yaz('  olcu',ad,g.evaluate("JSON.stringify({ic:[innerWidth,innerHeight],tuval:[scene.canvas.clientWidth,scene.canvas.clientHeight,scene.canvas.width,scene.canvas.height],D:KOK.D,per:KOK.el&&getComputedStyle(KOK.el).perspective,el:KOK.el&&(r=>[r.left,r.top,r.width,r.height])(KOK.el.getBoundingClientRect()),saat:KOK.ins.slice(0,3).map(i=>{const r=i.c.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width].map(Math.round)}),bek:F.ok&&['oASI','oAI','oALT'].map(k=>okEkran(okKon(k)).map(Math.round)),liste:$('okulS').hidden,ust:(e=>e&&(e.id||e.tagName))(document.elementFromPoint(innerWidth/2,innerHeight/2)),vv:[visualViewport.height,visualViewport.offsetTop,scrollY]})"))
     def hatalar(ad): T('hata yok: '+ad,not [x for x in H if not x.startswith('konsol')],H[:6]); H.clear()
     def adim(ad,f):
         yaz('==',ad)
@@ -18,13 +19,13 @@ with sync_playwright() as p:
     def ders(i): g.evaluate("i=>okBasla(i)",i); g.wait_for_function("F&&F.ok&&KOK.mhazir")
     def acilis(): g.goto(URL); yaz(g.evaluate("navigator.userAgent+' webgl2 '+!!document.createElement('canvas').getContext('webgl2')")); g.wait_for_function("ready"); g.wait_for_timeout(8000); foto('ana'); hatalar('acilis')
     def okul():
-        g.tap('#bOkul'); g.wait_for_timeout(700); foto('liste'); g.tap('[data-d=calistir]'); g.wait_for_function("F&&F.ok&&KOK.mhazir"); g.wait_for_timeout(8000); foto('kokpit'); g.evaluate("okAdim(1);okBak('elek')"); g.wait_for_timeout(5000); foto('elektrik')
+        g.tap('#bOkul'); g.wait_for_timeout(700); foto('liste'); g.tap('[data-d=calistir]'); g.wait_for_function("F&&F.ok&&KOK.mhazir"); g.wait_for_timeout(8000); olc('kokpit'); foto('kokpit'); g.evaluate("okAdim(1);okBak('elek')"); g.wait_for_timeout(5000); foto('elektrik')
         q=g.evaluate("(()=>{const q=okEkran(okKon('bat')),r=gEl.getBoundingClientRect();return [q[0]+r.left,q[1]+r.top]})()"); g.touchscreen.tap(*q); g.wait_for_timeout(900); T('salter',g.evaluate("F.ok.bat===1")); hatalar('okul'); g.evaluate("goHome()")
-    def inis(): ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); foto('inis'); g.evaluate("setView(0)"); g.wait_for_timeout(5000); foto('inis_dis'); hatalar('inis'); g.evaluate("goHome()")
+    def inis(): ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); olc('inis'); foto('inis'); g.evaluate("setView(0)"); g.wait_for_timeout(5000); foto('inis_dis'); hatalar('inis'); g.evaluate("goHome()")
     def normal():
         g.evaluate("sel.plane=PLANES.find(p=>p.id==='dargovde');void startFlight(byCode.get('IST'),byCode.get('ESB'),sel.plane,'pist')"); g.wait_for_function("F&&F.model"); g.wait_for_timeout(9000); foto('ucus')
-        for v,ad in [(1,'jet_kokpit'),(8,'kabin')]: g.evaluate("v=>setView(v)",v); g.wait_for_timeout(15000); foto(ad)
+        for v,ad in [(1,'jet_kokpit'),(8,'kabin')]: g.evaluate("v=>setView(v)",v); g.wait_for_timeout(15000); olc(ad); foto(ad)
         hatalar('normal'); g.evaluate("goHome()")
-    def yan(): g.set_viewport_size({'width':734,'height':343}); g.wait_for_timeout(2000); foto('yan_ana'); ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); foto('yan_inis'); hatalar('yan')
+    def yan(): g.set_viewport_size({'width':734,'height':343}); g.wait_for_timeout(2000); foto('yan_ana'); ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); olc('yan'); foto('yan_inis'); hatalar('yan')
     for a,f in [('acilis',acilis),('okul',okul),('inis',inis),('normal',normal),('yan',yan)]: adim(a,f)
     yaz('sorun sayisi',kotu); b.close()
