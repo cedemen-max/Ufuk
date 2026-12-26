@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -127,6 +127,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `ruzgar.js` | Havanın uçuşa etkisi: rüzgâr, türbülans, iniş göstergesi, pas geçme (§7.13) |
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
+| `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -367,6 +368,12 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Kamera boştayken sıradaki durağa döner (`turYaw`, `turPit`). Turda park adları, uçak trafiği anonsu ve "uçuşa devam et" kaydı yoktur.
 - Kapadokya'nın balonları kodla çizilir (`turBalon`), dosya yoktur.
 
+### 7.17 Acil durumlar (`acil.js`)
+- Ayar `opt.acil`: `'0'` kapalı (varsayılan), `'1'` açık. Uçuş başına en çok bir olay: `motor`, `kus` (yalnız kalkıştan sonra), `hasta` (yolcu taşıyan uçaklar), `kapali` (varışa yaklaşınca). `acilSec` olayı ve beklemeyi, `acilUygun` anını seçer. Turda ve uzayda yoktur. Puan, ceza, rütbe ekleme (kullanıcı kariyeri sonraya bıraktı).
+- Olay başlayınca uçuş hemen önerilen havaalanına çevrilir (`acilYonel`, `F.to` değişir, rota `F.org`'dan çizilir), kart açılır: ben indireceğim, otopilot, başka havaalanı. `acilAday` pist boyu, zemin, yükseklik ve uzaklığa göre en çok üç yer bulur; yoksa olay başlamaz.
+- Etkisi: çok motorluda hız ve tırmanma azalır, elle uçarken uçak duran motora çeker; `savas`ta güç kaybı. `ACIL_SUZ`'daki tek motorlular (`egitim`, `akrobasi`, `planor`) motorsuz süzülür: olay yalnız piste rahat yetişecekleri yerde çıkar (`acilPay`), otopilotu `suzPilot`'tur, pas geçilemez.
+- Otopilot acil inişte çok yüksekse yaklaşma noktasında daire çizerek alçalır (`pilot`, `yuk`). Bu kodu, `ACIL_*` tablolarını ya da uçak performansını değiştirirsen `t122.py inis` ve `suz` çalıştır.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -402,6 +409,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t119.py kalkis\|inis\|akis` | Canlı havaalanı: pistte tek uçak, çarpışma yok, bekleme 60 sn'den az, ayar ve temizlik | `sorunsuz 12`, `12`, `13` |
 | `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
 | `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
+| `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

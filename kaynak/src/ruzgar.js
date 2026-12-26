@@ -39,5 +39,5 @@ function rzHud(){
   /* görüş kısayken karar yüksekliği */
   const agl=F.alt-F.gs-F.b.ground, o=F.kaY; F.kaY=agl; if (!F.auto&&v&&HV.d&&HV.d.s>1/1500&&o>75&&agl<=75&&F.vs<0) toast('Karar yüksekliği: pisti görmüyorsan pas geç',4500);
 }
-const pasOlur=()=>!!(F&&F.plan&&F.to&&!F.ground&&!F.over&&!F.P.heli&&!F.landed&&(F.auto?F.phase==='final'&&F.left<F.plan.D*.7:(v=>v&&v.al<F.plan.D*.7)(ilsVeri())));
+const pasOlur=()=>!!(F&&!acilSuz()&&F.plan&&F.to&&!F.ground&&!F.over&&!F.P.heli&&!F.landed&&(F.auto?F.phase==='final'&&F.left<F.plan.D*.7:(v=>v&&v.al<F.plan.D*.7)(ilsVeri())));
 function pasGec(){ if (!pasOlur()) return; F.auto=true; F.phase='climb'; F.pas=1; F.flare=false; F.rwHdg=F.plan.hdg; F.go=0; F.warp=Math.min(F.warp,3); toast('Pas geçiliyor, otopilot yeniden yaklaşacak',3500); telPas(); paintHud(); }
