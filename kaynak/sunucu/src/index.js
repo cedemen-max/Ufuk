@@ -1,7 +1,7 @@
 /* CinAir uçak ara sunucusu (Cloudflare Worker).
    Oyun sayfası adsb.lol'u doğrudan okuyamaz (CORS izni yok); bu program sorar, yanıtı sadeleştirip oyuna verir.
    adsb.fi Cloudflare'den gelen isteği reddeder (403), bu yüzden adsb.lol (ODbL, atıf). Hakkı anahtarsız adres başına günde 500, ücretsiz anahtarla 1000 (gizli LOL_ANAHTAR). Bütün oyuncuların isteği tek kapıdan (Kapi) geçer; sınır orada tutulur.
-   Yalnız oyunun sitesine ve yalnız iki tür soruya yanıt verir. Hiçbir şey kaydetmez, gizli anahtarı yoktur. */
+   Yalnız oyunun sitesine ve yalnız iki tür soruya yanıt verir. Hiçbir şey kaydetmez, anahtarı depoda değil, Cloudflare gizli değişkenindedir. */
 import { DurableObject } from 'cloudflare:workers';
 
 const SITE = ['https://cedemen-max.github.io'], ARALIK = 1100, SAKLA = 2500, BEKLE = 4;

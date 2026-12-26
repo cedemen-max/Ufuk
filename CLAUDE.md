@@ -420,8 +420,10 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Piste 9 km kala `gzPist` gerçeğin yaklaştığı pist başını bulur (`F.ger.pist`, `setPlan` onu kullanır) ve inişi otopilot tamamlar. Sinyal kaybolunca, hak bitince ya da uçak başka yere inince de otopilot sürdürür.
 
 ### 7.23 Ara sunucu (`kaynak/sunucu`)
-- adsb.fi tarayıcıdan okunamaz (CORS). Kullanıcının ücretsiz Cloudflare hesabındaki `ufuk` programı sorar, yanıtı sadeleştirip oyuna verir. Adresi `radar.js` içindeki `ARA` sabitindedir; boşsa oyun yalnız AvioADSB kullanır. adsb.fi Türkiye'yi de görür (İstanbul çevresi ≈45 uçak, AvioADSB 1).
-- adsb.fi koşulu: saniyede en çok 1 istek, kişisel ve ticari olmayan kullanım, atıf. Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer; `ARALIK`'ı 1000'in altına indirme. Yalnız `SITE` listesindeki siteye ve iki yola yanıt verir.
+- **Durum (26 Aralık 2026): sunucu çalışıyor, uçak verisi gelmiyor, oyuna bağlı değil** (`radar.js` içindeki `ARA` boş; oyun yalnız AvioADSB kullanır). adsb.fi Cloudflare'den gelen isteği reddeder (403). adsb.lol'un anahtarsız hakkı Cloudflare'in ortak adresinde hep doludur (429); hesapsız (anonymous) anahtarı da Cloudflare üzerinden kabul etmez (403). Kullanıcı `adsb.lol/mmb`de "something else" ile anahtar isteyecek. Bu engelleri başka adres ya da kılıkla dolanma.
+- Kullanıcının ücretsiz Cloudflare hesabındaki `ufuk` programı (`https://ufuk.edemen-claude.workers.dev`) adsb.lol'a sorar (ODbL, atıf), yanıtı sadeleştirip oyuna verir. Anahtar Cloudflare'de gizli `LOL_ANAHTAR` değişkenindedir, depoya yazılmaz. Yanıttaki `kalan` günlük haktan kalan, `kaynak` kaynağın hata yazısıdır.
+- Anahtar çalışınca: `ARA`'yı yaz, `gzAra` aralıklarını günlük hakka göre ayarla, `#ksFi` atfını adsb.lol yap, `t114, t115, t126, t127` (`ARA=1` ile de) çalıştır.
+- Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer; `ARALIK`'ı 1000'in altına indirme. Yalnız `SITE` listesindeki siteye ve iki yola yanıt verir.
 - Bütün uçak istekleri `uckIste` ile gider (`radar.js`). Ara sunucu üç kez susarsa 5 dakika AvioADSB'ye dönülür. Site ya da alan adı değişirse `SITE`'yi de değiştir.
 - Yayın: Cloudflare'deki `ufuk` programı bu depoyu izler; `main`'e her gönderimde kökteki `wrangler.jsonc` ile kendiliğinden yenilenir. O dosyayı silme ya da taşıma: bulamazsa bütün siteyi yayınlar, ara sunucu durur. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
 - Evde alıcı çalıştırıp AvioADSB üye anahtarı almak da bir yoldur (ayda 10.000). Anahtarı depoya koyma; hesap ya da adres çoğaltarak sınır aşma.
