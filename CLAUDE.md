@@ -381,6 +381,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Kokpit:** kumanda yerleri `k_egitim.json` içindeki `kon`dadır, adları ve açıklamaları `OKN`, kamera yerleri `OKB`. Yeni kumanda eklersen üçüne de yaz. Dokunuş `okDokun`; uzaktan dokununca önce o panele yaklaşılır. Göstergeler `oASI`… `KCIZ`'e eklenir; okul dışında aynı saatler normal uçuşu gösterir. Yalnız 3B kokpitle çalışır (Claude sayfasında yoktur).
 - **Dersler:** her adım bir satırdır (alanlar `okders.js` başında). Uçulan her adımın `o`'su öğretmenin uçuşudur ("Öğretmen göstersin"); yeni adıma da yaz, `t123.py ders` onunla bütün dersleri uçurur. Metinde hız ve yükseklik değiştirirsen hedefi de değiştir.
 - Okul havaalanı `OK_YER` (LTBU, Çorlu: düz çevre, uzun pist). Geri sarma saniyede bir kayıttır (`okKay`, `okSar`, 90 sn). Derste hava, saat ve birim geçici değişir; `okSil()` geri alır.
+- Anlatım kartı (`#okul`) `okSigdir` ile altındaki tuşlara kadar uzar, sığmayan yazı kartın içinde kayar. Yeni tuş eklersen oradaki listeye yaz. iPhone'da Safari'nin çubukları yüzünden kalan alan 844 değil ≈659'dur; düzeni 393×659, 375×553, 734×343 ve 667×325'te de dene.
 - `okStep` sabitlerini (`OKM`), `okTut`, `okInis`, `okSuz`'u değiştirirsen `t123.py ders` çalıştır (dörde bölüp aynı anda; `GERCEK=1` gerçek araziyle, ağ ister).
 
 ## 8. Testler
@@ -419,7 +420,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
 | `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
 | `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
-| `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 38` |
+| `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 43` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

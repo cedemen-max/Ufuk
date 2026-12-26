@@ -637,6 +637,8 @@ function paintHome(){
   document.querySelectorAll('#planes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===sel.plane.id));
   document.querySelectorAll('#startMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sel.mode)); paintLivery(); homeInfo(); devamBoya();
 }
+/* seçili uçağı yalnız kendi şeridinde ortalar; scrollIntoView bütün ana ekranı da aşağı kaydırıyordu */
+function ucakOrtala(){ const L=$('planes'), b=L.querySelector('[aria-pressed=true]'); if (!b) return; const r=b.getBoundingClientRect(), q=L.getBoundingClientRect(); L.scrollLeft+=r.left+r.width/2-q.left-q.width/2; }
 function homeInfo(){
   if (!ready) return; const a=sel.from,b=sel.to,P=sel.plane; let s=''; if (P.uzay) { $('homeInfo').textContent=uzBilgi(); return; }
   if (a&&b&&a!==b) { const d=dist(a,b); s=`${km(d)}, gerçek hızda yaklaşık ${eta(d/P.cruise+300)}`; if (!P.heli&&b.rw&&b.rw.len<P.vr*P.vr/5.2&&P.vr>45) s+=`. ${b.code} pisti bu uçak için kısa (${n0(b.rw.len)} m).`; }
@@ -663,7 +665,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets); doc
 let qT; $('q').oninput=()=>{ clearTimeout(qT); qT=setTimeout(results,90); }; $('q').onkeydown=e=>{ if (e.key==='Enter') { clearTimeout(qT); results(); const b=$('res').querySelector('button'); if (b&&$('q').value.trim()) b.click(); } };
 $('res').onclick=e=>{ const b=e.target.closest('button'); if (b) choose(AIR[+b.dataset.i]); };
 $('presets').innerHTML=`<button data-p="-1">Şaşırt beni</button>`+PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
-$('presets').onclick=e=>{ const b=e.target.closest('button'); if (!b||!AIR.length) return; const i=+b.dataset.p; if (i<0) { const L=AIR.filter(a=>a.t==='L'&&a.rw); sel.from=L[Math.random()*L.length|0]; const N=nearAir(sel.from,1600,a=>(a.t==='L'||a.t==='M')&&a.rw&&a!==sel.from).filter(x=>x[0]>1.5e5); sel.to=N.length?N[Math.random()*N.length|0][1]:L[0]; } else { const p=PRE[i]; sel.from=byCode.get(p[1]); sel.to=byCode.get(p[2]); sel.plane=PLANES.find(x=>x.id===p[3]); } if (sel.plane.uzay) sel.plane=PLANES[0]; uzAnaKapat(); paintHome(); homeView(); $('planes').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center'}); };
+$('presets').onclick=e=>{ const b=e.target.closest('button'); if (!b||!AIR.length) return; const i=+b.dataset.p; if (i<0) { const L=AIR.filter(a=>a.t==='L'&&a.rw); sel.from=L[Math.random()*L.length|0]; const N=nearAir(sel.from,1600,a=>(a.t==='L'||a.t==='M')&&a.rw&&a!==sel.from).filter(x=>x[0]>1.5e5); sel.to=N.length?N[Math.random()*N.length|0][1]:L[0]; } else { const p=PRE[i]; sel.from=byCode.get(p[1]); sel.to=byCode.get(p[2]); sel.plane=PLANES.find(x=>x.id===p[3]); } if (sel.plane.uzay) sel.plane=PLANES[0]; uzAnaKapat(); paintHome(); homeView(); ucakOrtala(); };
 $('planes').innerHTML=UCAKLAR.map(P=>{ if (!P.uzay) models[P.id]=buildPlane(livery(P)); return `<button data-id="${P.id}" aria-pressed="false"><canvas width="288" height="160" aria-hidden="true"></canvas><b>${P.name}</b><small><i>${P.sub}, </i>${n0(Math.round(P.cruise*.36)*10)} km/sa</small></button>`; }).join(''); PLANES.forEach(P=>kucukCiz(P).catch(()=>{}));
 { const c=document.querySelector('#planes [data-id=iss] canvas'); if (c) { const im=new Image(); im.onload=()=>c.getContext('2d').drawImage(im,0,0,288,160); im.src='data:image/webp;base64,'+UZ_KUCUK; } }
 const uzSec=()=>{ if (sel.plane.uzay) { uzVeri(); uzModelGet().catch(()=>{}); } else uzAnaKapat(); if (ready) homeView(); };
@@ -784,7 +786,7 @@ document.addEventListener('visibilitychange',()=>{ if (document.hidden&&F&&!F.ov
 
 /* ---------- başlat ---------- */
 document.body.classList.add('home'); paintSet();
-const airReady=loadAir().then(()=>{ sel.from=byCode.get(store.get('from','LTFM'))||byCode.get('IST'); sel.to=byCode.get(store.get('to','LTAI'))||byCode.get('AYT'); paintHome(); for (const a of [sel.from,sel.to]) if (a&&live!==false) apInfo(a).catch(()=>{}); $('planes').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'}); });
+const airReady=loadAir().then(()=>{ sel.from=byCode.get(store.get('from','LTFM'))||byCode.get('IST'); sel.to=byCode.get(store.get('to','LTAI'))||byCode.get('AYT'); paintHome(); for (const a of [sel.from,sel.to]) if (a&&live!==false) apInfo(a).catch(()=>{}); ucakOrtala(); });
 { const b=atob($('geo').textContent.trim()), u=new Int8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); GEOID=u; }
 { const b0=boot; boot=async function(){ await airReady; return b0(); }; }
 
