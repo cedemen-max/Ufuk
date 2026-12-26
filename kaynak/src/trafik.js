@@ -21,10 +21,10 @@ function trOyun(t,G){
 const trAcik=()=>!!F&&!F.uzay&&opt.trf!=='0'&&!window.LOCAL_TILES;
 const trRenk=s=>{ let h=7; for (const c of (s||'').slice(0,3)) h=h*31+c.charCodeAt(0)>>>0; return TR_RENK[h%TR_RENK.length]; };
 const TR_FS=`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){ float z=floor(v_z+.5); vec3 c=z==1.?vec3(.86,.87,.88):z==2.?u_t:z==3.?vec3(.62,.64,.67):z==4.||z==11.?vec3(.5,.53,.57):vec3(.12,.13,.15); m.diffuse=c; m.roughness=.42; m.specular=vec3(.045); }`;
-async function trModel(id){
+async function trModel(id,fs){
   const g=await (TRF.glb[id]||(TRF.glb[id]=fetch('u/t_'+id+'.glb').then(r=>{ if (!r.ok) throw new Error('trafik '+r.status); return r.arrayBuffer(); }).then(a=>new Uint8Array(a)).catch(e=>{ setTimeout(()=>delete TRF.glb[id],3e4); throw e; })));
-  const sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_t:{type:C.UniformType.VEC3,value:new C.Cartesian3(1,1,1)}},varyings:{v_z:C.VaryingType.FLOAT},vertexShaderText:'void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vsInput.attributes.zone.x; }',fragmentShaderText:TR_FS});
-  const m=await C.Model.fromGltfAsync({url:g,basePath:'trafik/'+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED,imageBasedLighting:isikKur(),environmentMapOptions:CEVRESIZ}); m.show=false; return {id,m,sh,a:null};
+  const sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_t:{type:C.UniformType.VEC3,value:new C.Cartesian3(1,1,1)}},varyings:{v_z:C.VaryingType.FLOAT},translucencyMode:fs?C.CustomShaderTranslucencyMode.TRANSLUCENT:C.CustomShaderTranslucencyMode.INHERIT,vertexShaderText:'void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vsInput.attributes.zone.x; }',fragmentShaderText:fs||TR_FS});
+  const m=await C.Model.fromGltfAsync({url:g,basePath:(fs?'hayalet/':'trafik/')+id+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:!!fs,shadows:C.ShadowMode.DISABLED,imageBasedLighting:isikKur(),environmentMapOptions:CEVRESIZ}); m.show=false; return {id,m,sh,a:null};
 }
 function trKur(){
   TRF.lab=scene.primitives.add(new C.LabelCollection()); TRF.nok=scene.primitives.add(new C.PointPrimitiveCollection()); TRF.iz=scene.primitives.add(new C.PolylineCollection()); const A=new C.NearFarScalar(3e4,1,TR_UZ,.55);

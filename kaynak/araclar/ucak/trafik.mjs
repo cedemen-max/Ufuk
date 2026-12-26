@@ -3,7 +3,7 @@
    Gövde kabuğu sadeleştirilir; teker, gölge ve pervane diskleri atılır. _ZONE.x: 1 gövde, 2 kuyruk, 3 motor, 4 kanat, 5 koyu. */
 import fs from 'node:fs'; import {MeshoptSimplifier as S} from 'meshoptimizer';
 await S.ready; const U=new URL('../../../u/',import.meta.url).pathname, META=JSON.parse(fs.readFileSync(new URL('../../modeller/ucak_meta.json',import.meta.url)));
-const HEDEF={dargovde:3000,genisgovde:2600,dev:4600,isjeti:2200,turboprop:2400,egitim:1800,helikopter:2200}, AT=/^(kok|takim|golge)$|disk/;
+const HEDEF={dargovde:3000,genisgovde:2600,dev:4600,isjeti:2200,turboprop:2400,egitim:1800,helikopter:2200,kargo:2800,savas:2400,supersonik:2400,deniz:2200,planor:1400,akrobasi:2400}, AT=/^(kok|takim|golge)$|disk/;
 const TIP={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}, NK={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
 for (const [id,hedef] of Object.entries(HEDEF)) {
   const b=fs.readFileSync(U+id+'.glb'), n=b.readUInt32LE(12), g=JSON.parse(b.subarray(20,20+n)), B=b.subarray(28+n);

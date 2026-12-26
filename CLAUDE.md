@@ -97,7 +97,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + okul.js + okders.js + defter.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -136,6 +136,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
+| `hayalet.js` | Hayalet uçuş: uçuşun kaydı, bağlantıyla gönderme, yanında uçan yarı saydam uçak (§7.24) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -428,6 +429,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Yayın: Cloudflare'deki `ufuk` programı bu depoyu izler; `main`'e her gönderimde kökteki `wrangler.jsonc` ile kendiliğinden yenilenir. O dosyayı silme ya da taşıma: bulamazsa bütün siteyi yayınlar, ara sunucu durur. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
 - Evde alıcı çalıştırıp AvioADSB üye anahtarı almak da bir yoldur (ayda 10.000). Anahtarı depoya koyma; hesap ya da adres çoğaltarak sınır aşma.
 
+### 7.24 Hayalet uçuş (`hayalet.js`)
+- Her normal uçuş (okul, tur, uzay ve Claude sayfası hariç) oyun saatiyle (`F.t`) kaydedilir. Uçak inip durunca `defYaz` → `hayBitir` kaydı seyreltip koda çevirir; son 20 kod oyuncuya ayrı `ufuk.hayalet`'tedir. Gönderme tuşu bitiş kartında, molada ve defterde seçili uçuştadır.
+- Kod adresin `#h=` parçasındadır (en çok ≈1800 harf), sunucuya gitmez. İçinde oyuncunun adı, rota, uçak ve kuyruk rengi vardır. Biçimi değiştirirsen sürüm baytını artır ve eski bağlantıları okumayı sürdür. `hayCoz` dışarıdan gelen veriyi okur: denetimlerini gevşetme.
+- Bağlantıyı açan aynı uçakla, hayaletin pistinden kalkar ve onun pistine iner (`hayPist`). Hayaletin saati koşu başlayınca başlar (`F.hayZ`), zaman hızı ve "Varışa atla" ikisini birlikte ilerletir. Havada başlayan kayıtta oyuncu da ilk noktadan başlar. Yarım kalan uçuşta hayalet de saklanır.
+- Yakındaki hayalet gerçek yerinde değil, oyuncunun sağ önünde çizilir (`hayTick`); aynı rotada iki uçak üst üste binerdi. Modeli `t_<id>.glb`'dir, bu yüzden 13 uçağın da hafif modeli vardır.
+- Yarış, puan, sıralama ekleme. Çok oyunculu değildir: iki oyuncu aynı anda çevrimiçi olmaz.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -469,6 +477,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t125.py akis\|bak\|rota [IST,AMS]` | Pencere rehberi: diller, kipler, ses, kapatma, bağlantısız durum; `bak` → `rh_bak.png`; `rota` bir uçuşta neyin nerede anlatıldığını yazar | akis: `sorunsuz 28` |
 | `t126.py akis\|bak` | Gerçek uçuşu devralma: liste, yanlış rotayı eleme, başlangıç yeri, iniş, hak dolması; `bak` → `gr_bak.png` (`VERI=<a.json>` ile gerçek uçaklar, ağ ister) | akis: `sorunsuz 27` |
 | `t127.py akis\|bak\|olc` | Canlı izleme: sapma, sorgu aralığı, hak bitmesi, pist başında devir, kumandayı alma, Canlı'ya dönme; `olc` gerçek kayıtla (`VERI=<jsonl>`) sapmayı ölçer. `ARA=1` ara sunucu varmış gibi çalıştırır | akis: `sorunsuz 26`, `ARA=1` ile `28` |
+| `t128.py akis\|bak [uçak,uçak]` | Hayalet uçuş: kaydın sapması, bağlantı, çağrı kartı, yanında uçma, bozuk bağlantı; `bak` → `hy_bak.png` | akis: `sorunsuz 31` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

@@ -33,7 +33,7 @@ function defYaz(){
   const me=F; if (!me||me.ok||me.uzay||me.def||!(me.landed&&me.ground||me.defTur)) return; const d=me.dist-(me.def0||0), s=me.t-(me.defT||0), a=me.defA||me.from; if (!a||d<500) return;
   const yk=x=>x&&dist(x,me)<8000, b=me.landed&&me.ground?yk(me.to)?me.to:yk(a)?a:(nearAir(me,6)[0]||[])[1]||null:null; const k={t:Date.now(),a:a.icao,b:b?b.icao:null,p:me.P.id,d:Math.round(d),s:Math.round(s)};
   if (!b) k.y=[+(me.lat*R2D).toFixed(3),+(me.lon*R2D).toFixed(3)]; if (me.landed&&me.defEl) k.e=1; if (me.defTur) k.tur=me.defTur; me.def=1; me.defTur=null; me.defSon=b||a;
-  const L=defter(); L.push(k); if (L.length>DEF_EN) L.splice(0,L.length-DEF_EN); if (!store.set('defter',L)) toast('Uçuş deftere yazılamadı, bu cihazda yer kalmamış olabilir.',5000);
+  if (!k.tur) hayBitir(k,a,b); const L=defter(); L.push(k); if (L.length>DEF_EN) L.splice(0,L.length-DEF_EN); if (!store.set('defter',L)) toast('Uçuş deftere yazılamadı, bu cihazda yer kalmamış olabilir.',5000);
 }
 /* her karede: yerde durunca yazar; yeniden havalanınca yeni bir uçuş başlatır */
 function defTick(){
@@ -55,7 +55,7 @@ function defCiz(){
     +(ad?`<div class="dk"><button id="defAd">Adı değiştir</button><button id="defSil">Bu oyuncuyu sil</button></div>`:'')+'<p class="dn">Kayıtlar yalnız bu cihazda ve bu tarayıcıda durur. Tarayıcı verileri silinirse onlar da silinir.</p>';
   $('defD').hidden=!L.length; defSecCiz();
 }
-function defSecCiz(){ const k=defter()[DEF.sec], e=$('defS'); e.innerHTML=k?`<div class="ds"><b>${esc(defBas(k))}</b><small>${defTarih(k.t)}. ${esc(defUcak(k.p))}, ${km(k.d)}, ${eta(k.s)}${k.e?', elle iniş':''}</small><button class="big" id="defU">Bu uçuşu yeniden yap</button></div>`:''; }
+function defSecCiz(){ const k=defter()[DEF.sec], e=$('defS'); e.innerHTML=k?`<div class="ds"><b>${esc(defBas(k))}</b><small>${defTarih(k.t)}. ${esc(defUcak(k.p))}, ${km(k.d)}, ${eta(k.s)}${k.e?', elle iniş':''}</small><button class="big" id="defU">Bu uçuşu yeniden yap</button>${hayBul(k.t)?'<div class="dk"><button id="defG">Arkadaşına gönder</button><button id="defK">Hayaletinle uç</button></div>':''}</div>`:''; }
 /* uçuş çizgileri: büyük daire boyunca noktalar, derece olarak */
 function defYol(k){ const a=defYer(k.a), b=defYer(k.b)||(k.y?{lat:k.y[0]*D2R,lon:k.y[1]*D2R}:null), T=k.tur&&TURLAR.find(t=>t.id===k.tur); if (T&&T.yol) return T.yol.map(q=>[q[0],q[1]]); if (!a||!b) return []; const D=dist(a,b), n=Math.max(1,Math.min(48,Math.ceil(D/15e4))), P=[]; for (let i=0;i<=n;i++) { const q=i===n?b:i?dest(a,course(a,b),D*i/n):a; P.push([q.lat*R2D,wrap(q.lon)*R2D]); } return P; }
 function defHarita(){
@@ -77,7 +77,7 @@ function defOlaylar(){
   const kisiTamam=()=>{ $('kisiAd').blur(); closeSheets(); defBoya(); toast(`İyi uçuşlar, ${kisiAd()}!`); }; $('kisiF').onsubmit=e=>{ e.preventDefault(); if (kisiGir($('kisiAd').value)) kisiTamam(); else $('kisiAd').focus(); };
   $('kisiX').onclick=()=>{ store.set('oyuncuGec',1); closeSheets(); defBoya(); };
   $('defL').onclick=e=>{ if (!yeni()) return; if (e.target.id==='defH') { const r=e.target.getBoundingClientRect(); DEF.sec=defBul(e.clientX-r.left,e.clientY-r.top); defSecCiz(); defHarita(); return; } const b=e.target.closest('button'); if (!b) return;
-    if (b.dataset.i) { DEF.sec=+b.dataset.i; defSecCiz(); defHarita(); $('defL').scrollTop=0; } else if (b.id==='defU') defUc(defter()[DEF.sec]); else if (b.id==='defD') { DEF.dunya=!DEF.dunya; b.textContent=DEF.dunya?'Uçuşlarıma yaklaş':'Bütün dünya'; defHarita(); }
+    if (b.dataset.i) { DEF.sec=+b.dataset.i; defSecCiz(); defHarita(); $('defL').scrollTop=0; } else if (b.id==='defU') defUc(defter()[DEF.sec]); else if (b.id==='defG') hayGonder(hayBul(defter()[DEF.sec].t),b); else if (b.id==='defK') hayUc(hayCoz(hayBul(defter()[DEF.sec].t))); else if (b.id==='defD') { DEF.dunya=!DEF.dunya; b.textContent=DEF.dunya?'Uçuşlarıma yaklaş':'Bütün dünya'; defHarita(); }
     else if (b.id==='defAd') { const f=document.createElement('form'); f.className='dk'; f.innerHTML='<input maxlength="16" aria-label="Yeni ad" autocomplete="off"><button>Kaydet</button>'; b.parentElement.replaceWith(f); const q=f.firstElementChild; q.value=kisiAd(); q.focus(); f.onsubmit=x=>{ x.preventDefault(); const ad=kisiTemiz(q.value), L=kisiler(); if (!ad) return; if (L.some(k=>k.id!==KISI.id&&kisiAyni(k.ad,ad))) { toast('Bu adda başka bir oyuncu var.'); return; } L.find(k=>k.id===KISI.id).ad=ad; store.set('oyuncular',L); defCiz(); defHarita(); defBoya(); }; }
     else if (b.id==='defSil') { if (b.dataset.e) kisiSil(); else { b.dataset.e=1; b.textContent='Bütün kayıtları silinsin mi? Yine dokun'; b.classList.add('kir'); } } };
   addEventListener('pagehide',defYaz); addEventListener('resize',()=>{ if (!$('defterS').hidden) defHarita(); });
