@@ -97,7 +97,8 @@ class S(http.server.BaseHTTPRequestHandler):
             if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0] or 'text/plain'
         elif 'sc.test' in u: body=open(K+'/cikti/sc/standalone.html','rb').read() if os.path.exists(K+'/cikti/sc/standalone.html') else None; t='text/html'
         elif 'vradarserver' in u: body=ger_rota(u); t='text/plain'
-        elif 'avioadsb.org' in u and GERCEK['uc'] is not None:
+        elif 'ara.test' in u and GERCEK.get('arabozuk'): GERCEK['istek'].append(u); body=None
+        elif ('avioadsb.org' in u or 'ara.test' in u) and GERCEK['uc'] is not None:
             GERCEK['istek'].append(u); t='application/json'
             if GERCEK['uc']=='hak': s.send_response(429); s.send_header('Access-Control-Allow-Origin','*'); s.send_header('Access-Control-Expose-Headers','Retry-After'); s.send_header('Retry-After','600'); s.send_header('Content-Length','0'); s.end_headers(); return
             uc=GERCEK['uc']; body=json.dumps({'ac':uc() if callable(uc) else uc}).encode()
@@ -146,7 +147,7 @@ def _sertifika():   # sahte sunucular için yerel, kendinden imzalı sertifika (
 _s=T(('127.0.0.1',0),S); _c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); _sertifika(); _c.load_cert_chain(TEST+'/cert/c.pem',TEST+'/cert/k.pem'); _s.socket=_c.wrap_socket(_s.socket,server_side=True); PORT=_s.server_address[1]
 threading.Thread(target=_s.serve_forever,daemon=True).start()
 def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None,rehber=False):
-    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','api.open-meteo.com','www.wikidata.org','tr.wikipedia.org','en.wikipedia.org','nl.wikipedia.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
+    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','ara.test','api.open-meteo.com','www.wikidata.org','tr.wikipedia.org','en.wikipedia.org','nl.wikipedia.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
     rules=','.join(f'MAP {q}:443 127.0.0.1:{PORT}' for q in hosts)+',MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules='+rules,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()

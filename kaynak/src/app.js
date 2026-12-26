@@ -543,7 +543,7 @@ function hud(){
   $('iH').textContent=n0(hd)+'°'; $('uH').textContent=['kuzey','kuzeydoğu','doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı'][Math.round(hd/45)%8];
   if (F.to) { const left=F.auto&&F.left&&F.phase!=='climb'&&F.phase!=='roll'?F.left:dist(F,F.to), f=clamp(1-dist(F,F.to)/Math.max(1,F.total),0,1); $('pD').textContent=F.phase==='stop'?'İndi':F.phase==='taksi'&&F.path?`${F.next==='roll'?'Piste':'Park yerine'} ${km(Math.max(0,F.path.len-F.ps))}`:`${km(left)}, ${eta(left/(F.P.cruise*.9))}`; $('track').firstElementChild.style.width=f*100+'%'; $('track').lastElementChild.style.left=f*100+'%'; }
   else { $('pD').textContent=km(F.dist); if (!F.tur) $('track').lastElementChild.style.left=$('track').firstElementChild.style.width=0; }
-  const bw=$('bWarp').lastElementChild, e=F.eff||1; bw.textContent=F.paused?'duraklatıldı':gzAcik()?`canlı, ${GZ_GEC/1e3} sn`:e<F.warp?`×${e} (şimdilik)`:'×'+F.warp;
+  const bw=$('bWarp').lastElementChild, e=F.eff||1; bw.textContent=F.paused?'duraklatıldı':gzAcik()?`canlı, ${gzGec()/1e3} sn`:e<F.warp?`×${e} (şimdilik)`:'×'+F.warp;
   rzHud(); const tx=F.phase==='taksi'&&F.auto, pg=!tx&&pasOlur(), bs=$('bSkip'); bs.firstChild.textContent=pg?'Pas geç':tx?'Taksiyi':'Varışa'; bs.lastChild.textContent=pg?'tekrar':'atla'; $('bSkip').hidden=!(pg||tx?pg||F.path.len-F.ps>120:F.plan&&F.auto&&!F.ground&&!acilSuz()&&F.left>F.plan.D*3.2);
   if (F.tur) turHud();
   $('thr').lastElementChild.textContent=F.ground&&F.thr<.31?'Taksi':'Gaz';

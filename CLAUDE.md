@@ -54,6 +54,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
    ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
+   ├─ sunucu/              ← uçak verisi ara sunucusu (Cloudflare Worker, §7.23)
    ├─ test/                ← Playwright test düzeneği (harness.py, mock.js) ve testler
    └─ cikti/               ← (git'e girmez) web derlemesi, işçi kodu
 ```
@@ -411,12 +412,18 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Uçak CinAir boyasıyla uçar; havayolu adı ve logosu ekleme, yalnız uçuş kodu yazar. Claude sayfasında yoktur.
 
 ### 7.22 Canlı izleme (`izle.js`)
-- Gerçek uçuş devralınınca kendiliğinden başlar. `gzAcik()` iken `step()` yalnız `gzStep`'i çağırır: uçak, gerçeğinin bildirdiği noktalardan geçen eğrinin `GZ_GEC` (15 sn) önceki yerindedir. Fizik, rüzgâr ve acil durum yoktur; yatış ve yunuslama hareketten hesaplanır.
+- Gerçek uçuş devralınınca kendiliğinden başlar. `gzAcik()` iken `step()` yalnız `gzStep`'i çağırır: uçak, gerçeğinin bildirdiği noktalardan geçen eğrinin `gzGec()` (ara sunucuyla 6, yedek kaynakla 15 sn) önceki yerindedir. Fizik, rüzgâr ve acil durum yoktur; yatış ve yunuslama hareketten hesaplanır.
 - Yeni nokta eğriyi değiştirince fark kaymaya (`GZ.x,y,h`) yazılır ve yavaşça kapanır, uçak sıçramaz. 8–12 km'den büyük farkta ekran kararıp gerçeğin yanında açılır (`gzAtla`).
-- **Sorgu (`gzAra`):** düzde 80, dönüş ve alçalmada 22–32, son 60 km'de 11 sn. Yanıttaki `X-RateLimit-Remaining` (`GER.hak`) inişe yetmeyecekse aralıklar uzar; 240 sn'yi geçecekse izleme biter. Kaynak en sık 10 sn'de bir sorulabilir; `GZ_GEC`'i bunun altına indirme. İzlerken radarın trafiği de aynı sorgudan gelir (85 sn'de bir çevre sorgusu), ayrıca istek gitmez.
+- **Sorgu (`gzAra`):** ara sunucuyla düzde 9, dönüşte 5, son 60 km'de 4 sn. Yedek kaynakla düzde 80, dönüş ve alçalmada 22–32, son 60 km'de 11 sn. Yanıttaki `X-RateLimit-Remaining` (`GER.hak`) inişe yetmeyecekse aralıklar uzar; 240 sn'yi geçecekse izleme biter. Kaynak en sık 10 sn'de bir sorulabilir; `gzGec()`'i sorgu aralığının altına indirme. İzlerken radarın trafiği de aynı sorgudan gelir (85 sn'de bir çevre sorgusu), ayrıca istek gitmez.
 - Kumanda alınınca, zaman hızlanınca ya da "Varışa atla" ile durur ve istek gitmez. Otopilot yeniden açılınca 8 km içindeyse sürer; Zaman menüsündeki "Canlı" (`gzDon`) her yerden geri götürür.
 - Piste 9 km kala `gzPist` gerçeğin yaklaştığı pist başını bulur (`F.ger.pist`, `setPlan` onu kullanır) ve inişi otopilot tamamlar. Sinyal kaybolunca, hak bitince ya da uçak başka yere inince de otopilot sürdürür.
-- Hakkı artırmanın yolu: evde alıcı çalıştırıp üye anahtarı almak (ayda 10.000, saniyede 1) ya da tarayıcıdan okunamayan adsb.fi (saniyede 1, kişisel kullanım, atıf ister) için küçük bir ara sunucu. Anahtarı depoya koyma, paylaşma; hesap ya da adres çoğaltarak sınır aşma (koşullara aykırı).
+
+### 7.23 Ara sunucu (`kaynak/sunucu`)
+- adsb.fi tarayıcıdan okunamaz (CORS). Kullanıcının ücretsiz Cloudflare hesabındaki `cinair-ucak` programı sorar, yanıtı sadeleştirip oyuna verir. Adresi `radar.js` içindeki `ARA` sabitindedir; boşsa oyun yalnız AvioADSB kullanır. adsb.fi Türkiye'yi de görür (İstanbul çevresi ≈45 uçak, AvioADSB 1).
+- adsb.fi koşulu: saniyede en çok 1 istek, kişisel ve ticari olmayan kullanım, atıf. Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer; `ARALIK`'ı 1000'in altına indirme. Yalnız `SITE` listesindeki siteye ve iki yola yanıt verir.
+- Bütün uçak istekleri `uckIste` ile gider (`radar.js`). Ara sunucu üç kez susarsa 5 dakika AvioADSB'ye dönülür. Site ya da alan adı değişirse `SITE`'yi de değiştir.
+- Yayın: `README.md`'deki "Deploy to Cloudflare" düğmesi kullanıcının GitHub'ında ayrı bir kopya depo açar; buradaki kod değişince o kendiliğinden yenilenmez. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
+- Evde alıcı çalıştırıp AvioADSB üye anahtarı almak da bir yoldur (ayda 10.000). Anahtarı depoya koyma; hesap ya da adres çoğaltarak sınır aşma.
 
 ## 8. Testler
 
@@ -458,7 +465,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t124.py` | Oyuncular ve uçuş defteri; `df_*.png` | `sorunsuz 27` |
 | `t125.py akis\|bak\|rota [IST,AMS]` | Pencere rehberi: diller, kipler, ses, kapatma, bağlantısız durum; `bak` → `rh_bak.png`; `rota` bir uçuşta neyin nerede anlatıldığını yazar | akis: `sorunsuz 28` |
 | `t126.py akis\|bak` | Gerçek uçuşu devralma: liste, yanlış rotayı eleme, başlangıç yeri, iniş, hak dolması; `bak` → `gr_bak.png` (`VERI=<a.json>` ile gerçek uçaklar, ağ ister) | akis: `sorunsuz 27` |
-| `t127.py akis\|bak\|olc` | Canlı izleme: sapma, sorgu aralığı, hak bitmesi, pist başında devir, kumandayı alma, Canlı'ya dönme; `olc` gerçek kayıtla (`VERI=<jsonl>`) sapmayı ölçer | akis: `sorunsuz 26` |
+| `t127.py akis\|bak\|olc` | Canlı izleme: sapma, sorgu aralığı, hak bitmesi, pist başında devir, kumandayı alma, Canlı'ya dönme; `olc` gerçek kayıtla (`VERI=<jsonl>`) sapmayı ölçer. `ARA=1` ara sunucu varmış gibi çalıştırır | akis: `sorunsuz 26`, `ARA=1` ile `28` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

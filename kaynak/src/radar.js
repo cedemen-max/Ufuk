@@ -20,13 +20,24 @@ async function rdrYagis(m){
     x.putImageData(d,0,0); const lat=la*D2R; RDR.g={c,z,yol:RDR.yol,lat,lon:lo*D2R,r:RDR_M*Math.cos(lat)/2**z,zaman:RDR.zaman,n}; RDR.hata=0;
   } catch (e) { RDR.hata++; RDR.mt=-1e9; } RDR.yuk=0;
 }
+/* ---------- canlı uçakların kaynağı ----------
+   ARA: kendi ara sunucumuz (kaynak/sunucu, Cloudflare; adsb.fi verir). Boşsa ya da yanıt vermezse AvioADSB (adsız hak: 10 sn'de bir, günde 100). */
+const ARA=window.ARA_SUNUCU??'', UCK={hata:0,dur:0,av:-1e9};
+const araVar=()=>!!ARA&&Date.now()>UCK.dur, uckAra=()=>araVar()?2800:10500, uckDur=()=>!araVar()&&Date.now()<RDR.dur;
+/* yol: point/<enlem>/<boylam>/100 ya da hex/<kimlik>. {j, t}: yanıt ve ait olduğu an; hak dolunca 'hak' hatası */
+async function uckIste(yol,hemen){
+  if (araVar()) { try { const k=new AbortController(), z=setTimeout(()=>k.abort(),9000), r=await fetch(ARA+'/v1/'+yol,{signal:k.signal}); if (r.ok) { const j=await r.json(); clearTimeout(z); UCK.hata=0; return {j,t:performance.now()-(j.yas||0)}; } clearTimeout(z); if (r.status===429) throw new Error('yogun'); throw new Error('ara '+r.status); }
+    catch (e) { if (++UCK.hata<3&&!hemen) throw e; UCK.hata=0; UCK.dur=Date.now()+3e5; } }   // üç kez üst üste gelmezse (liste açılırken ilkinde) 5 dakika yedek kaynak
+  if (Date.now()<RDR.dur) throw new Error('hak'); if (performance.now()-UCK.av<10200) throw new Error('erken'); UCK.av=performance.now();
+  const r=await fetch('https://avioadsb.org/v1/'+yol), n=r.headers.get('X-RateLimit-Remaining'); if (n!==null&&n!=='') GER.hak=+n; if (r.status===429) { rdrHak(r); GER.hak=0; throw new Error('hak'); } if (!r.ok) throw new Error('trafik '+r.status); return {j:await r.json(),t:performance.now()};
+}
 const rdrHak=r=>{ RDR.dur=Date.now()+clamp(+r.headers.get('Retry-After')||600,60,86400)*1e3; };
 const rdrCevir=(j,t,en=150)=>(j.ac||[]).filter(a=>a.lat!==undefined&&a.lon!==undefined&&typeof a.alt_baro==='number').slice(0,en).map(a=>({id:a.hex||(a.flight||'')+a.lat,tip:a.t||'',lat:a.lat*D2R,lon:a.lon*D2R,h:a.alt_baro*.3048,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508,ad:(a.flight||a.r||'').trim(),t:t-(a.seen_pos||0)*1e3}));   // gercek.js de kullanır
 async function rdrTrafik(){
-  const t=performance.now(); if (RDR.tyuk||gzAcik()||t-GER.son<10500||Date.now()<RDR.dur||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
-  try { const r=await fetch(`https://avioadsb.org/v1/point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`); gzHak(r); if (r.status===429) { rdrHak(r); throw 0; } if (!r.ok) throw 0; const j=await r.json();
-    RDR.trf=rdrCevir(j,t).filter(a=>!F||!F.ger||a.id!==F.ger.id); RDR.tl=t; RDR.thata=0;
-  } catch { RDR.thata=1; } RDR.tyuk=0;
+  const t=performance.now(); if (RDR.tyuk||gzAcik()||t-GER.son<uckAra()||uckDur()||t-RDR.tt<(RDR.f!==F?1.2e4:RDR.trf&&!RDR.trf.length?18e4:araVar()?3e4:(F.eff||1)>4?6e4:9e4)) return; RDR.tyuk=1; RDR.tt=t; RDR.f=F; const lat=F.lat, lon=wrap(F.lon);
+  try { const {j,t:ta}=await uckIste(`point/${(lat*R2D).toFixed(2)}/${(lon*R2D).toFixed(2)}/100`);
+    RDR.trf=rdrCevir(j,ta).filter(a=>!F||!F.ger||a.id!==F.ger.id); RDR.tl=t; RDR.thata=0;
+  } catch (e) { RDR.thata=1; if (e.message==='erken') RDR.tt=t-8e4; } RDR.tyuk=0;   // sıra gelmediyse 10 sn sonra
 }
 /* ekran çizilirken çağrılır */
 function rdrIste(m){ if (!F||F.uzay||window.LOCAL_TILES||document.hidden) return; rdrYagis(m); rdrTrafik(); }
