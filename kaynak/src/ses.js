@@ -41,13 +41,15 @@ function sesOlay(k,x=0){
   else if (k==='gok') { sesPat(90,2.6+x*1.5,(ic?.7:1.1)*(.5+.5*x),.6,0,'lowpass'); sesPat(60,3.4,.7,.5,.35,'lowpass'); }
   else if (k==='acil') { for (let i=0;i<3;i++) setTimeout(()=>{ sesTek(990,.16,.13,'triangle'); setTimeout(()=>sesTek(740,.18,.13,'triangle'),170); },i*430); }
   else if (k==='kus') { sesPat(180,.5,1.8,.7,0,'lowpass'); sesPat(900,.35,1.2,.9,.05); setTimeout(()=>sesOlay('acil'),600); }
+  else if (k==='salter') sesPat(2600,.05,1.1,1.6);
+  else if (k==='mars') { for (let i=0;i<8;i++) sesPat(260,.13,1.1,1.2,i*.19); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }
 function sesKonus(s){ const S=SES; if (!window.speechSynthesis) return; if (S.ses===null) { const v=speechSynthesis.getVoices(); S.ses=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||(v.length?false:null); } if (!S.ses) return; try { const u=new SpeechSynthesisUtterance(s); u.voice=S.ses; u.lang=S.ses.lang; u.rate=1.2; u.pitch=.85; u.volume=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
 const CAGRI=[[1000,'One thousand'],[500,'Five hundred'],[100,'One hundred'],[50,'Fifty'],[40,'Forty'],[30,'Thirty'],[20,'Twenty'],[10,'Ten']];
 function sesTick(dt){
   const S=SES; if (!F) return; const P=F.P, tip=sesTipi(P);
-  const hedef=F.belly||F.crash?0:F.thrShow||0, bos=tip==='elektrik'||acilSuz()?0:F.over?.12:.2, tau=tip==='jet'||tip==='savas'?(hedef>S.n1?2.4:1.7):tip==='heli'?1.1:.6;
+  const hedef=F.belly||F.crash?0:F.ok?clamp((F.ok.rpm-300)/2400,0,1):F.thrShow||0, bos=F.ok||tip==='elektrik'||acilSuz()?0:F.over?.12:.2, tau=tip==='jet'||tip==='savas'?(hedef>S.n1?2.4:1.7):tip==='heli'?1.1:.6;
   if (!F.paused) S.n1+=(Math.max(bos,hedef)-S.n1)*(1-Math.exp(-Math.min(dt,.2)/tau));   // motor devri: kokpit göstergeleri de kullanır
   const n=S.n; if (!n) return; const ac=S.ac, t=ac.currentTime; if (ac.state!=='running') return;
   const m=view.mode, kab=m===1||m===2||m===5, alt=m===4, ac0=opt.snd==='1'&&!F.paused, T=(p,v,k=.12)=>p.setTargetAtTime(v,t,k);
@@ -62,7 +64,7 @@ function sesTick(dt){
   else if (tip==='heli') { rt=.07+.08*k; rtf=17+3.5*k; rtd=.11; vz=.012+.022*k; vzf=96+12*k; vzc=520; isl=.005+.008*k; islf=5200+400*k; ug=.02+.05*k; ugf=240+420*k; }
   else { isl=k>.04?.004+.02*k:0; islf=600+1900*k; fan=.004+.018*k; fanf=1800; }
   if (kab) { const a=tip==='jet'||tip==='savas'?.32:tip==='heli'?.7:.62; ug*=a; fan*=a*.7; isl*=a*.8; vz*=a*1.2; rt*=a; ic=tip==='jet'?1300:tip==='savas'?1500:2000; if (m===2) ic*=1.25; }
-  else if (alt) { ic=7000; } ug*=uz; fan*=uz; isl*=uz; vz*=uz; rt*=uz;
+  else if (alt) { ic=7000; } if (F.ok) { const r=smooth(120,420,F.ok.rpm); ug*=r; fan*=r; vz*=r; } ug*=uz; fan*=uz; isl*=uz; vz*=uz; rt*=uz;
   T(n.ic.frequency,ic,.2); T(n.ug.g.gain,ug); T(n.ug.f.frequency,ugf); T(n.fan.g.gain,fan); T(n.fan.f.frequency,fanf); T(n.isl.g.gain,isl); T(n.isl.o1.frequency,islf,.3); T(n.isl.o2.frequency,islf*1.47,.3);
   T(n.vz.g.gain,vz); T(n.vz.o.frequency,vzf,.15); T(n.vz.f.frequency,vzc); T(n.rt.g.gain,rt); T(n.rt.lfo.frequency,rtf,.1); T(n.rt.d.gain,rt*rtd/3,.1);
   const hava=!F.ground; T(n.rz.g.gain,(kab?.016+.1*w2:.02+.17*w2)*(alt?1.25:1)*(m===3?.4:1)*(hava||F.v>2?1:0)); T(n.rz.f.frequency,kab?700+1700*w:330+1500*w,.3);
@@ -74,7 +76,7 @@ function sesTick(dt){
   if (!ac0||F.over||(F.warp||1)>3) return; const agl=F.alt-F.gs-F.b.ground;
   if (t>S.bip) {
     if (!F.auto&&!F.ground&&F.tk&&F.gp<1&&!F.gc&&agl<300&&F.vs<-.8) { sesTek(430,.22,.13,'square'); sesTek(560,.22,.08,'square'); S.bip=t+.55; }
-    else if (!F.ground&&!P.heli&&agl<330&&F.vs<-Math.max(6,P.climb*.75)*.68) { sesTek(320,.38,.16,'sawtooth',880); S.bip=t+1.5; }
+    else if (!F.ok&&!F.ground&&!P.heli&&agl<330&&F.vs<-Math.max(6,P.climb*.75)*.68) { sesTek(320,.38,.16,'sawtooth',880); S.bip=t+1.5; }
   }
   if (tip==='jet'||tip==='turbo') { const ft=agl*3.281, o=S.sonFt; S.sonFt=ft;   // telsiz altimetresi anonsları
     if (!F.ground&&F.vs<-.3&&o!==undefined) for (const [h,s] of CAGRI) if (o>=h&&ft<h) { sesKonus(s); break; }

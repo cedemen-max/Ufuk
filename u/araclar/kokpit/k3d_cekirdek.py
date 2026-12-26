@@ -187,7 +187,7 @@ def uygula(o):
         except Exception as e: o.modifiers.remove(m)
     o.select_set(False)
 
-def pisir(ad, boyut=2048, ornek=20, cikis='/home/claude/out/kokpit'):
+def pisir(ad, boyut=2048, ornek=20, cikis=os.path.normpath(os.path.dirname(os.path.abspath(__file__))+'/../../modeller/kokpit')):
     os.makedirs(cikis,exist_ok=True)
     sahne=bpy.context.scene; sahne.render.engine='CYCLES'; sahne.cycles.device='CPU'; sahne.cycles.samples=ornek; sahne.cycles.use_denoising=False
     w=bpy.data.worlds.new('w'); sahne.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs['Color'].default_value=(1,1,1,1)

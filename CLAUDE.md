@@ -94,7 +94,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + okul.js + okders.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -128,6 +128,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `telsiz.js` | Kule, kaptan ve kabin ekibi konuşmaları, altyazı (§7.14) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
+| `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
@@ -323,7 +324,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Yağış:** RainViewer (anahtarsız, kişisel kullanım; en çok z7, dakikada 100 istek). Uçağın çevresinden tek 512'lik görüntü alınır; `rdrRenk` kaynağın renklerini yeşil, sarı, kırmızı, mora çevirir. Radarı olmayan bölgede ekran boş kalır.
 - **Trafik:** AvioADSB (`avioadsb.org/v1/point`, CC BY-NC 4.0, anahtarsız). Günlük hak ağ başına 100 istektir: 90 sn arayla sorulur (zaman ×5 ve üstünde 60, çevre boşsa 180; yeni uçuşta en az 12), arada uçaklar hız ve yönleriyle yürütülür, 429 gelince beklenir. Bu aralığı kısaltma. adsb.lol, adsb.fi ve OpenSky tarayıcıdan okunamıyor (CORS), airplanes.live anahtar istiyor. Uygulama ticari olursa bu iki kaynak değişmeli.
 - Yağış yalnız ekran çizilirken istenir (`rdrIste`). Trafik, "Hava trafiği" ayarı açıkken uçuş boyunca her görünümde istenir (`trTick`). Kaynak gelmezse ekranda `RDR --`, `TRF --` yazar.
-- **Kokpit:** `gND`, `gMFD`. Harita ekranı olmayan beş kokpite `REKRAN` tablosundan küçük ekran (`gRadar`) takılır.
+- **Kokpit:** `gND`, `gMFD`. Harita ekranı olmayan dört kokpite `REKRAN` tablosundan küçük ekran (`gRadar`) takılır; `egitim`de ekran kokpit modelinin içindedir.
 - **Kabin ekranları:** Tek tuval (`kbeCiz`, 512×300) 4 sn'de bir `u_ekr` dokusuna yüklenir. Modeldeki ekran yüzeyleri `araclar/kabin/ekran_isaret.py` ile işaretlidir (doku koordinatı u>.505); `kabin_paket.py` yeniden çalışırsa bu da çalıştırılmalı. Aynalı bölmede yazı gölgelendiricide düzeltilir. Turboprop, planör ve çift kanatlı kabininde ekran yoktur.
 - **Teker kamerası:** Ana tekerin arkasından öne bakar. Özel yerler `TKKAM` (app.js); yoksa `kam` noktasının teker ekseninin arkasındaki eşi kullanılır.
 
@@ -374,6 +375,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Etkisi: çok motorluda hız ve tırmanma azalır, elle uçarken uçak duran motora çeker; `savas`ta güç kaybı. `ACIL_SUZ`'daki tek motorlular (`egitim`, `akrobasi`, `planor`) motorsuz süzülür: olay yalnız piste rahat yetişecekleri yerde çıkar (`acilPay`), otopilotu `suzPilot`'tur, pas geçilemez.
 - Otopilot acil inişte çok yüksekse yaklaşma noktasında daire çizerek alçalır (`pilot`, `yuk`). Bu kodu, `ACIL_*` tablolarını ya da uçak performansını değiştirirsen `t122.py inis` ve `suz` çalıştır.
 
+### 7.18 Uçuş okulu (`okul.js`, `okders.js`)
+- Ana ekrandaki `#bOkul` listeyi (`#okulS`) açar: 25 uçuş dersi (`OKDERS`), 9 yer dersi (`OKTEORI`, ilk seçenek doğrudur, ekranda karışır), serbest okul uçuşu. Yalnız `egitim` uçağıyla. Biten ders `localStorage ufuk.okul`'da işaretlenir; puan, ceza, rütbe ekleme. "Gerçek eğitimin yerine geçmez" yazısını kaldırma.
+- `F.ok` doluyken `step()` yalnız `okStep`'i çağırır: kaldırma, sürükleme, stall, trim, pedal, yakıt, elektrik, buzlanma. Oyunun kendi otopilotu, rüzgârı, konuşmaları ve acil durumları çalışmaz. Normal oyundaki eğitim uçağı eskisi gibidir.
+- **Kokpit:** kumanda yerleri `k_egitim.json` içindeki `kon`dadır, adları ve açıklamaları `OKN`, kamera yerleri `OKB`. Yeni kumanda eklersen üçüne de yaz. Dokunuş `okDokun`; uzaktan dokununca önce o panele yaklaşılır. Göstergeler `oASI`… `KCIZ`'e eklenir; okul dışında aynı saatler normal uçuşu gösterir. Yalnız 3B kokpitle çalışır (Claude sayfasında yoktur).
+- **Dersler:** her adım bir satırdır (alanlar `okders.js` başında). Uçulan her adımın `o`'su öğretmenin uçuşudur ("Öğretmen göstersin"); yeni adıma da yaz, `t123.py ders` onunla bütün dersleri uçurur. Metinde hız ve yükseklik değiştirirsen hedefi de değiştir.
+- Okul havaalanı `OK_YER` (LTBU, Çorlu: düz çevre, uzun pist). Geri sarma saniyede bir kayıttır (`okKay`, `okSar`, 90 sn). Derste hava, saat ve birim geçici değişir; `okSil()` geri alır.
+- `okStep` sabitlerini (`OKM`), `okTut`, `okInis`, `okSuz`'u değiştirirsen `t123.py ders` çalıştır (dörde bölüp aynı anda; `GERCEK=1` gerçek araziyle, ağ ister).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -410,6 +419,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t120.py [id,id]` | Eğimli pistte otopilot inişi (12 uçak, 6 eğim); üçe bölüp aynı anda çalıştır | `sorunsuz 72` |
 | `t121.py akis\|bak <tur> [gun\|aksam\|gece]` | Manzara turları: 6 tur baştan sona, kumandayı alma, durak atlama, ayarların geri gelmesi; `bak` → `tr_<tur>.png` (`GERCEK=1` gerçek arazi ve binalarla, ağ ister) | akis: `sorunsuz 19` |
 | `t122.py akis\|inis [id,id]\|suz [id,id]` | Acil durumlar: ayar, kart, elle uçuş, dil; 13 uçakta her olayda otopilot inişi; motorsuz süzülüş 8 yön ve rüzgârda. `inis` ve `suz`u uçaklara bölüp aynı anda çalıştır | akis `sorunsuz 17`, inis `47`, suz `48` |
+| `t123.py ders [id,id]\|akis\|bak [en boy]` | Uçuş okulu. ders: öğretmen bütün dersleri uçurur; akis: dokunma, düğmeler, stall, geri sarma, ekran düzeni; `bak` → `ok_<en>.png` kolajı | ders toplam `sorunsuz 25`, akis `sorunsuz 37` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def uc(a,c,i='dargovde',m='park'): g.evaluate(f"(async()=>{{sel.plane=PLANES.find(p=>p.id==='{i}');await startFlight(byCode.get('{a}'),byCode.get('{c}'),sel.plane,'{m}');F.paused=true}})()"); g.wait_for_function("F&&F.model&&shown.length")
     if mod=='kalkis':
         for a,c,i in [('IST','ADB','dargovde'),('ESB','IST','genisgovde'),('FRA','AMS','dev'),('AYT','IST','turboprop')]:
-            uc(a,c,i); r=g.evaluate("()=>{F.paused=false;F.hold=0;const o=OLC();let k=0;for(;k<9000&&!(F.phase==='nav'||F.alt-F.gs>500);k++)ADIM(o);F.paused=true;return {...o,sn:Math.round(k*.1),evre:F.phase,agl:Math.round(F.alt-F.gs),yer:MD.yer.length,ar:MD.ar.length}}")
+            uc(a,c,i); g.wait_for_function("(MD.t=0,mdTick(.1),MD.I&&MD.yer)"); r=g.evaluate("()=>{F.paused=false;F.hold=0;const o=OLC();let k=0;for(;k<9000&&!(F.phase==='nav'||F.alt-F.gs>500);k++)ADIM(o);F.paused=true;return {...o,sn:Math.round(k*.1),evre:F.phase,agl:Math.round(F.alt-F.gs),yer:MD.yer.length,ar:MD.ar.length}}")
             de(a+' '+i+' kalkti',r['agl']>=250 and r['sn']<620 and r['bek']<60,r); de('  pist tek ucakta, carpisma yok',r['pist']==0 and r['carp']==0 and r['park2']==0,r.get('son') or r.get('ikili') or ''); de('  onunde ucak kalkti',r['kalkan']>=1 and r['yer']>=4)
     elif mod=='inis':
         for a,c,i in [('ESB','IST','dargovde'),('AMS','FRA','genisgovde'),('IST','AYT','isjeti'),('IST','ADB','turboprop')]:

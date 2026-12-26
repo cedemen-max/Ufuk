@@ -127,7 +127,7 @@ function gMFD(x,W,H,d){ gND(x,W,H,d); }
 function kKadran(x,W,o){ const c=W/2, R=W*.47; x.clearRect(0,0,W,W); let g=x.createRadialGradient(c,c*.8,R*.2,c,c,R); g.addColorStop(0,'#5c656d'); g.addColorStop(1,'#1a1e22'); x.fillStyle=g; x.beginPath(); x.arc(c,c,R,0,7); x.fill(); x.fillStyle='#0b0d10'; x.beginPath(); x.arc(c,c,R*.88,0,7); x.fill(); return {c,R:R*.86}; }
 function kIbre(x,c,ang,L,w,renk='#f4f4f2'){ x.save(); x.translate(c,c); x.rotate(ang); x.fillStyle=renk; x.beginPath(); x.moveTo(-w,L*.18); x.lineTo(-w*.5,-L); x.lineTo(w*.5,-L); x.lineTo(w,L*.18); x.closePath(); x.fill(); x.restore(); x.fillStyle='#2b3036'; x.beginPath(); x.arc(c,c,w*1.6,0,7); x.fill(); }
 function kOlcek(x,c,R,a0,a1,mn,mx,adim,etk,lab,bant){ const A=v=>(a0+(v-mn)/(mx-mn)*(a1-a0))*D2R; if (bant) for (const [v0,v1,r] of bant) { x.strokeStyle=r; x.lineWidth=R*.08; x.beginPath(); x.arc(c,c,R*.9,A(v0)-Math.PI/2,A(v1)-Math.PI/2); x.stroke(); }
-  x.strokeStyle='#f2f2ee'; for (let v=mn,i=0;v<=mx+1e-6;v+=adim,i++) { const t=A(v), m=i%etk===0; x.lineWidth=m?R*.035:R*.018; x.beginPath(); x.moveTo(c+Math.sin(t)*R,c-Math.cos(t)*R); x.lineTo(c+Math.sin(t)*R*(m?.82:.9),c-Math.cos(t)*R*(m?.82:.9)); x.stroke(); if (m&&lab) kYaz(x,lab(v),c+Math.sin(t)*R*.66,c-Math.cos(t)*R*.66,R*.17,'#f2f2ee','center',600); } return A; }
+  x.strokeStyle='#f2f2ee'; for (let v=mn,i=0;v<=mx+1e-6;v+=adim,i++) { const t=A(v), m=i%etk===0; x.lineWidth=m?R*.035:R*.018; x.beginPath(); x.moveTo(c+Math.sin(t)*R,c-Math.cos(t)*R); x.lineTo(c+Math.sin(t)*R*(m?.82:.9),c-Math.cos(t)*R*(m?.82:.9)); x.stroke(); if (m&&lab) kYaz(x,lab(+v.toFixed(3)),c+Math.sin(t)*R*.66,c-Math.cos(t)*R*.66,R*.17,'#f2f2ee','center',600); } return A; }
 function gASI(x,W,H,d){ const {c,R}=kKadran(x,W), mx=Math.ceil(d.max*1.15/50)*50, A=kOlcek(x,c,R,20,340,0,mx,mx/40,5,v=>String(Math.round(v)),[[d.vr*.7,d.vr*1.3,'#e8e8e8'],[d.vr*.8,d.max*.85,'#2fb24c'],[d.max*.85,d.max,'#f2c230']]); kYaz(x,d.kt?'KNOTS':'KM/S',c,c+R*.35,R*.14,'#bbb'); kIbre(x,c,A(clamp(d.spd,0,mx)),R*.85,R*.05); }
 function gALT(x,W,H,d){ const {c,R}=kKadran(x,W), A=kOlcek(x,c,R,0,360,0,10,.2,5,v=>v<10?String(v):''); const bir=d.kt?1000:100, v=d.alt; x.fillStyle='#000'; x.fillRect(c-R*.42,c+R*.18,R*.84,R*.26); kYaz(x,String(Math.round(v)).padStart(5,' '),c,c+R*.31,R*.22,'#fff','center',700); kYaz(x,d.kt?'FT':'M',c,c-R*.35,R*.14,'#bbb'); kIbre(x,c,A((v/bir)%10*1),R*.55,R*.07); kIbre(x,c,A(v/(bir/10)%10),R*.85,R*.04); }
 function gVSI(x,W,H,d){ const {c,R}=kKadran(x,W), m=d.kt?2000:10, A=kOlcek(x,c,R,-170,-10,-m,m,m/10,5,v=>String(Math.abs(d.kt?v/1000:v))); kOlcek(x,c,R,-170,-10,-m,m,m/10,5,null); kYaz(x,d.kt?'×1000 FPM':'M/S',c+R*.3,c,R*.13,'#bbb'); kIbre(x,c,A(clamp(d.vs,-m,m))+Math.PI/2+Math.PI/2+Math.PI,R*.85,R*.05); }
@@ -300,7 +300,7 @@ function kDon(n,R,g,off){   // düğümü kendi dönme noktası çevresinde dön
 function kModelTick(dt){
   const K=KOK, m=K.m; if (!m) return; const on=(view.mode===1||view.mode===5)&&K.mid===F.P.id&&K.mhazir; m.show=on; kGolge(on); if (!on) { kCamTick(false); return; }
   const x=F.ax, o=F.pos; m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1); kCamTick(true);
-  m._sh.setUniform('u_g',smooth(.3,.8,NIGHT.d)); const M=KMETA[K.mid], D=M.dugum||{}, lx=K.lx||0, ly=K.ly||0, th=F.thrShow||0, I3=C.Matrix3.IDENTITY;
+  m._sh.setUniform('u_g',smooth(.3,.8,NIGHT.d)); { const a=F.ok?.34:.1; if (m._a!==a) { m._a=a; m._sh.setUniform('u_a',a); } } const M=KMETA[K.mid], D=M.dugum||{}, lx=K.lx||0, ly=K.ly||0, th=F.thrShow||0, I3=C.Matrix3.IDENTITY;
   for (const k in D) { const n=m.getNode(k); if (!n) continue; const g=D[k].gltf, t=D[k].tip;
     if (t==='lovye') kDon(n,C.Matrix3.fromRotationZ(lx*.6),g,[0,0,-ly*.05]);
     else if (t==='kolon') kDon(n,I3,g,[0,0,-ly*.05]);
@@ -308,6 +308,7 @@ function kModelTick(dt){
     else if (t==='gaz') kDon(n,C.Matrix3.fromRotationX(-.4+th*.9),g);
     else if (t==='kollektif') kDon(n,C.Matrix3.fromRotationX(-(.1+th*.35)),g);
     else if (t==='itcek') kDon(n,I3,g,[0,Math.sin(.1)*(-th*.045),-Math.cos(.1)*(-th*.045)]);
+    else if (t==='okul') okDugum(k,g,n,dt);
     else if (t==='tekerKol') { const d=F.tk?F.gc:1; K.tkA=(K.tkA??0)+((d?0:Math.PI)-(K.tkA??0))*(1-Math.exp(-dt*9)); kDon(n,C.Matrix3.fromRotationX(K.tkA),g); }
   }
 }
@@ -485,7 +486,7 @@ function kTick(dt,Rv,Uv,Fv,pos,genis){
   // ışık: gece karanlık, göstergeler parlak kalır
   const L=Math.round(clamp(.05+NIGHT.d*.62,0,.7)*20)/20; if (L!==K.isik) { K.isik=L; K.el.style.setProperty('--kk',L); K.el.classList.toggle('gece',NIGHT.d>.5); }
   // kumandalar
-  const ix=F.auto?clamp(F.roll/(F.P.bank*D2R),-1,1)*.6:clamp(input.x+input.kx+(input.tx||0),-1,1), iy=F.auto?clamp((F.gam-(K.gam0||0))*6,-1,1)*.4:clamp(input.y+input.ky+(input.ty||0),-1,1); K.gam0=F.gam;
+  KOK.kR={pos,F:Fv,R:Rv,U:Uv,D}; const ix=F.ok?F.ok.x:F.auto?clamp(F.roll/(F.P.bank*D2R),-1,1)*.6:clamp(input.x+input.kx+(input.tx||0),-1,1), iy=F.ok?F.ok.y:F.auto?clamp((F.gam-(K.gam0||0))*6,-1,1)*.4:clamp(input.y+input.ky+(input.ty||0),-1,1); K.gam0=F.gam;
   K.lx=(K.lx||0)+(ix-(K.lx||0))*(1-Math.exp(-dt*8)); K.ly=(K.ly||0)+(iy-(K.ly||0))*(1-Math.exp(-dt*8));
   if (K.lov) { if (K.lovI) { kGrupR(K.lovI,kRotZ(-K.lx*.6)); K.lov.o=[K.lov.o[0],K.lov.o[1],K.lov.oz||(K.lov.oz=K.lov.o[2])]; K.lov.o[2]=K.lov.oz-K.ly*.05; kGrupR(K.lov,[[1,0,0],[0,1,0],[0,0,1]]); } else kGrupR(K.lov,kMM(kRotZ(-K.lx*.35),kRotX(-K.ly*.3))); }
   if (K.gaz) { const th=F.thrShow||0; for (const g of K.gaz) { if (K.gazGA) { g.o2=g.o2||g.o.slice(); g.o=[g.o2[0],g.o2[1],g.o2[2]-.05+th*.05]; kGrupR(g,[[1,0,0],[0,1,0],[0,0,1]]); } else if (K.gazHeli) kGrupR(g,kRotX(-.1-th*.35)); else kGrupR(g,kRotX(-.4+th*.9)); } }
@@ -493,7 +494,7 @@ function kTick(dt,Rv,Uv,Fv,pos,genis){
   if (K.ipi) { K.ipa=(K.ipa||0)+((clamp(-(F.trn||0)*3+(F.auto?0:(input.x+input.kx+(input.tx||0))*.25),-.9,.9))-(K.ipa||0))*(1-Math.exp(-dt*3)); kGrupR(K.ipi,kMM(kRotY(K.ipa+Math.sin(performance.now()/90)*.04*clamp(F.v/30,0,1)),kRotX(.25))); }
   kModelTick(dt); kLambaTick(Rv,Uv,Fv,pos); kIsikBoya();
   // göstergeler: sırayla, kendi hızlarında
-  const now=performance.now()/1000, L2=K.ins.length; let n=0, d=null; for (let j=0;j<L2&&n<3;j++) { const i=(K.i+j)%L2, g=K.ins[i]; if (now-g.t>=1/g.hz) { d=d||kVeri(); g.t=now; n++; K.i=i+1; g.ciz(g.x,g.c.width,g.c.height,d); } }
+  const now=performance.now()/1000, L2=K.ins.length, i0=K.i||0; let n=0, d=null; for (let j=0;j<L2&&n<3;j++) { const i=(i0+j)%L2, g=K.ins[i]; if (now-g.t>=1/g.hz) { d=d||kVeri(); g.t=now; n++; K.i=i+1; g.ciz(g.x,g.c.width,g.c.height,d); } }
 }
 /* sarsıntı: yerde tekerlek, iniş darbesi */
 function kTitre(dt){ const K=KOK, a=(F.ground&&!F.paused&&F.v>1?.0022*clamp(F.v/60,0,1):0)+(K.js||0); K.js=(K.js||0)*Math.exp(-dt*4); const r=()=>(Math.random()*2-1)*a; K.jt[0]+=(r()-K.jt[0])*.5; K.jt[1]+=(r()-K.jt[1])*.5; return K.jt; }

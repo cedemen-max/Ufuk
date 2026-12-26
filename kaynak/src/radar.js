@@ -52,7 +52,7 @@ function gRadar(x,W,H,d){
 }
 function rdrAlt(x,W,H,n,px){ const y=rdrYas(); kYaz(x,y===null?'RDR --':'RDR '+y+' DK',W*.04,H*.965,px,y===null?'#8a97a3':KY,'left',600); const V=rdrTrfVar(), o=RDR.no; kYaz(x,o&&!n?'OYUN '+o:V?'TRF '+n+(o?'+'+o:''):'TRF --',W*.96,H*.965,px,o&&!n?'#74d69a':V?'#dff4ff':'#8a97a3','right',600); }
 /* harita ekranı olmayan kokpitlere takılan ekranın yeri; at: yerini aldığı telsizler */
-const REKRAN={ supersonik:{o:[.139,-.228,.552],a:[1,0,0],b:[0,-.9928,-.1197],w:.143,h:.165}, egitim:{o:[.149,-.243,.574],a:[1,0,0],b:[0,-.995,-.0998],w:.13,h:.118,at:1}, deniz:{o:[.279,-.243,.574],a:[1,0,0],b:[0,-.995,-.0998],w:.13,h:.118,at:1}, planor:{o:[-.055,-.282,.478],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09}, akrobasi:{o:[-.055,-.272,.482],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09} };
+const REKRAN={ supersonik:{o:[.139,-.228,.552],a:[1,0,0],b:[0,-.9928,-.1197],w:.143,h:.165}, deniz:{o:[.279,-.243,.574],a:[1,0,0],b:[0,-.995,-.0998],w:.13,h:.118,at:1}, planor:{o:[-.055,-.282,.478],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09}, akrobasi:{o:[-.055,-.272,.482],a:[1,0,0],b:[0,-.9888,-.1494],w:.11,h:.09} };
 /* ---------- kabin ekranları: canlı uçuş haritası ----------
    Tek tuval bütün koltuk ekranlarına dağıtılır (araclar/kabin/ekran_isaret.py). Kuzey yukarıdadır, uçak ortadadır. */
 const KBE={c:null,x:null,t:-1e9,m:null};

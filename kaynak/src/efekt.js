@@ -72,6 +72,7 @@ function kanatTick(dt){
     k.ai=yum(k.ai,F.ground?-x*.5:clamp(-dr*6-x*.45,-1,1),7);   // + sola yatış
     k.el=yum(k.el,F.ground?(F.rot?.75:F.landed?0:y*.6):clamp(dp*9+y*.4+(F.flare?.25:0)-k.fl*.08,-1,1),6);   // + burun yukarı
     k.ru=yum(k.ru,F.ground?clamp(dh*2.2,-1,1):clamp(dr*1.2,-.35,.35),5);   // + sağa
+    if (F.ok) { k.fl=F.ok.fl/3; k.sp=0; k.ai=yum(k.ai,-F.ok.x,1); k.el=yum(k.el,F.ok.y,1); k.ru=yum(k.ru,F.ok.ped,1); }
   }
   const b=m._boya; b.setUniform('u_h',new C.Cartesian4(k.fl,k.sl,k.el,k.ru)); b.setUniform('u_j',new C.Cartesian4(k.ai,k.sp,clamp((Math.abs(k.ai)-.25)*Math.sign(k.ai)*.8*(Math.abs(k.ai)>.25?1:0),-.6,.6),F.tk?1-smooth(0,.24,F.gp):0));   // son: teker kapakları, 1 kapalı
 }
