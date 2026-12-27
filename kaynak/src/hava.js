@@ -5,7 +5,7 @@ const HV={d:null,F:null,x:0,y:0,la:0,lo:0,t:0,faz:0,sim:0,sil:4,gok:0,isik:1,ic:
 /* b bulut payı, y yağmur, k kar, s sis yoğunluğu (1/m), u sisin üst sınırı, f fırtına, r sarsıntı, tb bulut tabanı (yerden), kal kalınlığı */
 const HV_AC={b:0,y:0,k:0,s:0,u:300,f:0,r:0,tb:1500,kal:500}, HV_TIP={ bulutlu:{b:.55,r:.2,tb:1500,kal:600}, yagmur:{b:.95,y:.7,s:1/7000,u:1200,r:.4,tb:1100,kal:900}, kar:{b:.9,k:.75,s:1/2600,u:1100,r:.25,tb:1000,kal:700}, sis:{b:.35,s:1/420,u:230,tb:1700,kal:400}, firtina:{b:1,y:1,s:1/4200,u:1000,f:1,r:1,tb:900,kal:2200} };
 const HV_AD={bulutlu:'bulutlu',yagmur:'yağmurlu',kar:'karlı',sis:'sisli',firtina:'fırtınalı',acik:'açık'};
-const hvAcik=()=>!!F&&!F.uzay&&live!==false&&opt.hava!=='0'&&!(opt.hava==='gercek'&&window.LOCAL_TILES);
+const hvAcik=()=>!!F&&(!F.uzay||!!F.kule)&&live!==false&&opt.hava!=='0'&&!(opt.hava==='gercek'&&window.LOCAL_TILES);
 /* --- gerçek hava --- */
 function hvCevir(c){   // Open-Meteo'nun anlık değerleri -> görünüm
   const w=c.weather_code, V=c.visibility??3e4, lo=(c.cloud_cover_low??c.cloud_cover??0)/100, mi=(c.cloud_cover_mid??0)/100, hi=(c.cloud_cover_high??0)/100, yg=(c.rain||0)+(c.showers||0), sis=w===45||w===48, kar=w>=71&&w<=77||w===85||w===86, f=w>=95, yagar=yg>0||w>=51&&w<=67||w>=80&&w<=82||f;
@@ -24,7 +24,7 @@ async function hvVeri(){
   catch { HV.hata=1; if (ilk&&F===me) setTimeout(()=>{ if (F===me&&HV.hata&&opt.hava==='gercek') toast(hvYazi(),4500); },4200); HV.soy=me; hvNot(); } HV.yuk=0;
 }
 function hvYazi(){ const h=HV.ver&&HV.ver.h; if (!h) return HV.hata?'Hava verisi alınamadı, gökyüzü açık':'Hava verisi bekleniyor'; const kt=opt.unit==='kt'; return `Burada hava şu an ${HV_AD[h.ad]}, ${Math.round(h.isi)}°, rüzgâr ${n0(kt?h.ruz/1.852:h.ruz)} ${kt?'knot':'km/sa'}`; }
-function hvNot(){ const e=$('havaNot'); if (e) e.textContent=opt.hava==='gercek'&&F&&!F.uzay?hvYazi()+'.':''; }
+function hvNot(){ const e=$('havaNot'); if (e) e.textContent=opt.hava==='gercek'&&F&&(!F.uzay||F.kule)?hvYazi()+'.':''; }
 /* --- bulut deseni: kenarları birleşen gürültü, işlemcide de okunur (uçak bulutun içinde mi) --- */
 function hvDesen(){
   if (HV.n) return HV.n; const N=HV_D, o=new Uint8Array(N*N*4); let s=11; const R=()=>(s=(s*16807)%2147483647)/2147483647;

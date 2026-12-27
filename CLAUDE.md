@@ -97,7 +97,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -132,6 +132,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `rehber.js` | Pencere rehberi: geçilen yerleri üç dilde yazılı ve sesli anlatır (§7.20) |
 | `gercek.js` | Gerçek uçuşlar: şu an havadaki bir uçağın yolculuğunu devralma (§7.21) |
 | `izle.js` | Canlı izleme: devralınan uçağın gerçek manevralarını 15 saniye geriden izleme (§7.22) |
+| `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
@@ -159,7 +160,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 **Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
 
 **Görünümler:**
-- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
@@ -441,6 +442,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Yakındaki hayalet gerçek yerinde değil, oyuncunun sağ önünde çizilir (`hayTick`); aynı rotada iki uçak üst üste binerdi. Modeli `t_<id>.glb`'dir, bu yüzden 13 uçağın da hafif modeli vardır.
 - Yarış, puan, sıralama ekleme. Çok oyunculu değildir: iki oyuncu aynı anda çevrimiçi olmaz.
 
+### 7.25 Kuleden izleme ve kapıdan canlı kalkış (`kule.js`, `izle.js`)
+- **Giriş:** "Gerçek uçuşlar" ekranının "Kule ve kalkış" bölümü (`kulSekme`, `kulListe`). Tek çevre sorgusu (10 deniz mili) hem kuleyi hem rotası bilinen kalkacakları verir. `KUL_YER` yalnız yerdeki uçakları alıcıların iyi gördüğü havaalanlarıdır; Türkiye'de yerdeki uçaklar neredeyse hiç görünmüyor (İstanbul'da yalnız havadakiler).
+- **Kule:** `F.uzay` ve `F.kule` birlikte doludur; `tick()` yalnız `kulTick`'i çağırır, uçuş kodu çalışmaz. `F.uzay`'a bakan yeni kod yazarsan kuleyi de düşün. Kamera kuleden (82 m), pist kenarından ya da uçağın yanından bakar; sürükleme `kulSur`, dokunup seçme `kulDokun`, kart `#kulK`.
+- **Hareket:** uçaklar 26 sn geriden, bildirdikleri noktalardan geçen eğride yürür (`kulNokta`, `kulYer`, `kulYurut`); nokta eklenince sıçramaz, fark yavaşça kapanır (`kulKay`, `kulKapa`). Yerde burun yönü `true_heading`'dir (`kulYon`), `track` yanlıştır; geri itilirken yol burnun tersidir (`kulGeri`). Koşudaki uçak daha pistteyken "havada" bildirir, `kulKosu` düzeltir.
+- **Sorgu hakkı:** kulede 15 sn'de bir, hak azaldıkça 20 ve 30 sn; günlük 60 ya da saatlik 25 kalınca durur, 20 dakikada bir "Hâlâ kulede misin?" sorulur, sayfa gizliyken istek gitmez. Bu sınırları gevşetme.
+- **Çizim:** `t_<id>.glb` modelleri, tekerleri kodla çizilir ve `u_tk` ile gizlenir (`mdTekYap`). En çok 14, 24 ya da 40 uçak. Adı yazmayan park etmiş uçaklar oyunun süsüdür (`meydan.js`); gerçeğin yerine konmaz, gerçek gelince `mdBosalt` ile kalkar. Havayolu boyası ve logosu koyma.
+- **Canlı kalkış (`kkBasla`, `gzKalkis`, `GZ.kk`):** uçuş kapıda ya da takside başlar (`startFlight(...,{yer,ger})`), uçak 14 sn geriden gerçeğinin yolunda taksi yapar, koşar, havalanır; 130 m'de `gzStep` sürdürür. Sorgu kapıda beklerken 28, takside 9, koşuda 5 sn'dir; aynı yanıt çevredeki gerçek uçakları da gösterir (`kulUcus`). Sinyal kesilince, hak azalınca ya da "Taksiyi atla" denince `kkBirak` ile otopilot yapar.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -485,6 +494,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t128.py akis\|bak [uçak,uçak]` | Hayalet uçuş: kaydın sapması, bağlantı, çağrı kartı, yanında uçma, bozuk bağlantı; `bak` → `hy_bak.png` | akis: `sorunsuz 31` |
 | `t129.py akis\|bak` | Uçuş numarasıyla bulma: bilet numarası, numarasız uçan şirket, yerde, inmek üzere, tanınmayan; `bak` → `no_bak.png` | akis: `sorunsuz 17` |
 | `t130.py akis\|bak` | Gerçek uçuşta gerçek saat ve hava kutuları, ayarların geri gelmesi; `bak` → `gs_bak.png` | akis: `sorunsuz 13` |
+| `t131.py kule\|kalkis\|bak` | Kule: liste, seçme, izleme, görünümler, hak bitmesi, temizlik; kapıdan canlı kalkış: taksi, koşu, tırmanış, sinyal kesilmesi, kumandayı alma; `bak` → `ku_bak.png` | kule: `sorunsuz 19`, kalkis: `sorunsuz 15` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

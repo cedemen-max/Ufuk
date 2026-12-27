@@ -79,15 +79,16 @@ function gerBasla(q){
   const a=q.a, s=gerSimdi(a), P=q.P, o=q.o===undefined?GER.onb.get(GER.yer):q.o; closeSheets(); sel.from=q.A; sel.to=q.B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste();
   /* listedeki öbür uçaklar da gerçek: radar yeni bir istek yapmadan onları gösterir */
   if (!o) { RDR.trf=null; RDR.tl=0; } else { RDR.trf=o.T.filter(x=>x.id!==a.id); RDR.tl=o.t; RDR.thata=0; }
-  return startFlight(q.A,q.B,P,'hava',{canli:a,lat:s.lat,lon:s.lon,hdg:course(s,q.B),alt:s.h,gs:0,v:a.v,thr:.6,total:q.D,ger:{id:a.id,ad:a.ad,h:Math.abs(a.vs)<3||a.vs<0?a.h:0}}).then(()=>{ if (F&&F.ger&&F.ger.id===a.id) { RDR.f=F; if (o) RDR.tt=o.t; gzBaslat({t:a.t,lat:a.lat,lon:a.lon,h:a.h,v:a.v,y:a.y,vs:a.vs}); } });
+  return startFlight(q.A,q.B,P,'hava',{canli:a,lat:s.lat,lon:s.lon,hdg:course(s,q.B),alt:s.h,gs:0,v:a.v,thr:.6,total:q.D,ger:{id:a.id,ad:a.ad,h:Math.abs(a.vs)<3||a.vs<0?a.h:0}}).then(()=>{ if (F&&F.ger&&F.ger.id===a.id) { RDR.f=F; if (o) RDR.tt=o.t; gzBaslat({t:a.t,lat:a.lat,lon:a.lon,h:a.h,v:a.v,y:a.y,vs:a.vs}); if (q.N) GZ.N=q.N; } });
 }
 /* yükleme sürerken gerçek uçak ilerledi: başlangıç o anki yeridir */
 function gerYer(dv,P){ const s=gerSimdi(dv.canli); return {...dv,lat:s.lat,lon:s.lon,alt:Math.min(s.h,P.ceil),hdg:dv.canli.y,v:Math.min(dv.v,P.cruise)}; }
 function gerOlaylar(){
   $('ksFi').hidden=!ARA;
   if (window.LOCAL_TILES) $('bGercek').hidden=true;
-  $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); gerListe(); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b||b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
+  $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); kulSekme(KUL.mod); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; if (KUL.mod==='kule') { if (b.dataset.y===KUL.yer) return; KUL.yer=b.dataset.y; const x=$('gercekY').scrollLeft; kulListe(); $('gercekY').scrollLeft=x; return; } if (b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
   for (const k of ['gerS','gerH']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
   $('gercekF').onsubmit=e=>{ e.preventDefault(); gerAra(); };
-  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.t) { GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) gerBasla(q); };
+  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
+  kulOlaylar();
 }

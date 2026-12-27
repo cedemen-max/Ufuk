@@ -45,7 +45,7 @@ function mdTeker(g,x,y,z,r,w){ const b=g.p.length/3, N=10; for (const k of [-1,1
 const mdRenk=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* iniş takımı: hafif trafik modellerinde yoktur. Yerler ucak_meta.json'dan (tz, tx, ground) */
 function mdTakim(id){ const M=UCAK[id], g=mdGeo(), b=M.ground, kuc=M.len<10, r=kuc?.2:M.len<25?.38:M.len<45?.55:.66, tx=M.tx||1.3, tz=M.tx?M.tz:-.5, on=kuc?1.7:M.len*(M.len>50?.41:.36), ust=M.tku??-.4;
-  const ayak=(x,z,n,s)=>{ mdKutu(g,[x,(ust-b+r)/2,z],[r*.42,ust+b-r+.2,r*.42],3); for (let i=0;i<n;i++) for (const k of [-1,1]) mdTeker(g,x+k*r*s,-b+r,z+(i-(n-1)/2)*r*2.3,r,r*.7); }; const n=M.len>70?3:M.len>50?2:1; ayak(tx,tz,n,.62); ayak(-tx,tz,n,.62); ayak(0,on,1,.5); return g; }
+  const ayak=(x,z,n,s)=>{ mdKutu(g,[x,(ust-b+r)/2,z],[r*.42,ust+b-r+.2,r*.42],3); for (let i=0;i<n;i++) for (const k of [-1,1]) mdTeker(g,x+k*r*s,-b+r,z+(i-(n-1)/2)*r*2.3,r,r*.7); }; const n=M.len>70?3:M.len>50?2:1; ayak(tx,tz,n,.62); ayak(-tx,tz,n,.62); ayak(0,on,1,.5); for (let i=1;i<g.t.length;i+=2) g.t[i]=5e3; return g; }   // t.y=5000: u_tk 0 iken çizilmez
 async function mdUcak(id){                           // t_<id>.glb'yi diziye aç
   if (MD.geo[id]) return MD.geo[id]; const a=await (TRF.glb[id]||(TRF.glb[id]=fetch('u/t_'+id+'.glb').then(r=>{ if (!r.ok) throw new Error('trafik '+r.status); return r.arrayBuffer(); }).then(a=>new Uint8Array(a)).catch(e=>{ setTimeout(()=>delete TRF.glb[id],3e4); throw e; })));
   const v=new DataView(a.buffer,a.byteOffset), n=v.getUint32(12,true), J=JSON.parse(new TextDecoder().decode(a.subarray(20,20+n))), al=i=>{ const q=J.accessors[i]; return [a.byteOffset+28+n+J.bufferViews[q.bufferView].byteOffset,q.count]; }, [o0,c]=al(0), [o1]=al(1), [o2]=al(2), [o3,ci]=al(3), M=UCAK[id], B=a.buffer.slice(0);
@@ -73,7 +73,7 @@ const MD_FS=`void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m)
   if(z==1.&&abs(v_t.y)<.17&&abs(v_t.x)<v_l){ float w=fwidth(v_t.x)/.53, o=smoothstep(.5,.5+w+.02,abs(fract(v_t.x/.53)-.5)*2.); o=mix(o,.5,smoothstep(.4,1.2,w)); c=mix(c,vec3(.06,.07,.09),o*.85); m.emissive=vec3(1.,.78,.5)*o*u_g*.55; }
   if(z==21.) m.emissive=c*(.3+u_g); m.diffuse=c; }`;
 let mdSay=0; async function mdModel(L,O,I,boy){
-  const V=C.UniformType, sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_g:{type:V.FLOAT,value:NIGHT.d}},varyings:{v_z:C.VaryingType.VEC4,v_t:C.VaryingType.VEC2,v_l:C.VaryingType.FLOAT},vertexShaderText:`void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vec4(vsInput.attributes.zone); v_t=vsInput.attributes.texCoord_0; v_l=${(boy||13).toFixed(1)}; }`,fragmentShaderText:MD_FS});
+  const V=C.UniformType, sh=new C.CustomShader({lightingModel:C.LightingModel.PBR,uniforms:{u_g:{type:V.FLOAT,value:NIGHT.d},u_tk:{type:V.FLOAT,value:1}},varyings:{v_z:C.VaryingType.VEC4,v_t:C.VaryingType.VEC2,v_l:C.VaryingType.FLOAT},vertexShaderText:`void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput){ v_z=vec4(vsInput.attributes.zone); v_t=vsInput.attributes.texCoord_0; v_l=${(boy||13).toFixed(1)}; if(v_t.y>4e3&&u_tk<.5) vsOutput.positionMC=vec3(0.); }`,fragmentShaderText:MD_FS});
   const m=await C.Model.fromGltfAsync({url:mdGlb(L,O),basePath:'meydan/'+(++mdSay)+'/',customShader:sh,allowPicking:false,incrementallyLoadTextures:false,backFaceCulling:false,shadows:C.ShadowMode.DISABLED,imageBasedLighting:isikKur(),environmentMapOptions:CEVRESIZ}); if (I) m.modelMatrix=mdMat(I,[O.x,O.y],O.h,0,0); return {m,sh};
 }
 /* yumuşak gölgeler: her uçağın üstten izi bir kez tek atlasa (4×2 göz) çizilip bulanıklaştırılır */
@@ -92,13 +92,13 @@ async function mdGolge(L,O,I){
 const mdMat=(I,p,h,hdg,pit)=>{ const g=frM(I.a,p), x=axes(g.lat,g.lon,hdg,pit,0), o=v3(g,visAlt(h)+hOff(g)); return new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1); };
 function mdH(I,p){ const g=frM(I.a,p), q=ELEV.on?flatAt(g,0,true):0; if (q!==undefined) return q; const h=scene.globe.getHeight(C.Cartographic.fromRadians(g.lon,g.lat)); return h!==undefined&&Math.abs(h-hAt(I,g))<6?h:hAt(I,g); }
 /* ---- kurma ve silme ---- */
-const mdAcik=()=>!!F&&!F.uzay&&opt.yer!=='0'&&!window.LOCAL_TILES&&!isG();
+const mdAcik=()=>!!F&&(!F.uzay||!!F.kule)&&opt.yer!=='0'&&!window.LOCAL_TILES&&!isG();
 function mdKaldir(q){ for (const k of ['m','g']) if (q&&q[k]) { scene.primitives.remove(q[k].m); q[k]=null; } }
 function mdSil(){ MD.tur++; for (const q of MD.kum) mdKaldir(q); for (const q of MD.uc) mdKaldir(q); for (const q of MD.ar) mdKaldir(q); if (MD.I) for (const s of MD.I.stands) delete s.dolu; if (MD.nok) MD.nok.removeAll(); Object.assign(MD,{I:null,kum:[],ar:[],uc:[],yer:null,sonP:null,kur:0,pist:[],bek:0}); }
 const mdYolda=(P,p,s0=0,e=45,s1=1e9)=>{ if (!P) return false; for (let i=0;i<P.p.length;i+=3) if (P.s[i]>=s0&&P.s[i]<=s1&&V2.dist(P.p[i],p)<e) return true; return false; };
 function mdKur(I){
   mdSil(); MD.I=I; const tur=MD.tur, q1=opt.q==='1', enU=q1?10:DOKUNMA?34:48, P=F.ground?F.path:null, me=F.ground?toM(I.a,F):null, W2=F.P.span/2+14;
-  const Y=MD.yer=mdYerler(I,enU,p=>me&&V2.dist(p,me)<Math.max(F.P.len,F.P.span)*.5+16||mdYolda(P,p,0,W2)); for (const y of Y) if (y.st) y.st.dolu=1;
+  const Y=MD.yer=mdYerler(I,F.kule?Math.round(enU*.6):enU,F.kule?kulDolu:p=>me&&V2.dist(p,me)<Math.max(F.P.len,F.P.span)*.5+16||mdYolda(P,p,0,W2)); for (const y of Y) if (y.st) y.st.dolu=1;
   const R=mdRast('a'+I.a.code), K=new Map(); for (const y of Y) { y.renk=mdRenk(TR_RENK[R()*TR_RENK.length|0]); const k=Math.round(y.c[0]/700)+'/'+Math.round(y.c[1]/700); (K.get(k)||K.set(k,[]).get(k)).push(y); }
   MD.kum=[...K.values()].map(L=>({L,c:[L.reduce((s,y)=>s+y.c[0],0)/L.length,L.reduce((s,y)=>s+y.c[1],0)/L.length],m:null,g:null,yuk:0}));
   const yol=mdYollar(I,Y,q1?2:6); MD.ar=yol.map((y,i)=>({y,k:0,s:R()*y[0].len,v:0,ad:['bagaj','yakit','otobus','bagaj','cekici','bagaj'][i%6],dur:R()*6,m:null,g:null,yuk:0})); MD.pist=mdPistler(I); return tur;
@@ -117,13 +117,13 @@ async function mdKumeYap(q){
 }
 /* tek hareketli parça (uçak ya da araç): gövde, takım ve gölge ayrı modeldir */
 async function mdTekYap(q){
-  q.yuk=1; const tur=MD.tur; try { const O={x:0,y:0,h:0}, L=[], S=[]; for (const id of ['dargovde',q.tip]) if (id) await mdUcak(id); if (q.tip) { const M=UCAK[q.tip]; L.push({g:MD.geo[q.tip].g,x:0,y:0,h:M.ground,u:0,r:q.renk},{g:MD.geo[q.tip].tk,x:0,y:0,h:M.ground,u:0}); S.push({g:mdGolgeKare(q.tip),x:0,y:0,h:.17,u:0}); } else { L.push({g:mdArac(q.ad),x:0,y:0,h:0,u:0}); S.push({g:mdGolgeKare('arac',q.ad==='otobus'?12:10,2.4),x:0,y:0,h:.15,u:0}); }
+  q.yuk=1; const tur=MD.tur; try { const O={x:0,y:0,h:0}, L=[], S=[]; for (const id of ['dargovde',q.tip]) if (id) await mdUcak(id); if (q.gt) await mdUcak(q.gt); if (q.tip) { const M=UCAK[q.tip]; L.push({g:MD.geo[q.tip].g,x:0,y:0,h:M.ground,u:0,r:q.renk},{g:MD.geo[q.tip].tk,x:0,y:0,h:M.ground,u:0}); S.push({g:mdGolgeKare(q.gt||q.tip),x:0,y:0,h:.17,u:0}); } else { L.push({g:mdArac(q.ad),x:0,y:0,h:0,u:0}); S.push({g:mdGolgeKare('arac',q.ad==='otobus'?12:10,2.4),x:0,y:0,h:.15,u:0}); }
     const m=await mdModel(L,O), g=await mdGolge(S,O); if (tur!==MD.tur||q.bitti) return; m.m.show=g.m.show=false; q.m=m; q.g=g; for (const k of [m,g]) scene.primitives.add(k.m); ambient(m.m); } catch (e) { console.warn('meydan',e); await new Promise(r=>setTimeout(r,6000)); } finally { q.yuk=0; }
 }
 /* ---- pist sırası ----
    Oyuncunun pisti ve ondan bağımsız en yakın koşut pist işletilir. Oyuncuya her zaman yol verilir: pistteyken, son yaklaşmadayken ve yeni kalkmışken o pistte kimse kıpırdamaz. */
 function mdPistler(I){
-  if (!I.G) return []; const w=F.ground&&!F.landed&&F.rwy&&F.rwy.I===I?F.rwy:F.plan&&F.plan.r&&F.plan.I===I?F.plan:null, r0=w?w.r:I.rws[0]; if (!r0||r0.len<1100) return []; const g0=w?w.g:Math.cos(r0.hdg-RZ.y)>=0?1:-1, o=[{r:r0,g:g0,ana:1,t:0}];
+  if (!I.G||F.kule||gzKk()) return []; const w=F.ground&&!F.landed&&F.rwy&&F.rwy.I===I?F.rwy:F.plan&&F.plan.r&&F.plan.I===I?F.plan:null, r0=w?w.r:I.rws[0]; if (!r0||r0.len<1100) return []; const g0=w?w.g:Math.cos(r0.hdg-RZ.y)>=0?1:-1, o=[{r:r0,g:g0,ana:1,t:0}];
   for (const r of I.rws) if (r!==r0&&r.len>1500&&Math.abs(V2.cr(r.u,r0.u))<.05&&Math.abs(V2.cr(r0.u,V2.sub(r.A,r0.A)))>300) { o.push({r,g:V2.dot(r.u,r0.u)*g0>=0?1:-1,t:15}); break; } return o;
 }
 const mdBoyu=(w,p)=>{ const d=V2.sub(p,w.g>0?w.r.A:w.r.B); return [V2.dot(d,w.r.u)*w.g,V2.cr(w.r.u,d)]; };
@@ -180,7 +180,7 @@ function mdTaksiHiz(v){
 function mdAtla(){ if (!MD.I) return; for (const q of [...MD.uc]) if (q.w===MD.pist[0]&&(q.oncul||mdPistte(q.w,q)||q.d==='yak')) mdCikar(q); if (MD.pist[0]) MD.pist[0].t=60; }
 /* canlı taksi: gerçek uçağın geçtiği yerde duran oyun uçağı kaldırılır */
 function mdBosalt(N){
-  const I=MD.I; if (!I||!MD.kum) return; const T=N.slice(-6).map(p=>toM(I.a,p)), P=T.flatMap((p,i)=>i?[0,.25,.5,.75].map(f=>V2.add(T[i-1],V2.sub(p,T[i-1]),f)).concat([p]):[p]), yak=(c,tip)=>P.some(p=>V2.dist(p,c)<(UCAK[tip].span+F.P.span)/2*.85);
+  const I=MD.I; if (!I||!MD.kum) return; const G=(Array.isArray(N[0])?N:[[N,F.P.span]]).map(([N,s])=>{ const T=N.slice(-6).map(p=>toM(I.a,p)); return [T.flatMap((p,i)=>i?[0,.25,.5,.75].map(f=>V2.add(T[i-1],V2.sub(p,T[i-1]),f)).concat([p]):[p]),s]; }), yak=(c,tip)=>G.some(([P,s])=>P.some(p=>V2.dist(p,c)<(UCAK[tip].span+s)/2*.85));   // N: noktalar ya da kule için [[noktalar, kanat açıklığı], ...]
   for (const q of MD.kum) { const L=q.L.filter(y=>!yak(y.c,y.tip)); if (L.length===q.L.length||q.yuk) continue; for (const y of q.L) if (!L.includes(y)&&y.st) delete y.st.dolu; q.L=L; mdKaldir(q); q.dh=0; }
   MD.yer=MD.yer.filter(y=>MD.kum.some(q=>q.L.includes(y))); MD.kum=MD.kum.filter(q=>q.L.length); for (const q of [...MD.uc]) if (q.h<5&&q.p&&yak(q.p,q.tip)) mdCikar(q);
 }

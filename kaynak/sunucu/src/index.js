@@ -6,7 +6,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const SITE = ['https://cedemen-max.github.io'], ARALIK = 1700, SAKLA = 2500, BEKLE = 4, GUN = 950, SAAT = 285;
-const ALAN = ['hex', 'flight', 'r', 't', 'alt_baro', 'alt_geom', 'gs', 'track', 'baro_rate', 'lat', 'lon', 'seen_pos', 'nav_qnh'];
+const ALAN = ['hex', 'flight', 'r', 't', 'alt_baro', 'alt_geom', 'gs', 'track', 'true_heading', 'baro_rate', 'lat', 'lon', 'seen_pos', 'nav_qnh'];
 
 /* oyunun yolu → adsb.lol yolu; tanınmayan yol null */
 export function cevir(yol) {

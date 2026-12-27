@@ -45,7 +45,7 @@ function trTick(dt){
   if (!V&&!RDR.oyun.length) { if (TRF.n) trGizle(); return; } if (F.paused&&TRF.n&&TRF.son===G) return; if (!TRF.lab) trKur();
   const q1=opt.q==='1', enM=q1?4:8, cam=scene.camera, cp=cam.positionWC, H=scene.canvas.clientHeight||400, pk=2*Math.tan(cam.frustum.fovy/2)/H; if (TRF.son!==G||TRF.sonO!==RDR.oyun) { TRF.son=G; trVeri(t); }
   const k=Math.exp(-dt/6), sn=t-TRF.t1>1000; if (sn) TRF.t1=t; const L=[];
-  for (const e of TRF.u.values()) { e.dx*=k; e.dy*=k; e.dh*=k; trYer(e,t); const d=dist(F,e); if (e.a.oyun) { if (sn) { Object.assign(e.a,{lat:e.lat,lon:e.lon,t}); e.dx=e.dy=0; if (e.g!==null&&e.a.h<e.g+350) e.a.h+=60*Math.min(1,(e.g+350-e.a.h)/60); } } if (d>TR_UZ||e.h<30) continue;
+  for (const e of TRF.u.values()) { if (KUL.I&&kulCizer(e.a.id)) continue; e.dx*=k; e.dy*=k; e.dh*=k; trYer(e,t); const d=dist(F,e); if (e.a.oyun) { if (sn) { Object.assign(e.a,{lat:e.lat,lon:e.lon,t}); e.dx=e.dy=0; if (e.g!==null&&e.a.h<e.g+350) e.a.h+=60*Math.min(1,(e.g+350-e.a.h)/60); } } if (d>TR_UZ||e.h<30) continue;
     if (sn||e.g===null) { e.g=0; if (!isG()&&ELEV.on&&d<4e4) { const g=scene.globe.getHeight(C.Cartographic.fromRadians(e.lon,e.lat)); if (g!==undefined) e.g=g-hOff(e); } } if (e.h<e.g+45) continue;   // inmiş ya da yere çok yakın
     /* oyuncunun uçağının içinden geçmesin: çok yakınsa üstünden ya da altından geçer */
     const f=e.h+e.ya-F.alt, ya=d<900?(1-smooth(400,900,d))*(e.h>=F.alt||F.alt-F.gs<600?Math.max(0,260-(e.h-F.alt)):-Math.max(0,260-(F.alt-e.h))):0; e.ya+=(ya-e.ya)*(1-Math.exp(-dt*1.5)); e.d=Math.hypot(d,f); L.push(e); }
