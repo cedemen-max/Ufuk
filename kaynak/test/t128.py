@@ -12,7 +12,7 @@ if __name__=='__main__':
     mod=sys.argv[1] if len(sys.argv)>1 else 'akis'
     with sync_playwright() as p:
         b,g=open_page(p,w=393,h=659,touch=True,dpr=2,init=OPT); E=g.evaluate; E("kaliteTick=()=>{}")
-        basla=lambda s:(E(s),g.wait_for_function('F&&!busy&&F.model',timeout=90000),E("F.paused=true;F.hold=0;window.KK=null;{const o=hayKirp;hayKirp=()=>{window.KK=HAY.K.slice();return o()}}"))
+        basla=lambda s:(E(s),g.wait_for_function('F&&!busy&&F.model',timeout=90000),g.wait_for_function('!F.to||info(F.to)',timeout=60000),E("F.paused=true;F.hold=0;window.KK=null;{const o=hayKirp;hayKirp=()=>{window.KK=HAY.K.slice();return o()}}"))
         if mod=='akis':
             for a,c,u,m in(('IST','ADB','dargovde','park'),('LHR','CDG','helikopter','pist'),('JFK','LHR','supersonik','hava')):
                 basla(UC%(a,c,u,m)); r=E(HIZ,40000); q=E(OLC); print('  ',a,c,u,r['ph'],round(r['t']),q,flush=True)

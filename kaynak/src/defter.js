@@ -42,7 +42,7 @@ function defTick(){
 }
 
 /* ---------- görünüm ---------- */
-const defYer=c=>{ const a=c&&byCode.get(c); return a||null; }, defSehir=a=>a?cityOf(a).split(/[,(\/]/)[0].trim():'', defTarih=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}), defUcak=id=>(PLANES.find(p=>p.id===id)||{name:''}).name;
+const defYer=c=>{ const a=c&&byCode.get(c); return a||null; }, defSehir=a=>telSehir(a), defTarih=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}), defUcak=id=>(PLANES.find(p=>p.id===id)||{name:''}).name;
 const defBas=k=>{ const T=k.tur&&TURLAR.find(t=>t.id===k.tur); if (T) return T.ad; const a=defYer(k.a), b=defYer(k.b); return `${defSehir(a)||k.a} → ${b?defSehir(b):'Havaalanı dışı'}`; };
 function defOzet(L){ const H=new Set(), U=new Set(), P=new Set(); let d=0, s=0, en=null; for (const k of L) { for (const c of [k.a,k.b]) { const a=defYer(c); if (a) { H.add(a.icao); U.add(a.cc); } } P.add(k.p); d+=k.d; s+=k.s; if (!en||k.d>en.d) en=k; } return {n:L.length,H,U,P,d,s,en}; }
 function defBoya(){ const L=defter(), o=defOzet(L), ad=kisiAd(); $('bDefter').lastElementChild.textContent=(ad?ad+', ':'')+(L.length?`${n0(L.length)} uçuş, ${o.U.size} ülke`:'uçuşların burada birikir'); }
