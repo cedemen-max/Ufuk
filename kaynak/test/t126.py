@@ -1,4 +1,4 @@
-# Gerçek uçuşu devralma. t126.py akis → "sorunsuz 27"; t126.py bak → gr_bak.png (VERI=<avioadsb yanıtı.json> ile gerçek uçaklar ve rotalar, ağ ister)
+# Gerçek uçuşu devralma. t126.py akis → "sorunsuz 29"; t126.py bak → gr_bak.png (VERI=<avioadsb yanıtı.json> ile gerçek uçaklar ve rotalar, ağ ister)
 from harness import *
 import harness
 mod=sys.argv[1] if len(sys.argv)>1 else 'akis'; ok=0; kotu=[]; hata=[]
@@ -50,5 +50,7 @@ with sync_playwright() as p:
         G['uc']=[]; E("RDR.dur=0;GER.son=UCK.av=-1e9"); g.tap('#gercekL .gy'); g.wait_for_function("/görmüyor/.test($('gercekL').textContent)"); T('bos bolge',True)
         E("GER.son=performance.now()"); g.tap('#gercekY [data-y=DXB]'); g.wait_for_timeout(1500); T('hizli istek bekletilir',not any('/25.2' in x for x in G['istek'])); g.keyboard.press('Escape'); g.wait_for_timeout(200); T('Esc kapatir',E("$('gercekS').hidden"))
         g.set_viewport_size({'width':734,'height':343}); g.wait_for_timeout(300); T('yan ekranda tuslar cakismaz',E("""()=>{ const A=[...document.querySelectorAll('.at3 .at,#home header .ic,#hLogo svg')].filter(e=>e.getBoundingClientRect().width).map(e=>e.getBoundingClientRect()); return A.every((a,i)=>A.every((b,j)=>j<=i||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)); }"""))
+        r=E("()=>{ const L=byCode.get('LHR'), k=(la,lo,h,v,y)=>gzSure({lat:la*D2R,lon:lo*D2R,v,alt:h,hdg:y*D2R},L,Math.PI*1.5)/60; return [k(51.77,-.8,2976,149.7,109),k(51.47,-.17,1000,85,270),k(51.47,9,11000,240,270)]; }"); T('kalan sure: dolanan, duz giren, uzaktaki',10<r[0]<14 and 3<r[1]<5.5 and 46<r[2]<62,r)
+        T('sure yazisi',E("eta(3599)==='1 sa 0 dk'&&eta(600)==='10 dk'&&eta(5)==='1 dk'"))
         T('hata yok',not hata,hata); print('sorunsuz',ok,*kotu)
     b.close()

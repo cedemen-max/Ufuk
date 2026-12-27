@@ -66,6 +66,19 @@ function gzPistKur(){
   const h=e.y, k=I.rws.find(r=>Math.abs(Math.sin(r.hdg-h))<.12), len=k?k.len:2500, A=toM(I.a,dest(F,h,Math.max(0,agl-F.b.ground)/.0524-300)), u=[Math.sin(h),Math.cos(h)], r=mkRunway(I.a,A,V2.add(A,u,len),k?k.id[Math.cos(k.hdg-h)>0?0:1].replace(/\D/g,''):'',45,true), y=(p,d)=>{ const q=flatAt(p,undefined,true); return q===undefined?d:q; }; r.hA=y(r.pa,k?k.hA:I.a.el||0); r.hB=y(r.pb,k?k.hB:r.hA);
   return {cr:0,al:0,I,r,g:1,hdg:r.hdg,o:A,u,len,id:r.id[0],...r.pa};
 }
+/* varışta şu an hangi yöne iniliyor: çevrede alçalan uçakların çoğunluğu; yoksa plandaki pist */
+function gzInYon(){
+  if (F.ger.pist) return F.ger.pist.hdg; const t=performance.now(), el=F.to.el||0;
+  if (!(t-(GZ.yt||-1e9)<2e4)) { GZ.yt=t; const A=(RDR.trf||[]).filter(a=>dist(a,F.to)<25e3&&a.h-el<1100&&a.vs<-1.5&&a.v>50&&a.v<100&&Math.cos(course(a,F.to)-a.y)>.8).map(a=>a.y); let en=0; for (const h of A) { const n=A.filter(q=>Math.abs(wrap(q-h))<.26).length; if (n>en) { en=n; GZ.yn=h; } } }
+  return GZ.yn??F.plan?.hdg;
+}
+/* gerçek uçağın kalan süresi (sn): piste girmek için dolanacağı yol + alçalırken yavaşlaması. Hız tablosu [kalan km, m/sn] ve 18 km'lik son düzlük, Londra, Paris ve Amsterdam'daki 25 gerçek inişten ayarlandı (ortalama yanılma 1,3 dk) */
+const GZ_HIZ=[[0,69],[9,74],[20,88],[40,118],[70,150],[120,200],[220,240]];
+function gzSure(a,to,yon,L){
+  const d=dist(a,to); if (!L) { L=d; if (yon!==undefined) { const bt=wrap(course(to,a)-yon-Math.PI), al=d*Math.cos(bt)-1500, cr=d*Math.sin(bt), duz=al>0&&Math.abs(cr)<1500+al*.12&&Math.abs(wrap(a.hdg-yon))<.87; L=duz?Math.hypot(al,cr):Math.hypot(al-18e3,cr)+18e3; } L=Math.max(L,((a.alt||0)-(to.el||0)-60)*19); }
+  const v=Math.max(a.v,L>15e4?200:25); let T=0; const son=Math.min(L,2.2e5); for (let s=0;s<son;s+=1e3) { const k=(s+500)/1e3; let i=0; while (i<GZ_HIZ.length-2&&k>GZ_HIZ[i+1][0]) i++; const [p,x]=GZ_HIZ[i], [q,y]=GZ_HIZ[i+1]; T+=Math.min(1e3,son-s)/Math.min(v,x+(y-x)*clamp((k-p)/(q-p),0,1)); }
+  return T+(L-son)*1.03/v;   // gerçek rota düz çizgiden biraz uzundur
+}
 const gerPist=a=>F.ger&&F.ger.pist&&F.ger.pist.I.a===a?F.ger.pist:null;
 function gzStep(dt){
   const P=F.P, hd=performance.now()-gzGec(), k=hd-GZ.t; if (Math.abs(k)>2e4) { if (!GZ.at) { if (k>0) GZ.don=1; gzAtla(); } } else GZ.t+=dt*1e3*(1+clamp(k/1e4,-.12,.12));   // yavaş telefonda geride kalan saat yavaşça yetişir

@@ -544,7 +544,13 @@ function camera(dt){
 }
 
 /* ---------- göstergeler ---------- */
-const eta=s=>{ if (!isFinite(s)) return ''; s=Math.max(0,s); const h=Math.floor(s/3600), m=Math.round(s%3600/60); return h?`${h} sa ${m} dk`:m<1?'1 dk':`${m} dk`; };
+const eta=s=>{ if (!isFinite(s)) return ''; s=Math.max(0,s); const t=Math.round(s/60), h=Math.floor(t/60), m=t%60; return h?`${h} sa ${m} dk`:m<1?'1 dk':`${m} dk`; };
+/* otopilotun kalan süresi: pilot() hızının aynısı (yaklaşırken yavaşlar), kalan yol boyunca toplanır */
+function kalanSure(L){
+  const P=F.P, pl=F.plan; if (F.tur&&F.auto) return L/Math.max(20,Math.min(F.tur.T.v||P.cruise,P.cruise)); if (gzAcik()) return gzSure(F,F.to,gzInYon(),F.ger.pist?L:0); if (!pl||P.heli) return L/P.cruise;
+  const V=s=>{ const h=Math.min(pl.cruise-pl.el,s*.0524); return Math.min(P.cruise,h<3e3&&P.cruise>140?135:h+pl.el<9e3?265:1e4,Math.sqrt(pl.vapp**2+.9*Math.max(0,s-pl.D*.62))); };
+  let T=0, s=0; const son=Math.min(L,4e5); for (;s<son;s+=1e3) T+=Math.min(1e3,son-s)/V(s+500); return T+(L-son)/V(1e7);
+}
 const km=d=>opt.unit==='m'?(d<10000?(d/1000).toFixed(1).replace('.',','):n0(d/1000))+' km':n0(d/1852)+' nm';
 function hud(){
   if (F.uzay) return uzHud();
@@ -552,7 +558,7 @@ function hud(){
   const m=opt.unit==='m', agl=Math.max(0,F.alt-F.gs-F.b.ground), hd=((F.hdg*R2D)%360+360)%360;
   $('iS').textContent=n0(m?F.v*3.6:F.v/KT); $('uS').textContent=m?'km/sa':'knot'; const A=F.ground?0:(agl<900?agl:F.alt); $('iA').textContent=n0(m?A:A/.3048); $('uA').textContent=(m?'m ':'ft ')+(agl<900?'yerden':'yükseklik');
   $('iH').textContent=n0(hd)+'°'; $('uH').textContent=['kuzey','kuzeydoğu','doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı'][Math.round(hd/45)%8];
-  if (F.to) { const left=F.auto&&F.left&&F.phase!=='climb'&&F.phase!=='roll'?F.left:dist(F,F.to), f=clamp(1-dist(F,F.to)/Math.max(1,F.total),0,1); $('pD').textContent=F.phase==='stop'?'İndi':F.phase==='taksi'&&F.path?`${F.next==='roll'?'Piste':'Park yerine'} ${km(Math.max(0,F.path.len-F.ps))}`:`${km(left)}, ${eta(left/(F.P.cruise*.9))}`; $('track').firstElementChild.style.width=f*100+'%'; $('track').lastElementChild.style.left=f*100+'%'; }
+  if (F.to) { const left=F.auto&&F.left&&F.phase!=='climb'&&F.phase!=='roll'?F.left:dist(F,F.to), f=clamp(1-dist(F,F.to)/Math.max(1,F.total),0,1); $('pD').textContent=F.phase==='stop'?'İndi':F.phase==='taksi'&&F.path?`${F.next==='roll'?'Piste':'Park yerine'} ${km(Math.max(0,F.path.len-F.ps))}`:`${km(left)}, ${eta(kalanSure(left))}`; $('track').firstElementChild.style.width=f*100+'%'; $('track').lastElementChild.style.left=f*100+'%'; }
   else { $('pD').textContent=km(F.dist); if (!F.tur) $('track').lastElementChild.style.left=$('track').firstElementChild.style.width=0; }
   const bw=$('bWarp').lastElementChild, e=F.eff||1; bw.textContent=F.paused?'duraklatıldı':gzAcik()?`canlı, ${gzGec()/1e3} sn`:e<F.warp?`×${e} (şimdilik)`:'×'+F.warp;
   rzHud(); const tx=F.phase==='taksi'&&F.auto, pg=!tx&&pasOlur(), bs=$('bSkip'); bs.firstChild.textContent=pg?'Pas geç':tx?'Taksiyi':'Varışa'; bs.lastChild.textContent=pg?'tekrar':'atla'; $('bSkip').hidden=!(pg||tx?pg||F.path.len-F.ps>120:F.plan&&F.auto&&!F.ground&&!acilSuz()&&F.left>F.plan.D*3.2);
