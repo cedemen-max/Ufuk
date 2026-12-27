@@ -1,5 +1,5 @@
 # Canlı havaalanı: park eden uçaklar, araçlar, kalkan ve inen uçaklar (sahte haritayla, çizim beklemeden hızlı ileri sarar).
-# t119.py kalkis|inis|akis → Beklenen: kalkis sorunsuz 12, inis sorunsuz 12, akis sorunsuz 13
+# t119.py kalkis|inis|akis → Beklenen: kalkis sorunsuz 12, inis sorunsuz 12, akis sorunsuz 14
 from harness import *
 MOCK=open('mock.js').read(); mod=sys.argv[1] if len(sys.argv)>1 else 'akis'; hata=[]; iyi=0
 SIM="""window.OLC=()=>({pist:0,carp:0,yakin:1e9,bek:0,inen:0,kalkan:0,park:0,pas:0,park2:0});
@@ -26,6 +26,7 @@ with sync_playwright() as p:
         r=g.evaluate("MD.yer.every(y=>!F.path.p.some(p=>V2.dist(p,y.c)<y.S/2+F.P.span/2))"); de('oyuncunun yolu bos',r); r=g.evaluate("MD.yer.filter(y=>y.kapi===undefined||y.kapi).length"); de('kapilarda',r>=3,r)
         a=g.evaluate("(F.paused=true,MD.uc.map(q=>q.p.join()).join())"); g.wait_for_timeout(800); de('molada durur',a==g.evaluate("MD.uc.map(q=>q.p.join()).join()"))
         r=g.evaluate("(()=>{const o=OLC();F.paused=false;const w=MD.pist[0];MD.uc.slice().forEach(q=>q.oncul||mdCikar(q));mdYeni(w,'yak','dargovde',{al:-3000,v:73});for(let k=0;k<1400;k++)ADIM(o);return [o.inen,MD.uc.map(q=>q.d).join(),MD.I.stands.filter(s=>s.dolu).length]})()"); de('ucak iner ve pistten cikar',r[0]>=1 and ('cik' in r[1] or 'park' in r[1]),r)
+        r=g.evaluate("(()=>{const I=MD.I,q=MD.kum.reduce((a,b)=>b.L.length>a.L.length?b:a),y=q.L[0],n=MD.yer.length,k=q.L.length;window.__q=k>1?q:null;mdBosalt([-60,-20,20].map(d=>frM(I.a,V2.add(y.c,[d,0]))));return [n,MD.yer.length,k,q.L.length,MD.yer.includes(y),!!q.m]})()"); g.wait_for_function("!window.__q||!__q.L.length||!!__q.m",timeout=45000); de('canli takside yoldaki duran ucak kalkar',r[1]<r[0] and r[3]<r[2] and not r[4] and not r[5],r)
         g.evaluate("skip()"); r=g.evaluate("[MD.uc.some(q=>q.w===MD.pist[0]&&(mdPistte(q.w,q)||q.oncul)),F.path.len-F.ps<40]"); de('taksiyi atla pisti bosaltir',not r[0] and r[1],r)
         r=g.evaluate("(()=>{const o=OLC();for(let k=0;k<300&&F.phase==='taksi';k++)ADIM(o);F.auto=false;F.v=0;F.thr=0;const w=MD.pist[0];MD.uc.slice().forEach(mdCikar);mdYeni(w,'yak','dargovde',{al:-2500,v:73});for(let k=0;k<700;k++){F.hold=9;ADIM(o);}return [o.pas,o.inen,F.phase]})()"); de('oyuncu pistteyken pas gecer',r[0]==1 and r[1]==0,r)
         r=g.evaluate("(()=>{const o=[],L=mdYollar({...MD.I,G:null},MD.yer,6);MD.ar=L.map(y=>({y,k:0,s:0,v:0,dur:0,ad:'bagaj',yuk:0}));for(const q of MD.ar)for(let k=0;k<600;k++){mdAracYurut(q,.2);if(MD.yer.some(y=>mdKutuda(q.p,y,-1)))o.push(1);}return [MD.ar.length,o.length]})()"); de('araclar ucaklara girmez',r[0]>0 and r[1]==0,r)

@@ -178,6 +178,12 @@ function mdTaksiHiz(v){
 }
 /* "Taksiyi atla": sıra oyuncuya geçer, pist boşalır */
 function mdAtla(){ if (!MD.I) return; for (const q of [...MD.uc]) if (q.w===MD.pist[0]&&(q.oncul||mdPistte(q.w,q)||q.d==='yak')) mdCikar(q); if (MD.pist[0]) MD.pist[0].t=60; }
+/* canlı taksi: gerçek uçağın geçtiği yerde duran oyun uçağı kaldırılır */
+function mdBosalt(N){
+  const I=MD.I; if (!I||!MD.kum) return; const T=N.slice(-6).map(p=>toM(I.a,p)), P=T.flatMap((p,i)=>i?[0,.25,.5,.75].map(f=>V2.add(T[i-1],V2.sub(p,T[i-1]),f)).concat([p]):[p]), yak=(c,tip)=>P.some(p=>V2.dist(p,c)<(UCAK[tip].span+F.P.span)/2*.85);
+  for (const q of MD.kum) { const L=q.L.filter(y=>!yak(y.c,y.tip)); if (L.length===q.L.length||q.yuk) continue; for (const y of q.L) if (!L.includes(y)&&y.st) delete y.st.dolu; q.L=L; mdKaldir(q); q.dh=0; }
+  MD.yer=MD.yer.filter(y=>MD.kum.some(q=>q.L.includes(y))); MD.kum=MD.kum.filter(q=>q.L.length); for (const q of [...MD.uc]) if (q.h<5&&q.p&&yak(q.p,q.tip)) mdCikar(q);
+}
 function mdTick(dt){
   if (!mdAcik()) { if (MD.I) mdSil(); return; }
   const agl=F.alt-F.gs; if ((MD.t-=dt)<0) { MD.t=.7; if (MD.I) { const d=dist(MD.I.a,F); if (d>13e3||agl>2600||MD.fr!==F||!shown.includes(MD.I)) mdSil(); } if (!MD.I&&agl<1900) { let en=9e3,I=null; for (const J of shown) if (J.rws.length&&J.raw&&J.raw.length) { const d=dist(J.a,F); if (d<en) { en=d; I=J; } } if (I) { mdKur(I); MD.fr=F; mdOnculYarat(); if (MD.pist.length) { for (const w of MD.pist) mdBekleyen(w); if (MD.pist[0]) MD.pist[0].t=8; } } } }
