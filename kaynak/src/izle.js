@@ -25,12 +25,14 @@ function gzEkle(p){
 /* sorgu aralığı (sn) */
 function gzAra(){
   const s=GZ.N[GZ.N.length-1], u=dist(s,F.to), el=F.to.el||0, v=Math.max(s.v,80), yak=u<6e4||s.h-el<3e3, orta=Math.abs(s.vs)>2.5||performance.now()<GZ.man||u<3e5&&s.h-el>u*.042;   // alçalmanın başlayacağı yerde de sık
-  if (araVar()) return yak?4:orta?5:9; const kal=Math.max(0,(GER.hak??100)-6), ger=Math.min(u,6e4)*1.35/v/11+clamp(u-6e4,0,14e4)/v/28+Math.max(0,u-2e5)/v/80;   // buradan inişe kadar gereken sorgu
+  /* ara sunucunun hakkı bütün oyuncuların: kalanın yarısı bu uçuşa yetmeyecekse aralıklar uzar */
+  if (araVar()) { const A=[5,9,20], ge=Math.min(u,6e4)*1.35/v/A[0]+clamp(u-6e4,0,14e4)/v/A[1]+Math.max(0,u-2e5)/v/A[2]; return clamp(A[yak?0:orta?1:2]*Math.max(1,ge/Math.max(1,UCK.gk*.5),UCK.sk<100?100/Math.max(1,UCK.sk):1),0,90); }
+  const kal=Math.max(0,(GER.hak??100)-6), ger=Math.min(u,6e4)*1.35/v/11+clamp(u-6e4,0,14e4)/v/28+Math.max(0,u-2e5)/v/80;   // buradan inişe kadar gereken sorgu
   return kal<1?1/0:(yak?11:orta?(u<2e5?22:32):80)*Math.max(1,ger/kal);
 }
 async function gzSor(){
   if (GZ.yuk||uckDur()) return null; const me=GZ, t=performance.now(); me.yuk=1; me.son=GER.son=t; let s=null, ok=false;
-  const cev=opt.trf!=='0'&&(!RDR.tl||t-RDR.tl>(araVar()?3e4:85e3)||RDR.f!==F), e=me.N[me.N.length-1], c=e?gzYer(me.N,t):F;   // arada bir çevresiyle birlikte sorulur: hava trafiği ayrıca istek harcamaz
+  const cev=opt.trf!=='0'&&(!RDR.tl||t-RDR.tl>(araVar()?6e4:85e3)||RDR.f!==F), e=me.N[me.N.length-1], c=e?gzYer(me.N,t):F;   // arada bir çevresiyle birlikte sorulur: hava trafiği ayrıca istek harcamaz
   try { const {j,t:n}=await uckIste(cev?`point/${(c.lat*R2D).toFixed(2)}/${(wrap(c.lon)*R2D).toFixed(2)}/100`:'hex/'+encodeURIComponent(F.ger.id)), a=(j.ac||[]).find(a=>a.hex===F?.ger?.id&&a.lat!==undefined); ok=true; if (cev&&GZ===me) { RDR.trf=rdrCevir(j,n).filter(x=>x.id!==F.ger.id); RDR.tl=RDR.tt=n; RDR.f=F; RDR.thata=0; } if (a) s=gzNokta(a,n);
   } catch {} me.yuk=0; return GZ===me&&GZ.f===F?{ok,s}:null;
 }

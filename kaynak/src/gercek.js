@@ -3,7 +3,7 @@
    rota, uçuş kodundan Virtual Radar Server'ın açık listesinde aranır (github.com/vradarserver/standing-data, CC0). Uçak o iki yerin arasında değilse rota yanlıştır, gösterilmez.
    Gerçek uçağa hiçbir etkisi yoktur; uçak CinAir boyasıyla çizilir, havayolu adı ve logosu gösterilmez. */
 const GER={yer:ARA?'IST':'AMS',onb:new Map(),rota:new Map(),dos:new Set(['AFR','EJU','EZY','RYR','THY','VLG','WZZ']),L:[],no:0,son:-1e9,ac:0};
-const GER_YER=[['AMS','Hollanda'],['LHR','İngiltere'],['FRA','Almanya'],['CDG','Fransa'],['ZRH','Alpler'],['JFK','New York'],['LAX','Los Angeles'],['DXB','Dubai'],['HND','Japonya'],['IST','İstanbul']]; if (ARA) GER_YER.unshift(GER_YER.pop(),['AYT','Antalya'],['ESB','Ankara']);   // adsb.fi Türkiye'yi görüyor;
+const GER_YER=[['AMS','Hollanda'],['LHR','İngiltere'],['FRA','Almanya'],['CDG','Fransa'],['ZRH','Alpler'],['JFK','New York'],['LAX','Los Angeles'],['DXB','Dubai'],['HND','Japonya'],['IST','İstanbul']]; if (ARA) GER_YER.unshift(GER_YER.pop(),['AYT','Antalya'],['ESB','Ankara']);   // adsb.lol Türkiye'yi de görüyor;
 const GER_KARGO=/^(FDX|UPS|GEC|CLX|BOX|GTI|CKS|BCS|DHK|MPH|SQC|KZR9|THY6\d|TKC|ABW|AZG|PAC|CAO|CKK|NCA|SWN|MNB|EAT|DHL|ABX|ATN|CLU|CAL5|CPA2)/;
 /* uçuş kodlarının rotaları; dosyanın yalnız eşleşen satırları bellekte kalır */
 function gerRotalar(kod,L){
