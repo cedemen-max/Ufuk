@@ -2,7 +2,7 @@
    Oyun sayfası adsb.lol'u doğrudan okuyamaz (CORS izni yok); bu program sorar, yanıtı sadeleştirip oyuna verir.
    adsb.fi Cloudflare'den gelen isteği reddeder (403), bu yüzden adsb.lol (ODbL, atıf). Ücretsiz anahtarın (gizli LOL_ANAHTAR) hakkı 30 saniyede 20, dakikada 120, saatte 300, günde 1000 istektir; sınırı sık aşan anahtar iptal edilir.
    Bütün oyuncuların isteği tek kapıdan (Kapi) geçer; sayaç orada, payla birlikte tutulur ve hak bitince kaynağa sorulmaz.
-   Yalnız oyunun sitesine ve yalnız iki tür soruya yanıt verir. Hiçbir şey kaydetmez, anahtarı depoda değil, Cloudflare gizli değişkenindedir. */
+   Yalnız oyunun sitesine ve yalnız üç tür soruya (bölge, tek uçak, uçuş kodu) yanıt verir. Hiçbir şey kaydetmez, anahtarı depoda değil, Cloudflare gizli değişkenindedir. */
 import { DurableObject } from 'cloudflare:workers';
 
 const SITE = ['https://cedemen-max.github.io'], ARALIK = 1700, SAKLA = 2500, BEKLE = 4, GUN = 950, SAAT = 285;
@@ -11,8 +11,9 @@ const ALAN = ['hex', 'flight', 'r', 't', 'alt_baro', 'alt_geom', 'gs', 'track', 
 /* oyunun yolu → adsb.lol yolu; tanınmayan yol null */
 export function cevir(yol) {
   let m = /^\/v1\/hex\/([0-9a-f]{6})$/i.exec(yol); if (m) return '/v2/hex/' + m[1].toLowerCase();
+  m = /^\/v1\/callsign\/([A-Z]{3}\d[A-Z0-9]{0,4})$/.exec(yol); if (m) return '/v2/callsign/' + m[1];
   m = /^\/v1\/point\/(-?\d{1,2}(?:\.\d{1,2})?)\/(-?\d{1,3}(?:\.\d{1,2})?)\/(\d{1,3})$/.exec(yol);
-  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180 || +m[3] < 1 || +m[3] > 100) return null;
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180 || +m[3] < 1 || +m[3] > 250) return null;
   return `/v2/point/${+m[1]}/${+m[2]}/${+m[3]}`;
 }
 

@@ -96,12 +96,13 @@ class S(http.server.BaseHTTPRequestHandler):
             p=DEPO+'/'+(s.path.split('?')[0].replace('/ufuk/','') or 'index.html')
             if os.path.exists(p): body=open(p,'rb').read(); t=mimetypes.guess_type(p)[0] or 'text/plain'
         elif 'sc.test' in u: body=open(K+'/cikti/sc/standalone.html','rb').read() if os.path.exists(K+'/cikti/sc/standalone.html') else None; t='text/html'
+        elif 'airlines.csv' in u: body='Code,Name,ICAO,IATA,PositioningFlightPattern,CharterFlightPattern\r\nDEN,Deneme,DEN,D9,,\r\nDEX,Eski,,D9,,\r\nBUY,Buyuk,BUY,B9,9\\d\\d,\r\n'.encode(); t='text/plain'
         elif 'vradarserver' in u: body=ger_rota(u); t='text/plain'
         elif 'ara.test' in u and GERCEK.get('arabozuk'): GERCEK['istek'].append(u); body=None
         elif ('avioadsb.org' in u or 'ara.test' in u) and GERCEK['uc'] is not None:
             GERCEK['istek'].append(u); t='application/json'
             if GERCEK['uc']=='hak': s.send_response(429); s.send_header('Access-Control-Allow-Origin','*'); s.send_header('Access-Control-Expose-Headers','Retry-After'); s.send_header('Retry-After','600'); s.send_header('Content-Length','0'); s.end_headers(); return
-            uc=GERCEK['uc']; body=json.dumps({'ac':uc() if callable(uc) else uc}).encode()
+            uc=GERCEK['uc']; uc=uc() if callable(uc) else uc; ck=s.path.split('/callsign/'); uc=[a for a in uc if (a.get('flight') or '').strip()==ck[1]] if len(ck)>1 else uc; body=json.dumps({'ac':uc() if callable(uc) else uc}).encode()
         elif 'raw.githubusercontent.com' in u: p=K+'/veri/'+{'airports.csv':'airports.csv','runways.csv':'runways.csv','earth-blue-marble.jpg':'bm.jpg'}[u.split('/')[-1]]; body=open(p,'rb').read(); t='image/jpeg' if p.endswith('jpg') else 'text/plain'
         elif 'npm/cesium@' in u:
             p=CES+u.split('Build/Cesium/')[1].split('?')[0]
