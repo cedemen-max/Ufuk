@@ -42,7 +42,7 @@ vec4 computeWaterColor(vec3 p, vec2 tc, mat3 enu, vec4 img, float m, float fade)
     vec3 N=normalize(enu*normalize(vec3(n*.16,1.0))); vec3 V=-p/d; vec3 up=enu[2]; float nv=max(dot(N,V),0.0);
     float fr=.02+.98*pow(1.0-nv,5.0); vec3 gok=mix(vec3(.62,.73,.83),vec3(.30,.47,.68),clamp(dot(reflect(-V,N),up)*1.6,0.0,1.0))*mix(vec3(1.0),czm_lightColor,.6);
     vec3 S=normalize(czm_lightDirectionEC-up*dot(czm_lightDirectionEC,up)*.38); float rv=max(dot(reflect(-S,N),V),0.0);
-    float pul=pow(rv,260.0)*1.5+pow(rv,34.0)*.22;
+    float yk=1.0-smoothstep(700.0,4500.0,d); float pul=pow(rv,mix(46.0,260.0,yk))*mix(.34,1.5,yk)+pow(rv,mix(12.0,34.0,yk))*mix(.13,.22,yk);   // yüksekten dalgalar seçilmez: güneş sert bir disk değil, yayvan bir parıltıdır
     vec3 r=mix(c,gok,min(.62,fr*.85))+czm_lightColor*pul+vec3(n.x+n.y)*.018*c.b*4.0;
     return vec4(mix(c,r,su*uzak*gun),img.a);
 #endif

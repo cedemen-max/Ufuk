@@ -203,6 +203,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - En çok 26 eşzamanlı iş, iki işçiye `((x>>2)+(y>>2))&1` ile paylaştırılır.
   - Deniz maskesi arazi karosunu en çok 1,4 s bekler.
 - **Arazi:** AWS Terrarium karoları; `araziKur` (CustomHeightmapTerrainProvider), `elevTile` ve `elevGrid`.
+- **Bozuk yükseklik (`yukDuz`):** Kaynağın verisinde sahte dikitler ve çukurlar vardır (Uraga'da 2347 m, Hong Kong'da 6431 m, Nagazaki'de 9010 m). Her karo çözülünce iki piksel içinde dört yana birden aşırı dik değişen yerler çevresine indirilir. Eşikler gerçek karolarda Alpler, Himalaya ve Yosemite ile denendi; zirveler korunur. Eşiği düşürme.
 - **Önden yükleme (`onYukle(from,to)`):**
   - Uçuş başında iki havaalanının çevresini ve büyük daire rotasını tarayıcı önbelleğine düşük öncelikle önceden indirir.
   - 3 eşzamanlı istek, en çok 900 karo.
@@ -346,7 +347,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 ### 7.12 Hava durumu (`hava.js`)
 - Ayar `opt.hava`: `'0'` kapalı (eski bulutsuz hal, aynen), `'gercek'` (varsayılan), ya da elle `bulutlu`, `yagmur`, `kar`, `sis`, `firtina` (`HV_TIP`). `hava.js` yalnız görüntü ve sestir; uçuşa etkisi `ruzgar.js`'dedir.
 - **Gerçek hava:** Open-Meteo (`api.open-meteo.com`, anahtarsız, CC BY 4.0, yalnız ticari olmayan kullanım; günde 10.000 istek). 60 km'de ya da 15 dakikada bir sorulur. `hvCevir` yanıtı görünüme çevirir. Gelmezse gökyüzü açık kalır; kota dolunca (429) yarım saat sorulmaz. Bulut ortamının ortak adresinde kota çoğu zaman doludur, orada gerçek yanıt görülemeyebilir. Ticari olursa bu kaynak da değişmeli.
-- **Bulut:** oyuncuyu izleyen, dünyaya sabit desenli 5 ince kat (Akıcı'da 3), tek çizim, 256'lık tek doku. Aynı desen işlemcide de okunur (`hvYer`): uçak bulutun içindeyse görüntü beyazlar.
+- **Bulut:** oyuncuyu izleyen, dünyaya sabit desenli 5 ince kat (Akıcı'da 3), tek çizim, 256'lık tek doku. Her kat, altındaki dilimi bakış yönünde iki yerden örnekler ve ayrıntı yükseklikle değişir; tek örneğe indirilirse yandan bakınca tarak çizgileri, ayrıntı sabit kalırsa dikey sütunlar çıkar. Aynı desen işlemcide de okunur (`hvYer`): uçak bulutun içindeyse görüntü beyazlar.
 - **Sis, yağmur, kar:** tek ekran geçişi (`PostProcessStage`), gerekmedikçe kapalıdır. Derinliği ham okur: `czm_windowToEyeCoordinates` logaritmik derinliği kendi çevirir, `czm_readDepth` ile iki kez çevrilirse uçak da sise gömülür. Kokpit ve kabinde 45 m'den yakına uygulanmaz (`u_hiz.w`), içeri yağmaz.
 - `HV.gok` ve `HV.isik` gökyüzünü soldurur, güneşi kısar (`nightTick`, `sunLight`, `kabin.js`). Kapatınca, ana ekranda ve uzayda `hvSil()` her şeyi bellekten siler.
 - Sarsıntı (`hvSars`) yalnız çizilen duruşu oynatır; "canlı kamera" kapalıysa ya da cihazda "hareketi azalt" açıksa yoktur.
@@ -457,7 +458,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t106.py akis\|bak\|ekran` | Uzay istasyonu; `bak` → `u_bak.png`, `ekran` → `u_e*.png` | akis: `canli saat True`, yer hızı ≈7,2 km/s, `ileri sarildi True`, `simdiye dondu True`, `ana ekran True`, `sonra ucus dargovde roll true true 0 Takip` |
 | `t107.py [bak CYYT,VAID]` | Pist geometrisi; gerçek haritadan zor örnekler (`pist_ornek.json`) | `sorunsuz 10` |
 | `t108.py akis\|bak [uçak]` | Teker kapakları; `bak` → `g_<uçak>.png` alttan kolaj | akis: `sorunsuz 7` |
-| `t110.py` | Yükseklik verisi geç gelse de pistler araziye oturur | `sorunsuz 8` |
+| `t110.py` | Yükseklik verisi geç gelse de pistler araziye oturur; bozuk yükseklik noktası silinir | `sorunsuz 9` |
 | `t109.py bolum dargovde\|genisgovde\|dev` | Bölüm tuşu (`bak genisgovde eko`, `bak dev biz` → o bölümün kolajı). `dev`de sıra Süit, Business, Ekonomi; `merdivenden cikinca` Süit olmalı | `koltukta` ikinci bölüm; son `sonraki`, `yeni ucus` ve `dosya gelmezse` ilk bölüm; `ayni anda tek model 1`, `tek bolumlu ucak` tuş gizli (`True`) |
 | `t109.py akis\|bak [uçak]` | Yolcu kabini; `bak` → `i_<uçak>.png` kolajı | akis: koltuk ve koridor `[True, True, True, 0.03]`, `govde lambasi iceride False kanat ucu True` (helikopterde `False`), kargoda `yuruyus` boy 9.2→-9.3 giderken yan 0→1.68→0.3 civarı, takip `[False, False, True, 0.4]`, kabinsiz uçakta (test bir uçağın kaydını silerek taklit eder) menüde `False`, model gelmezse `[2, 'dargovde']`; `hata` yalnız bilerek yapılan `kabin 404` |
 | `t111.py` | Klavye kısayolları, Esc, kokpitin bellekten çıkması, görüntü durunca yenileme tuşu | `sorunsuz 11` |

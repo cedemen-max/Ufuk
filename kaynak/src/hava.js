@@ -28,27 +28,31 @@ function hvNot(){ const e=$('havaNot'); if (e) e.textContent=opt.hava==='gercek'
 /* --- bulut deseni: kenarları birleşen gürültü, işlemcide de okunur (uçak bulutun içinde mi) --- */
 function hvDesen(){
   if (HV.n) return HV.n; const N=HV_D, o=new Uint8Array(N*N*4); let s=11; const R=()=>(s=(s*16807)%2147483647)/2147483647;
-  for (let k=0;k<4;k++) { const T=new Float32Array(N*N); for (const [q,a] of k===2?[[16,.5],[32,.3],[64,.2]]:[[4,.42],[8,.27],[16,.16],[32,.1],[64,.05]]) { const G=Float32Array.from({length:q*q},R); for (let y=0;y<N;y++) { const v=y*q/N, j=v|0, fy=v-j, wy=fy*fy*(3-2*fy), j1=(j+1)%q; for (let x=0;x<N;x++) { const u=x*q/N, i=u|0, fx=u-i, wx=fx*fx*(3-2*fx), i1=(i+1)%q; T[y*N+x]+=a*lerp(lerp(G[j*q+i],G[j*q+i1],wx),lerp(G[j1*q+i],G[j1*q+i1],wx),wy); } } }
+  for (let k=0;k<4;k++) { const T=new Float32Array(N*N); if (k>1) hvKume(T,N,R); else for (const [q,a] of [[4,.42],[8,.27],[16,.16],[32,.1],[64,.05]]) { const G=Float32Array.from({length:q*q},R); for (let y=0;y<N;y++) { const v=y*q/N, j=v|0, fy=v-j, wy=fy*fy*(3-2*fy), j1=(j+1)%q; for (let x=0;x<N;x++) { const u=x*q/N, i=u|0, fx=u-i, wx=fx*fx*(3-2*fx), i1=(i+1)%q; T[y*N+x]+=a*lerp(lerp(G[j*q+i],G[j*q+i1],wx),lerp(G[j1*q+i],G[j1*q+i1],wx),wy); } } }
     const S=Float32Array.from(T).sort(); for (let i=0;i<N*N;i++) { let a=0, b=N*N; while (a<b) { const m=a+b>>1; if (S[m]<T[i]) a=m+1; else b=m; } o[i*4+k]=a/(N*N)*255; } }   // değerler 0-1'e eşit yayılır: bulut payı ayarla aynı çıkar
   return HV.n=o;
 }
+/* ayrıntı kanalları (b, a): yan yana kabarık öbekler (karnabahar görünümü) */
+function hvKume(T,N,R){ for (const [q,a] of [[7,.55],[15,.3],[31,.15]]) { const P=Float32Array.from({length:q*q*2},R); for (let y=0;y<N;y++) for (let x=0;x<N;x++) { const u=x*q/N, v=y*q/N, i=u|0, j=v|0; let m=9; for (let b=-1;b<2;b++) for (let c=-1;c<2;c++) { const o=((j+b+q)%q*q+(i+c+q)%q)*2, e=i+c+P[o]-u, f=j+b+P[o+1]-v, d=e*e+f*f; if (d<m) m=d; } T[y*N+x]+=a*(1-Math.min(1,m)); } } }
 const HV_L=[37e3,23e3,5200], hvEsik=b=>1.04-b*1.12;
-function hvYer(x,y){ const N=HV_D, D=hvDesen(), T=(u,v,k)=>{ u=(u-Math.floor(u))*N; v=(v-Math.floor(v))*N; const i=u|0, j=v|0, a=u-i, b=v-j, q=(X,Y)=>D[((Y%N)*N+X%N)*4+k]/255; return lerp(lerp(q(i,j),q(i+1,j),a),lerp(q(i,j+1),q(i+1,j+1),a),b); }; return .6*T(x/HV_L[0],y/HV_L[0],0)+.26*T(y/HV_L[1],x/HV_L[1],1)+.14*T(x/HV_L[2],y/HV_L[2],2); }
-const HV_VS=`in vec3 position3DHigh; in vec3 position3DLow; in float batchId; uniform vec4 u_h; out vec3 v_q; out float v_u;
-void main(){ vec3 q=position3DHigh+position3DLow; float n=u_h.z>0.?q.z:1.-q.z, r=dot(q.xy,q.xy); vec4 p=czm_modelView*vec4(q.xy,n*u_h.y-r/12756274.,1.); v_q=vec3(q.xy,n); v_u=length(p.xyz); gl_Position=czm_projection*p; }`;
-const HV_FS=`in vec3 v_q; in float v_u; uniform vec4 u_h; uniform vec4 u_o; uniform vec4 u_m; uniform vec4 u_g; uniform vec4 u_c; uniform sampler2D u_n;
-void main(){ vec2 p=v_q.xy; vec2 a=p/${HV_L[0].toFixed(1)}+u_o.xy, b=p.yx/${HV_L[1].toFixed(1)}+u_o.zw; float hh=v_q.z;
-  float n=.6*texture(u_n,a).r+.26*texture(u_n,b).g, y=smoothstep(26000.,9000.,v_u); n+=.14*mix(.5,texture(u_n,p/${HV_L[2].toFixed(1)}+u_m.xy).b,y);
-  float e=u_c.w+hh*hh*.17+(1.-smoothstep(0.,.25,hh))*.03, d=smoothstep(e,e+mix(.10,.20,u_h.w),n); if(d<.004) discard;
-  float g=.6*texture(u_n,a+u_g.xy*900./${HV_L[0].toFixed(1)}).r+.26*texture(u_n,b+u_g.yx*900./${HV_L[1].toFixed(1)}).g+.07-n; 
-  float s=clamp(.55+.5*hh-g*1.5,0.,1.); vec3 c=mix(u_c.rgb*mix(.62,.40,u_h.w),u_c.rgb,u_h.z>0.?.35+.65*s:s*.8*(1.-.45*u_h.w)+.12)+vec3(.75,.8,1.)*u_g.w*(.3+.7*n);
-  float al=d*u_g.z*smoothstep(60.,700.,v_u)*(1.-smoothstep(${(HV_R*.55).toFixed(1)},${(HV_R*.97).toFixed(1)},length(p))); out_FragColor=vec4(c,al); }`;
+function hvYer(x,y){ const N=HV_D, D=hvDesen(), T=(u,v,k)=>{ u=(u-Math.floor(u))*N; v=(v-Math.floor(v))*N; const i=u|0, j=v|0, a=u-i, b=v-j, q=(X,Y)=>D[((Y%N)*N+X%N)*4+k]/255; return lerp(lerp(q(i,j),q(i+1,j),a),lerp(q(i,j+1),q(i+1,j+1),a),b); }; return .6*T(x/HV_L[0],y/HV_L[0],0)+.26*T(y/HV_L[1],x/HV_L[1],1)+.07+.24*(T(x/HV_L[2],y/HV_L[2],2)-.5); }
+/* Her kat, komşu kata kadar olan dilimi bakış yönünde iki yerden örnekler (u_k: kameranın bulut eksenindeki yeri, dilim kalınlığı). Tek yerden örneklenirse katlar yandan bakınca tarak gibi ayrı çizgiler olur. Ayrıntı 240 m'de bir öbür kanala geçer; yükseklikle değişmezse küçük bulut dikey sütun gibi uzar. */
+const HV_VS=`in vec3 position3DHigh; in vec3 position3DLow; in float batchId; uniform vec4 u_h; uniform vec4 u_k; out vec3 v_q; out float v_u; out vec3 v_d;
+void main(){ vec3 q=position3DHigh+position3DLow; float n=u_h.z>0.?q.z:1.-q.z, r=dot(q.xy,q.xy); vec4 m=vec4(q.xy,n*u_h.y-r/12756274.,1.), p=czm_modelView*m; v_q=vec3(q.xy,n); v_u=length(p.xyz); v_d=m.xyz-u_k.xyz; gl_Position=czm_projection*p; }`;
+const HV_FS=`in vec3 v_q; in float v_u; in vec3 v_d; uniform vec4 u_h; uniform vec4 u_o; uniform vec4 u_m; uniform vec4 u_g; uniform vec4 u_c; uniform vec4 u_k; uniform sampler2D u_n;
+void main(){ vec3 V=normalize(v_d); float w=1./max(abs(V.z),.05), g=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5, y=smoothstep(30000.,9000.,v_u)*.24, d=0., n=0., hh=v_q.z; vec2 a, b;
+  for(int i=0;i<2;i++){ float t=(float(i)-.5+g*.5)/2.*u_k.w; float h=clamp(v_q.z+t/u_h.y,0.,1.); vec2 p=v_q.xy+V.xy*w*sign(V.z)*t; a=p/${HV_L[0].toFixed(1)}+u_o.xy; b=p.yx/${HV_L[1].toFixed(1)}+u_o.zw;
+    float q=.6*texture(u_n,a).r+.26*texture(u_n,b).g+.07; vec2 r=texture(u_n,p/${HV_L[2].toFixed(1)}+u_m.xy).ba; q+=y*(mix(r.x,r.y,.5-.5*cos(h*u_h.y*.0131))-.5); float e=u_c.w+h*h*mix(.34,.17,u_h.w)+(1.-smoothstep(0.,.25,h))*.03; d+=smoothstep(e,e+mix(.09,.20,u_h.w),q); n+=q; }
+  d*=.5; n*=.5; if(d<.004) discard;
+  float o=.6*texture(u_n,a+u_g.xy*900./${HV_L[0].toFixed(1)}).r+.26*texture(u_n,b+u_g.yx*900./${HV_L[1].toFixed(1)}).g+.07-n;
+  float s=clamp(.55+.5*hh-o*1.5,0.,1.); vec3 c=mix(u_c.rgb*mix(.62,.40,u_h.w),u_c.rgb,u_h.z>0.?.35+.65*s:s*.8*(1.-.45*u_h.w)+.12)+vec3(.75,.8,1.)*u_g.w*(.3+.7*n);
+  float al=d*u_g.z*smoothstep(60.,700.,v_u)*(1.-smoothstep(${(HV_R*.55).toFixed(1)},${(HV_R*.97).toFixed(1)},length(v_q.xy))); out_FragColor=vec4(c,al); }`;
 function hvKur(N){
   if (HV.p) scene.primitives.remove(HV.p); HV.p=null; HV.kat=N; const P=[], I=[], M=26, S=48; for (let k=0;k<N;k++) { const b=P.length/3; for (let i=0;i<=M;i++) { const r=HV_R*Math.pow(i/M,2.3); for (let j=0;j<S;j++) { const a=j/S*Math.PI*2; P.push(Math.cos(a)*r,Math.sin(a)*r,N>1?k/(N-1):.5); if (i<M) { const q=b+i*S+j, w=b+i*S+(j+1)%S; I.push(q,w,q+S,w,w+S,q+S); } } } }
   if (!HV.dk||HV.dk.isDestroyed()) { HV.dk=new C.Texture({context:scene.context,source:{arrayBufferView:hvDesen(),width:HV_D,height:HV_D},pixelFormat:C.PixelFormat.RGBA,sampler:new C.Sampler({wrapS:C.TextureWrap.REPEAT,wrapT:C.TextureWrap.REPEAT,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,magnificationFilter:C.TextureMagnificationFilter.LINEAR,maximumAnisotropy:4})}); HV.dk.generateMipmap(); }
   const g=new C.Geometry({attributes:{position:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.DOUBLE,componentsPerAttribute:3,values:new Float64Array(P)})},indices:new Uint16Array(I),primitiveType:C.PrimitiveType.TRIANGLES,boundingSphere:new C.BoundingSphere(C.Cartesian3.ZERO,HV_R*1.02)}), V=()=>new C.Cartesian4();
   HV.p=scene.primitives.add(new C.Primitive({asynchronous:false,allowPicking:false,compressVertices:false,shadows:C.ShadowMode.DISABLED,geometryInstances:new C.GeometryInstance({geometry:g}),appearance:new C.Appearance({translucent:true,closed:false,renderState:{depthTest:{enabled:true},depthMask:false,cull:{enabled:false},blending:C.BlendingState.ALPHA_BLEND},vertexShaderSource:HV_VS,fragmentShaderSource:HV_FS})}));
-  HV.U={u_h:V(),u_o:V(),u_m:V(),u_g:V(),u_c:V(),u_n:HV.dk}; HV.p.appearance.uniforms=HV.U;
+  HV.U={u_h:V(),u_o:V(),u_m:V(),u_g:V(),u_c:V(),u_k:V(),u_n:HV.dk}; HV.p.appearance.uniforms=HV.U;
 }
 /* derinlik ham verilir: czm_windowToEyeCoordinates logaritmik derinliği kendi çevirir */
 /* --- ekran geçişi: sis katmanı, bulutun içi, yağmur, kar --- */
@@ -87,9 +91,10 @@ function hvTick(dt){
   const N=q1?3:HV_N; if (d.b>.015) { if (!HV.p||HV.kat!==N) { try { hvKur(N); } catch (e) { console.warn('bulut',e); HV.kat=N; } } }
   if (HV.p) { const p=HV.p, U=HV.U, o=v3(F,tb+hOff(F)), us=ch>tb+d.kal*.5; p.show=d.b>.015; p.modelMatrix=new C.Matrix4(x.E[0],x.N[0],x.U[0],o.x, x.E[1],x.N[1],x.U[1],o.y, x.E[2],x.N[2],x.U[2],o.z, 0,0,0,1);
     const f=v=>v-Math.floor(v), L=scene.light.direction, S=[-(L.x*x.E[0]+L.y*x.E[1]+L.z*x.E[2]),-(L.x*x.N[0]+L.y*x.N[1]+L.z*x.N[2])], sl=Math.hypot(...S)||1; Object.assign(U.u_o,{x:f(HV.x/HV_L[0]),y:f(HV.y/HV_L[0]),z:f(HV.y/HV_L[1]),w:f(HV.x/HV_L[1])}); U.u_m.x=f(HV.x/HV_L[2]); U.u_m.y=f(HV.y/HV_L[2]);
+    { const w=cam.positionWC, X=w.x-o.x, Y=w.y-o.y, Z=w.z-o.z, q=e=>X*e[0]+Y*e[1]+Z*e[2]; U.u_k.x=q(x.E); U.u_k.y=q(x.N); U.u_k.z=q(x.U); U.u_k.w=d.kal/(N-1); }
     U.u_h.x=tb; U.u_h.y=d.kal; U.u_h.z=us?1:-1; U.u_h.w=smooth(.6,1,d.b); U.u_g.x=S[0]/sl; U.u_g.y=S[1]/sl; U.u_g.z=(N===3?.75:.62)*(kus&&F.alt<ust?.22:1)*smooth(.01,.08,d.b); U.u_g.w=HV.sim*.8; const kp=us?1:lerp(1,.80,U.u_h.w); U.u_c.x=.97*gun*gb[0]*kp; U.u_c.y=.975*gun*gb[1]*kp; U.u_c.z=(.99*gb[2]+.25*smooth(.6,.95,n))*gun*kp; U.u_c.w=hvEsik(d.b); }
   /* uçak bulutun içinde mi */
-  let ic=0; if (d.b>.05&&ch>tb-60&&ch<ust+60) { const hh=clamp((ch-tb)/d.kal,0,1), e=hvEsik(d.b)+hh*hh*.17; ic=smooth(e,e+.14,hvYer(HV.x,HV.y))*smooth(tb-60,tb+80,ch)*(1-smooth(ust-80,ust+60,ch)); } HV.ic+=(ic-HV.ic)*(1-Math.exp(-dt*2.5)); if (kus) HV.ic=0;
+  let ic=0; if (d.b>.05&&ch>tb-60&&ch<ust+60) { const hh=clamp((ch-tb)/d.kal,0,1), e=hvEsik(d.b)+hh*hh*lerp(.34,.17,smooth(.6,1,d.b)); ic=smooth(e,e+.14,hvYer(HV.x,HV.y))*smooth(tb-60,tb+80,ch)*(1-smooth(ust-80,ust+60,ch)); } HV.ic+=(ic-HV.ic)*(1-Math.exp(-dt*2.5)); if (kus) HV.ic=0;
   /* sis ve yağış geçişi */
   const yk=smooth(0,1,alt)*(kus?0:1), ya=d.y*yk, kr=d.k*yk, gerek=d.s>1e-6||ya>.01||kr>.01||HV.ic>.01||HV.sim>.02; if (!gerek) { if (HV.st) HV.st.enabled=false; return; } if (!HV.st) hvGecis(); HV.st.enabled=true;
   const G=HV.G, R=cam.rightWC, Y=cam.upWC, D=cam.directionWC, goz=(a,c)=>{ c.x=a[0]*R.x+a[1]*R.y+a[2]*R.z; c.y=a[0]*Y.x+a[1]*Y.y+a[2]*Y.z; c.z=-(a[0]*D.x+a[1]*D.y+a[2]*D.z); }; goz(x.U,G.u_yuk);

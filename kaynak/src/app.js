@@ -91,11 +91,19 @@ async function elevTile(z,x,y){
     const bmp = await createImageBitmap(await r.blob(), {premultiplyAlpha:'none',colorSpaceConversion:'none'});
     if (!decCtx) { const c=document.createElement('canvas'); c.width=c.height=256; decCtx=c.getContext('2d',{willReadFrequently:true}); }
     decCtx.drawImage(bmp,0,0); const d=decCtx.getImageData(0,0,256,256).data, f=new Float32Array(65536);
-    for (let i=0;i<65536;i++) { const e=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768; f[i]=e<-5?-5:e; }
-    job.data=f; return f;
+    for (let i=0;i<65536;i++) { const e=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768; f[i]=e<-12e3?0:e; }
+    const g=yukDuz(f,z); for (let i=0;i<65536;i++) if (g[i]<-5) g[i]=-5; return job.data=g;   // çukurlar önce kırpılırsa süzgeç yanlarındaki dikiti kaçırır
   })();
   ELEV.cache.set(k,job); ELEV.order.push(k); if (ELEV.order.length>320) ELEV.cache.delete(ELEV.order.shift());
   job.catch(() => ELEV.cache.delete(k)); return job;
+}
+/* Kaynağın verisinde bozuk yerler var (Tokyo Körfezi, Hong Kong, Nagazaki…): kilometrelerce sahte dikitler ve çukurlar. İki piksel içinde dört yana birden gerçek dağdan dik düşen (ya da çukurlaşan) yer bozuktur; çevresinin sınırlarına indirilir, sonra yakınındaki küçük artıklar da temizlenir. */
+function yukDuz(f,z){
+  const bak=(f,T,o,i,j)=>{ const e=f[o], l=f[i>1?o-2:o+2], r=f[i<254?o+2:o-2]; if (e-l>T?e-r<=T:l-e<=T||r-e<=T) return false; const u=f[j>1?o-512:o+512], d=f[j<254?o+512:o-512]; return e>l?e-u>T&&e-d>T:u-e>T&&d-e>T; };
+  const kirp=(f,g,o)=>{ const x=o&255, y=o>>8, R=[], n=(i,j)=>i>=0&&j>=0&&i<256&&j<256&&R.push(f[j*256+i]); for (let a=-7;a<=7;a++) { n(x+a,y-7); n(x+a,y+7); n(x-7,y+a); n(x+7,y+a); } R.sort((a,b)=>a-b); const al=R[R.length*.15|0], us=R[R.length*.85|0]; for (let j=Math.max(0,y-5);j<=Math.min(255,y+5);j++) for (let i=Math.max(0,x-5);i<=Math.min(255,x+5);i++) { const k=j*256+i; g[k]=Math.min(us,Math.max(al,g[k])); } };
+  const T=150+325e3/2**z; let K=[]; for (let j=0,o=0;j<256;j++) for (let i=0;i<256;i++,o++) if (bak(f,T,o,i,j)) K.push(o); if (!K.length) return f;
+  let g=f; for (let t=1;t<4&&K.length;t++) { const h=g.slice(); for (const o of K) kirp(g,h,o); g=h; const Y=new Set(); for (const o of K) for (let j=Math.max(0,(o>>8)-12);j<=Math.min(255,(o>>8)+12);j++) for (let i=Math.max(0,(o&255)-12);i<=Math.min(255,(o&255)+12);i++) { const k=j*256+i; if (bak(g,T/4,k,i,j)) Y.add(k); } K=[...Y]; }
+  return g;
 }
 const sampleT = (f,px,py) => { px=clamp(px-.5,0,255); py=clamp(py-.5,0,255); const i=Math.min(254,px|0), j=Math.min(254,py|0), u=px-i, v=py-j, o=j*256+i; return lerp(lerp(f[o],f[o+1],u),lerp(f[o+256],f[o+257],u),v); };
 async function elevGrid(x,y,level){
