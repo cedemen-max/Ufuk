@@ -1,13 +1,15 @@
 /* ---------- canlı izleme: devralınan gerçek uçağın manevralarını kısa bir gecikmeyle (ara sunucuyla 6, yedek kaynakla 15 sn) izler ----------
    Otopilot açık ve zaman ×1 iken uçağı pilot() değil, gerçek uçağın bildirdiği noktalardan geçen eğri uçurur (gzStep). Eğri gzGec() kadar geçmişten okunur:
    sorgular sıkken hareketin tamamı bilinir, seyrekken son nokta düz uzatılır ve yeni nokta gelince fark yavaşça kapatılır, sıçrama olmaz.
+   İniş de canlıdır: piste yaklaşırken uçak gerçeğinin yerinde ve hızında uçar; son kilometrelerde yükseklik süzülüşe, yan sapma pist eksenine oturtulur (yayınlanan yükseklik ±20 m oynar, haritadaki pist de birkaç metre kayıktır),
+   tekerler yere yumuşak değer, koşuda gerçeğin hızı izlenir (gzRule). Pistten çıkınca park yerine oyunun otopilotu götürür.
    Günlük hak azdır (100): düz uçuşta seyrek, dönüş, alçalma ve yaklaşmada sık sorulur; uçuşun sonuna yetmeyecekse aralıklar uzar (gzAra). */
 let GZ=null; const gzGec=()=>araVar()?6e3:15e3;
-const gzVar=()=>!!GZ&&GZ.f===F&&!!F, gzAcik=()=>gzVar()&&GZ.ac&&F.auto&&!F.ground;
+const gzVar=()=>!!GZ&&GZ.f===F&&!!F, gzAcik=()=>gzVar()&&GZ.ac&&F.auto&&(!F.ground||!!GZ.in);   // GZ.in: iniş koşusu da canlı
 /* alçakta uydudan ölçülen yükseklik (alt_geom, deniz seviyesine çevrilir), yukarıda uçuş seviyesi */
 const gzYuk=a=>{ const b=+a.alt_baro*.3048||0; return a.alt_geom===undefined?b:lerp(+a.alt_geom*.3048-geoidAt(a.lat*D2R,a.lon*D2R),b,smooth(3500,6000,b)); };
 /* yanıttaki uçak → nokta; yerdeyse yer:1 */
-const gzNokta=(a,t)=>({id:a.hex,t:t-(a.seen_pos||0)*1e3,lat:a.lat*D2R,lon:a.lon*D2R,yer:a.alt_baro==='ground',h:gzYuk(a),g:a.alt_geom!==undefined?1:0,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508});
+const gzNokta=(a,t)=>({id:a.hex,t:t-(a.seen_pos||0)*1e3,lat:a.lat*D2R,lon:a.lon*D2R,yer:a.alt_baro==='ground',yy:a.track===undefined,vy:a.gs===undefined,h:gzYuk(a),g:a.alt_geom!==undefined?1:0,v:(a.gs||0)*.51444,y:(a.track||0)*D2R,vs:(a.baro_rate||0)*.00508});
 /* t anındaki yer: iki noktanın arasında Hermite eğrisi, son noktadan sonra düz gidiş */
 function gzYer(N,t){
   let i=N.length-1; while (i>0&&N[i].t>t) i--; const a=N[i], b=N[i+1], s=(t-a.t)/1e3;
@@ -24,9 +26,9 @@ function gzEkle(p){
 }
 /* sorgu aralığı (sn) */
 function gzAra(){
-  const s=GZ.N[GZ.N.length-1], u=dist(s,F.to), el=F.to.el||0, v=Math.max(s.v,80), yak=u<6e4||s.h-el<3e3, orta=Math.abs(s.vs)>2.5||performance.now()<GZ.man||u<3e5&&s.h-el>u*.042;   // alçalmanın başlayacağı yerde de sık
+  const s=GZ.N[GZ.N.length-1], u=dist(s,F.to), el=F.to.el||0, v=Math.max(s.v,80), yak=GZ.in||u<6e4||s.h-el<3e3, orta=Math.abs(s.vs)>2.5||performance.now()<GZ.man||u<3e5&&s.h-el>u*.042;   // alçalmanın başlayacağı yerde de sık
   /* ara sunucunun hakkı bütün oyuncuların: kalanın yarısı bu uçuşa yetmeyecekse aralıklar uzar */
-  if (araVar()) { const A=[5,9,20], ge=Math.min(u,6e4)*1.35/v/A[0]+clamp(u-6e4,0,14e4)/v/A[1]+Math.max(0,u-2e5)/v/A[2]; return clamp(A[yak?0:orta?1:2]*Math.max(1,ge/Math.max(1,UCK.gk*.5),UCK.sk<100?100/Math.max(1,UCK.sk):1),0,90); }
+  if (araVar()) { const A=[GZ.in||u<8e3?4:5,9,20], ge=Math.min(u,6e4)*1.35/v/A[0]+clamp(u-6e4,0,14e4)/v/A[1]+Math.max(0,u-2e5)/v/A[2]; return clamp(A[yak?0:orta?1:2]*Math.max(1,ge/Math.max(1,UCK.gk*.5),UCK.sk<100?100/Math.max(1,UCK.sk):1),0,90); }
   const kal=Math.max(0,(GER.hak??100)-6), ger=Math.min(u,6e4)*1.35/v/11+clamp(u-6e4,0,14e4)/v/28+Math.max(0,u-2e5)/v/80;   // buradan inişe kadar gereken sorgu
   return kal<1?1/0:(yak?11:orta?(u<2e5?22:32):80)*Math.max(1,ger/kal);
 }
@@ -36,10 +38,10 @@ async function gzSor(){
   try { const {j,t:n}=await uckIste(cev?`point/${(c.lat*R2D).toFixed(2)}/${(wrap(c.lon)*R2D).toFixed(2)}/100`:'hex/'+encodeURIComponent(F.ger.id)), a=(j.ac||[]).find(a=>a.hex===F?.ger?.id&&a.lat!==undefined); ok=true; if (cev&&GZ===me) { RDR.trf=rdrCevir(j,n).filter(x=>x.id!==F.ger.id); RDR.tl=RDR.tt=n; RDR.f=F; RDR.thata=0; } if (a) s=gzNokta(a,n);
   } catch {} me.yuk=0; return GZ===me&&GZ.f===F?{ok,s}:null;
 }
-function gzBaslat(p){ GZ={f:F,ac:1,N:p?[p]:[],t:performance.now()-gzGec(),x:0,y:0,h:0,son:0,man:0,yok:0,yuk:0,wx:0,wy:0,bas:0}; F.warp=1; }
+function gzBaslat(p){ GZ={f:F,ac:1,N:p?[p]:[],t:performance.now()-gzGec(),x:0,y:0,h:0,son:0,man:0,yok:0,yuk:0,wx:0,wy:0,bas:0,w:0,fl:0,in:0}; F.warp=1; }
 /* eğrinin şu anki yeriyle uçağın yeri arasındaki farkı kaymaya yazar */
 function gzOtur(){ const y=gzYer(GZ.N,GZ.t); GZ.x=wrap(F.lon-y.lon)*RE*Math.cos(y.lat); GZ.y=(F.lat-y.lat)*RE; GZ.h=F.alt-y.h-gzBasinc(y.h); }
-function gzBirak(yazi){ if (!gzVar()||!GZ.ac) return; GZ.ac=0; if (F.auto&&!F.ground) { F.phase='nav'; setPlan(); } hudT=0; if (yazi) toast(yazi,5500); }
+function gzBirak(yazi){ if (!gzVar()||!GZ.ac) return; GZ.ac=0; if (F.auto&&!F.ground) { F.phase=F.ger.pist?'final':'nav'; setPlan(); } hudT=0; if (yazi) toast(yazi,5500); }
 /* kararıp gerçek uçağın yanında açılır */
 function gzAtla(){ const me=GZ; if (me.at) return; me.at=1; $('fade').style.opacity=1; setTimeout(()=>{ if (GZ===me&&gzVar()) { me.t=performance.now()-gzGec(); me.x=me.y=me.h=me.wx=me.wy=0; const y=gzYer(me.N,me.t), s=me.N[me.N.length-1]; F.lat=y.lat; F.lon=y.lon; F.alt=y.h+gzBasinc(y.h); F.hdg=view.hdg=s.y; F.v=Math.max(s.v,30); F.gam=F.roll=0; F.gNow=undefined; nearT=0; safeV=-1e9; me.at=0; } $('fade').style.opacity=0; },400); }
 /* "Canlı": gerçek uçağa dön. yakin: yalnız yakındaysa (otopilot yeniden açılınca) */
@@ -48,7 +50,7 @@ async function gzDon(yakin){
   const bk=Math.max(GER.son,RDR.tt)+uckAra()-performance.now(); if (!yakin) toast('Gerçek uçak aranıyor…',2500); if (bk>0) await new Promise(r=>setTimeout(r,bk)); if (!gzVar()||F.ground||F.over) return;
   const q=await gzSor(); if (!q||!gzVar()||F.ground||F.over||yakin&&!F.auto) return; if (!q.s||q.s.yer) { toast(q.s?'Gerçek uçak indi, otopilot sürdürüyor':'Gerçek uçak şu an görünmüyor, otopilot sürdürüyor',4500); return; }
   const u=dist(F,gzYer([q.s],performance.now()-gzGec())); if (yakin&&u>8e3) { toast(`Gerçek uçaktan ${km(u)} uzaktasın. Yanına dönmek için Zaman, Canlı`,5500); return; }
-  F.auto=true; F.warp=1; F.phase='nav'; F.ger.pist=null; GZ.N=[q.s]; GZ.ac=1; GZ.yok=0; GZ.t=performance.now()-gzGec(); if (u>8e3||Math.abs(F.alt-q.s.h)>900) gzAtla(); else gzOtur(); toast('Canlı: gerçek uçağı izliyorsun'); hudT=0; paintHud();
+  F.auto=true; F.warp=1; F.phase='nav'; F.ger.pist=null; GZ.w=GZ.fl=GZ.in=0; GZ.N=[q.s]; GZ.ac=1; GZ.yok=0; GZ.t=performance.now()-gzGec(); if (u>8e3||Math.abs(F.alt-q.s.h)>900) gzAtla(); else gzOtur(); toast('Canlı: gerçek uçağı izliyorsun'); hudT=0; paintHud();
 }
 /* basınç yüksekliği → gerçek yükseklik: varışın hava basıncıyla, alçaldıkça tam */
 const gzBasinc=h=>GZ.N[GZ.N.length-1]?.g?0:(GZ.bas||0)*(1-smooth(3500,6000,h));
@@ -62,20 +64,43 @@ function gzStep(dt){
   if (GZ.at) { move(F.v*dt); return; }
   /* kayma yavaşça kapanır; hızı da yumuşak değişir, yoksa uçak gereksiz yatar */
   const y=gzYer(GZ.N,GZ.t), m=Math.hypot(GZ.x,GZ.y); o=m>.01?Math.min(.06,F.v*.1/m):0, z=1-Math.exp(-dt*.3); GZ.wx+=(GZ.x*o-GZ.wx)*z; GZ.wy+=(GZ.y*o-GZ.wy)*z; GZ.x-=GZ.wx*dt; GZ.y-=GZ.wy*dt; GZ.h-=clamp(GZ.h*.09,-12,12)*dt;
-  const la=y.lat+GZ.y/RE, lo=y.lon+GZ.x/RE/Math.cos(y.lat), al=Math.max(y.h+gzBasinc(y.h)+GZ.h,F.gs+F.b.ground+90), p={lat:F.lat,lon:F.lon}, q={lat:la,lon:lo}, d=dist(p,q), vy=d/dt, h0=F.hdg;
-  F.lat=la; F.lon=lo; F.dist+=d; F.v+=(clamp(vy,20,P.max*1.15)-F.v)*(1-Math.exp(-dt*1.2)); if (d>.02) F.hdg=wrap(F.hdg+wrap(course(p,q)-F.hdg)*(1-Math.exp(-dt*2.2)));
+  const I=gzInis(y,dt), la=y.lat+GZ.y/RE+(I?I.y/RE:0), lo=y.lon+(GZ.x+(I?I.x:0))/RE/Math.cos(y.lat), al=I?I.h:Math.max(y.h+gzBasinc(y.h)+GZ.h,F.gs+F.b.ground+90), p={lat:F.lat,lon:F.lon}, q={lat:la,lon:lo}, d=dist(p,q), vy=d/dt, h0=F.hdg;
+  F.lat=la; F.lon=lo; F.dist+=d; F.v+=(clamp(vy,20,P.max*1.15)-F.v)*(1-Math.exp(-dt*1.2)); if (d>.02) F.hdg=wrap(F.hdg+wrap((I&&I.w>.9&&I.al<900?F.plan.hdg:course(p,q))-F.hdg)*(1-Math.exp(-dt*2.2)));
   const w=wrap(F.hdg-h0)/dt; GZ.dn=(GZ.dn||0)+(w-(GZ.dn||0))*(1-Math.exp(-dt*1.1)); F.roll+=(clamp(Math.atan(GZ.dn*F.v/G),-.6,.6)-F.roll)*(1-Math.exp(-dt*1.6));
-  F.vs+=(clamp((al-F.alt)/dt,-45,45)-F.vs)*(1-Math.exp(-dt*1.5)); F.alt=al; F.maxAlt=Math.max(F.maxAlt,al); F.gam=Math.asin(clamp(F.vs/Math.max(F.v,20),-.4,.4));
-  const aoa=(1.5+7*clamp((P.vr*1.7-F.v)/P.vr,0,1))*D2R; F.pit+=(F.gam+aoa-F.pit)*(1-Math.exp(-dt*2)); F.left=dist(F,F.plan||F.to); if (F.gNow!==undefined) F.gs=F.gNow; F.thrShow=clamp(.45+F.gam*2.2,.05,1);
+  if (!GZ.fl) F.vs+=(clamp((al-F.alt)/dt,-45,45)-F.vs)*(1-Math.exp(-dt*1.5)); F.alt=al; F.maxAlt=Math.max(F.maxAlt,al); F.gam=Math.asin(clamp(F.vs/Math.max(F.v,20),-.4,.4));
+  const aoa=(1.5+7*clamp((P.vr*1.7-F.v)/P.vr,0,1))*D2R; F.pit+=(F.gam+aoa-F.pit)*(1-Math.exp(-dt*2)); F.left=I?Math.max(I.al,0):dist(F,F.plan||F.to); if (F.gNow!==undefined) F.gs=F.gNow; F.thrShow=F.flare?.05:clamp(.45+F.gam*2.2,.05,1);
+  if (GZ.fl&&F.alt<=F.gs+F.b.ground) { const s=-F.vs; F.alt=F.gs+F.b.ground; F.hdg=F.plan.hdg; if (F.tk) F.gp=F.gc=1; sesOlay('temas',s); efDegme(s); KOK.js=Math.min(.03,.004+Math.max(0,s)*.005); GZ.fl=0; GZ.in=1; tekerKoy(s); }
+}
+/* pist belli olunca son yaklaşma: x, y pist eksenine oturtma (m), h uçağın yüksekliği, al teker koyma noktasına kalan yol. Gerçek uçak pas geçerse ağırlık (GZ.w) sıfıra iner ve yine yalnız gerçeği izlenir */
+function gzInis(y,dt){
+  const pl=F.plan; if (!gerPist(F.to)||!pl||!pl.r) return null; const b=F.b.ground, P=F.P, p={lat:y.lat+GZ.y/RE,lon:y.lon+GZ.x/RE/Math.cos(y.lat)}, d=dist(p,pl), bt=wrap(course(pl,p)-pl.hdg-Math.PI), al=d*Math.cos(bt), cr=d*Math.sin(bt), s=GZ.N[GZ.N.length-1];
+  const L=y.h+gzBasinc(y.h)+GZ.h, prof=pl.el+Math.max(al,0)*.0524+b, pas=!s.yer&&s.vs>2.5&&s.h>pl.el+70, uy=!pas&&Math.abs(cr)<150&&(GZ.w>.5||Math.abs(L-prof)<150+al*.02);
+  GZ.w=clamp(GZ.w+(uy?Math.min(.06*dt,Math.max(0,smooth(6500,2500,al)-GZ.w)):-.2*dt),0,1); const w=GZ.w, e=GZ.w*smooth(3000,500,al), x=e*cr*Math.cos(pl.hdg), yy=-e*cr*Math.sin(pl.hdg);
+  let h=lerp(Math.max(L,F.gs+b+lerp(20,70,smooth(1500,5000,al))),prof,w);
+  if (!GZ.fl&&w>.9&&al<1500&&h-b-pl.el<55) { GZ.fl=1; F.vs=clamp(F.vs,-6,0); }
+  if (GZ.fl&&pas) { GZ.fl=0; F.flare=false; GZ.h+=F.alt-L; GZ.w=0; h=F.alt; }
+  if (GZ.fl) { const v=Math.max(F.v,20), ust=al<pl.esik+20, hh=F.alt-b-(ust?F.gs:pl.el+clamp(F.gs-pl.el,0,6)), fl=Math.max(6,v*.16); let vs=clamp(-v*.0524+(prof-F.alt)*.16,-v*.115,2);
+    if (hh<fl) { vs=Math.max(vs,-(.55+hh*.19)+Math.min(0,(pl.r.hB-pl.r.hA)*pl.g/pl.r.len*v||0)); F.flare=true; } F.vs+=(vs-F.vs)*(1-Math.exp(-dt*2.4)); h=F.alt+F.vs*dt; if (!ust) h=Math.max(h,F.gs+b+.4); }
+  return {x,y:yy,h,al,w};
+}
+/* iniş koşusu: istenen hız (m/s). Gerçek uçak pistten çıkarken, yavaşlayınca ya da noktası gelmeyince oyunun otopilotuna geçer */
+function gzRule(dt){
+  const hd=performance.now()-gzGec(); GZ.t+=dt*1e3*(1+clamp((hd-GZ.t)/1e4,-.12,.12)); const N=GZ.N, s=N[N.length-1], pl=F.plan, y=gzYer(N,GZ.t), z=gzYer(N,GZ.t+500), v=dist(y,z)*2, d=dist(y,F), on=d*Math.cos(wrap(course(F,y)-pl.hdg)), d2=dist(y,pl), yan=Math.abs(d2*Math.sin(wrap(course(pl,y)-pl.hdg)));
+  const yas=(GZ.t-s.t)/1e3, hiz=yas>0?s.v-1.5*yas:v; 
+  if (hiz>17&&yan<pl.r.w/2+25&&yas<12&&Math.abs(on)<900&&rwAlong()<pl.r.len-F.v*F.v/4-80) return clamp(hiz+(yas>0?0:on*.04),15,F.v+2);
+  GZ.ac=0; GZ.in=0; F.tx=taxiIn(pl.I,pl.r,pl.g,rwAlong(),F.v,turnR(F.P)); hudT=0; toast('Canlı iniş tamamlandı. Park yerine otopilot götürüyor',4500);
 }
 function gzTick(){
-  if (!gzVar()) { if (GZ) GZ=null; return; } if (F.over||F.landed||document.hidden||F.paused||!gzAcik()||GZ.at||(GZ.sn=(GZ.sn||0)+1)%12) return;
+  if (!gzVar()) { if (GZ) GZ=null; return; } if (F.over||document.hidden||F.paused||!gzAcik()||GZ.at||(GZ.sn=(GZ.sn||0)+1)%12) return;
   const t=performance.now(), s=GZ.N[GZ.N.length-1], u=dist(F,F.to), agl=F.alt-F.gs;
   if (u<15e4&&!GZ.bi&&!s.g) { GZ.bi=1; const me=GZ; fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(F.to.lat*R2D).toFixed(2)}&longitude=${(F.to.lon*R2D).toFixed(2)}&current=pressure_msl`).then(r=>r.json()).then(j=>{ const p=j.current.pressure_msl; if (p>930&&p<1070&&GZ===me) { const e=gzBasinc(F.alt); me.bas=(p-1013.25)*8.3; me.h-=gzBasinc(F.alt)-e; } }).catch(()=>{}); }
-  if (u<2e4&&t-(GZ.pt||0)>800) { GZ.pt=t; const w=gzPist(); if (w&&(w.al<9e3||agl<500)) { F.ger.pist=w; GZ.ac=0; GZ.bit=1; F.ger.canli=0; setPlan(); F.phase='final'; hudT=0; toast(`Gerçek uçak ${w.id} pistine yaklaşıyor. İnişi otopilot tamamlıyor`,5000); return; } }
+  if (!F.ground&&u<2e4&&t-(GZ.pt||0)>800) { GZ.pt=t; const w=gzPist(), e=F.ger.pist, pl=F.plan;
+    if (w&&(w.al<9e3||agl<500)&&(!e||e.r!==w.r||e.g!==w.g)) { F.ger.pist=w; setPlan(); F.phase='final'; hudT=0; toast(`Gerçek uçak ${w.id} pistine iniyor, canlı izliyorsun`,5000); }
+    else if (e&&!w&&!GZ.fl) { const d=dist(F,pl), k=wrap(course(pl,F)-pl.hdg-Math.PI), al=d*Math.cos(k); if (Math.abs(d*Math.sin(k))>400+Math.max(al,0)*.05||al<-pl.len*.6||Math.abs(wrap(F.hdg-pl.hdg))>.6) { F.ger.pist=null; GZ.w=0; F.phase='nav'; setPlan(); hudT=0; toast('Gerçek uçak pas geçti, izlemeyi sürdürüyorsun'); } } }   // pas geçti
+  const son=F.ground||F.ger.pist&&F.left<4500&&GZ.w>.5;   // son bir dakika: nokta gelmese de iniş aynı hızla tamamlanır
   if (agl<700&&u>3e4) { gzBirak('Gerçek uçak başka bir yere iniyor. Otopilot varışa sürdürüyor'); return; }
-  const ara=gzAra(); if (ara>240||uckDur()) { gzBirak('Bugünkü sorgu hakkı bitti. Buradan sonrası otopilotta'); return; }
-  if (GZ.yok>2&&t-s.t>6e4||t-s.t>Math.max(17e4,ara*2.2e3)) { gzBirak('Gerçek uçağın sinyali kayboldu. Buradan sonrası otopilotta'); return; }
+  const ara=gzAra(); if (!son&&(ara>240||uckDur())) { gzBirak('Bugünkü sorgu hakkı bitti. Buradan sonrası otopilotta'); return; }
+  if (!son&&(GZ.yok>2&&t-s.t>6e4||t-s.t>Math.max(17e4,ara*2.2e3))) { gzBirak('Gerçek uçağın sinyali kayboldu. Buradan sonrası otopilotta'); return; }
   if (GZ.yuk||t<Math.max(GER.son,RDR.tt)+uckAra()||t-GZ.son<(GZ.don||GZ.yok&&!araVar()?0:ara*1e3-200)) return; GZ.don=0;
-  gzSor().then(q=>{ if (!q||!GZ.ac) return; if (!q.s) { GZ.yok++; return; } GZ.yok=0; if (q.s.yer) { gzBirak(u<3e4?'Gerçek uçak indi. Buradan sonrası otopilotta':'Gerçek uçak başka bir yere indi. Otopilot varışa sürdürüyor'); return; } gzEkle(q.s); if (Math.hypot(GZ.x,GZ.y)>12e3) gzAtla(); });
+  gzSor().then(q=>{ if (!q||!GZ.ac) return; if (!q.s) { GZ.yok++; return; } GZ.yok=0; if (q.s.yer&&F.ger.pist&&F.plan&&u<9e3) { const y=q.s, e=GZ.N[GZ.N.length-1]; y.h=F.plan.el; y.vs=0; if (y.yy) y.y=dist(e,y)>25?course(e,y):e.y; if (y.vy) y.v=dist(e,y)/Math.max(.5,(y.t-e.t)/1e3); } else if (q.s.yer) { gzBirak(u<3e4?'Gerçek uçak indi. Buradan sonrası otopilotta':'Gerçek uçak başka bir yere indi. Otopilot varışa sürdürüyor'); return; } gzEkle(q.s); if (Math.hypot(GZ.x,GZ.y)>12e3) gzAtla(); });
 }

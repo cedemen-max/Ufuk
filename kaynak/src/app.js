@@ -431,9 +431,9 @@ function step(dt){
   const P=F.P; F.t+=dt; let o;
   if (F.ok) { okStep(dt); return; }
   if (F.hold>0) { F.hold-=dt; return; }
-  if (gzAcik()) { if (F.tk) tekerAdim(dt); gzStep(dt); return; }
+  if (gzAcik()&&!F.ground) { if (F.tk) tekerAdim(dt); gzStep(dt); return; }
   if (F.tk) tekerAdim(dt);
-  if (F.auto) o=pilot(dt);
+  if (F.auto) { o=pilot(dt); if (F.ground&&gzAcik()) o.v=gzRule(dt)??o.v; }
   else { const x=clamp(input.x+input.kx+input.tx,-1,1), y=clamp(input.y+input.ky+input.ty,-1,1); F.thr=clamp(F.thr+input.kt*dt*.5,0,1);
     const gm=P.bank>60?55:P.heli?0:P.vr>60?16:24; o={roll:x*P.bank*D2R,gam:y*gm*D2R,v:F.ground?(F.thr<.3?F.thr/.3*13:lerp(13,P.max,(F.thr-.3)/.7)):P.heli?F.thr*P.max:lerp(P.vr*.95,P.max,F.thr),x,y}; if (P.heli) { o.gam=null; o.vs=Math.max(y*P.climb,-(1.4+Math.max(0,F.alt-F.gs-F.b.ground)*.16)); } }
   if (!F.auto) alignAssist(o,clamp(input.x+input.kx+input.tx,-1,1));
@@ -469,8 +469,11 @@ function step(dt){
     if (F.auto&&!P.heli&&!acilSuz()&&(F.phase!=='final'||F.left>420)) { F.gam=Math.max(F.gam,.06); return; }
     if (!F.auto&&(sink>Math.max(6,P.climb*.75)||Math.abs(F.roll)>35*D2R)) { sesOlay('carp'); crash(); return; }
     sesOlay('temas',sink); efDegme(sink); KOK.js=Math.min(.03,.004+Math.max(0,sink)*.005); if (kar) { if (F.auto) F.gp=F.gc=1; else { F.belly=true; F.gp=F.gc=0; F.ground=true; F.landed=true; F.sink=Math.max(0,sink); F.gam=0; F.phase='yer'; F.flare=false; F.thr=0; paintThr(); toast('Gövde üstü iniş! Tekerlekler kapalıydı.',5000); return; } }
-    F.ground=true; F.landed=true; F.sink=Math.max(0,sink); F.rolled=0; F.gam=0; F.phase=F.auto?'stop':'yer'; F.flare=false; F.len=F.plan?F.plan.len:1500; if (F.auto&&F.plan&&F.plan.r&&!P.heli&&!acilSuz()) F.tx=taxiIn(F.plan.I,F.plan.r,F.plan.g,rwAlong(),F.v,turnR(P)); if (!F.auto) { F.thr=0; paintThr(); toast(sink<1.5?'Tereyağı gibi iniş':sink<3.5?'Güzel iniş':'Sert iniş'); }
+    tekerKoy(sink);
   }
+}
+function tekerKoy(sink){
+  const P=F.P; F.ground=true; F.landed=true; F.sink=Math.max(0,sink); F.rolled=0; F.gam=0; F.phase=F.auto?'stop':'yer'; F.flare=false; F.len=F.plan?F.plan.len:1500; if (F.auto&&F.plan&&F.plan.r&&!P.heli&&!acilSuz()) F.tx=taxiIn(F.plan.I,F.plan.r,F.plan.g,rwAlong(),F.v,turnR(P)); if (!F.auto) { F.thr=0; paintThr(); toast(sink<1.5?'Tereyağı gibi iniş':sink<3.5?'Güzel iniş':'Sert iniş'); }
 }
 function move(d){ const q=dest(F,F.hdg,d), dc=F.hdg-course(F,q); F.lat=q.lat; F.lon=q.lon; F.dist+=d; if (d>50) { /* büyük daire boyunca yön değişimi */ F.hdg=wrap(F.hdg+Math.sin(F.hdg)*Math.tan(F.lat)*d/RE); } else F.hdg=wrap(F.hdg+Math.sin(F.hdg)*Math.tan(clamp(F.lat,-1.55,1.55))*d/RE); }
 function maxWarp(){ const agl=F.alt-F.gs; if (F.ok||gzAcik()) return 1; if (F.tur) return F.auto?5:3; if (acilSuz()) return 3; if (F.ground) return F.auto?10:3; if (!F.auto) return 10; if (F.phase==='final') return agl<150?3:agl<900?10:20; if (F.phase==='climb'||agl<400) return 10; return F.left&&F.left<F.plan?.D*2.4?20:200; }
