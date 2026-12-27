@@ -116,8 +116,14 @@ function apBuild(a,raw){
   let rws=runwaysFrom(a,raw).filter(r=>Math.min(V2.len(r.A),V2.len(r.B),V2.len(V2.add(r.A,r.u,r.len/2)))<6500); if (!rws.length) return Object.assign(apFallback(a),{raw});
   if (a.rw&&a.rw.hard===false) rws.forEach(r=>r.hard=false); let G=taxiGraph(raw,rws), st=standsFrom(raw,G,rws); return {a,rws,G,stands:st,raw,src:'osm'};
 }
+/* harita uçuşun başında inmediyse (yalnız kayıttaki tek pist biliniyorsa) yolda yeniden istenir; gelince pistler, zemin ve plan yenilenir */
+async function apYenile(a){
+  const j=APT.get(a), E=j&&j.info; if (!E||!E.eksik||E.yt) return; E.yt=1; const iz=()=>gzAcik()&&!F.ground&&GZ.w<.5, son=()=>F&&F.to===a&&(F.phase==='final'&&!iz()||F.ground&&F.landed);
+  try { const r=apBuild(a,await osmRaw(a)); if (r.src!=='osm') { E.eksik=0; return; } const Z=FLAT.filter(z=>z.a===a), sil=q=>q.forEach(z=>{ const i=FLAT.indexOf(z); if (i>=0) FLAT.splice(i,1); }); await apGround(r); if (son()) { sil(FLAT.filter(z=>z.a===a&&!Z.includes(z))); return; }
+    sil(Z); j.info=r; const i=shown.indexOf(E); if (i>=0) shown.splice(i,1); dropAirport(E); if (F&&(F.to===a||F.from===a)) { runwayLayer(r); if (F.to===a&&!F.ground) { if (F.ger) F.ger.pist=null; if (gzAcik()) { F.phase='nav'; GZ.pt=0; } setPlan(); } } } catch {} finally { setTimeout(()=>E.yt=0,2e4); }
+}
 function apInfo(a){
-  const h=APT.get(a); if (h) return h; const j=(async()=>{ let r=null; if (live!==false&&a.t!=='B') for (let k=0;k<2&&!r;k++) { try { r=apBuild(a,await osmRaw(a)); } catch (e) { if (!k) await new Promise(q=>setTimeout(q,500)); } } r=r||apFallback(a); if (typeof apGround==='function') await apGround(r); j.info=r; return r; })(); APT.set(a,j); return j;
+  const h=APT.get(a); if (h) return h; const j=(async()=>{ let r=null; if (live!==false&&a.t!=='B') for (let k=0;k<2&&!r;k++) { try { r=apBuild(a,await osmRaw(a)); } catch (e) { if (!k) await new Promise(q=>setTimeout(q,500)); } } if (!r) { r=apFallback(a); if (live!==false&&a.t!=='B') r.eksik=1; } if (typeof apGround==='function') await apGround(r); j.info=r; return r; })(); APT.set(a,j); return j;
 }
 /* üstünde uçak olmayan park yerleri (meydan.js); hepsi doluysa hepsi */
 const bosYer=I=>{ const b=I.stands.filter(s=>!s.dolu); return b.length?b:I.stands; };

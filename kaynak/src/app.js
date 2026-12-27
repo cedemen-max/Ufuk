@@ -283,7 +283,7 @@ let kayT=0;
 function ucusYaz(){ if (!F||F.tur||F.ok||F.uzay||F.over||F.ground||!F.from) return; store.set('ucus',{t:Date.now(),from:F.from.icao,to:F.to?F.to.icao:null,plane:F.P.id,lat:F.lat,lon:F.lon,hdg:F.hdg,alt:F.alt,gs:F.gs,v:F.v,thr:F.thr,sure:F.t,dist:F.dist,total:F.total,maxAlt:F.maxAlt,ger:F.ger,hayk:hayUcus()}); }
 function ucusSil(){ try { localStorage.removeItem(anahtar('ucus')); } catch {} }
 function ucusOku(){ const u=store.get('ucus',null); if (!u||!(Date.now()-u.t<3*864e5)||![u.lat,u.lon,u.hdg,u.alt,u.gs,u.v,u.thr].every(Number.isFinite)) return null; const from=byCode.get(u.from), to=u.to?byCode.get(u.to):null, P=PLANES.find(p=>p.id===u.plane); return from&&P&&(to||!u.to)?{...u,from,to,P}:null; }
-function ucusTick(dt){ hayKay(); defTick(); if ((kayT-=dt)>0) return; kayT=5; if (F.landed) ucusSil(); else ucusYaz(); }
+function ucusTick(dt){ hayKay(); defTick(); if ((kayT-=dt)>0) return; kayT=5; if (F.to&&dist(F,F.to)<3e5) apYenile(F.to); if (F.landed) ucusSil(); else ucusYaz(); }
 function devamBoya(){ const b=$('devam'), u=ready?ucusOku():null; b.hidden=!u; if (u) b.lastElementChild.textContent=`${u.from.code} → ${u.to?u.to.code:'Serbest'}, ${u.to?km(dist(u,u.to))+' kaldı':u.P.name}`; }
 function devamEt(){ const u=ucusOku(); if (!u) { devamBoya(); return; } sel.from=u.from; sel.to=u.to; sel.plane=u.P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); startFlight(u.from,u.to,u.P,'hava',u); }
 addEventListener('pagehide',ucusYaz); document.addEventListener('visibilitychange',()=>{ if (document.hidden) ucusYaz(); });

@@ -1,4 +1,4 @@
-# Canlı izleme. t127.py akis → "sorunsuz 29"; ARA=1 ile ara sunucu varmış gibi → "sorunsuz 31"; t127.py bak → iz_bak.png; t127.py olc (VERI=<4 sn'lik kayıt, jsonl>) gerçek uçaklarda sapmayı ölçer
+# Canlı izleme. t127.py akis → "sorunsuz 31"; ARA=1 ile ara sunucu varmış gibi → "sorunsuz 33"; t127.py bak → iz_bak.png; t127.py olc (VERI=<4 sn'lik kayıt, jsonl>) gerçek uçaklarda sapmayı ölçer
 from harness import *
 import harness
 mod=sys.argv[1] if len(sys.argv)>1 else 'akis'; ok=0; kotu=[]; hata=[]
@@ -22,7 +22,7 @@ SIM="""async ({iz,hak,sn,id})=>{
   const q=(L,o)=>{ const x=[...L].sort((a,b)=>a-b); return x.length?Math.round(x[Math.floor(x.length*o)]*10)/10:null; };
   return {n,enAz,sn:s/20,yer:[q(E,.5),q(E,.95),q(E,.999)],yuk:[q(H,.5),q(H,.95)],yon:[q(Y,.5),q(Y,.95)],yat:[q(R,.5),q(R,.95),q(R,1-1e-6)],sic:Math.round(sic),sat,bitti,deg,sonAc,enDik};
 }"""
-UYDUR="""async v=>{ await apInfo(F.to); apGround(info(F.to)); const r=info(F.to).rws.slice().sort((a,b)=>b.len-a.len)[0], e=frM(info(F.to).a,r.A), M=(m,y)=>dest(e,y,m), h=r.hdg, B=[M(15e3,h+Math.PI),M(2.4e4,h+Math.PI),M(9e4,h+Math.PI-.9),M(v,h+Math.PI-.5)]; let p={...B[3]}, i=2, y=course(p,B[2]), V=230, a=11000, L=[];
+UYDUR="""async v=>{ await apInfo(F.to); apGround(info(F.to)); const r=info(F.to).rws.slice().sort((a,b)=>b.len-a.len)[0], e=dest(frM(info(F.to).a,r.A),r.hdg+Math.PI/2,window.__yan||0), M=(m,y)=>dest(e,y,m), h=r.hdg, B=[M(15e3,h+Math.PI),M(2.4e4,h+Math.PI),M(9e4,h+Math.PI-.9),M(v,h+Math.PI-.5)]; let p={...B[3]}, i=2, y=course(p,B[2]), V=230, a=11000, L=[];
   for (let s=0;s<9e3;s++) { const f=i>=0?B[i]:e, u=dist(p,e), hv=u<4e4?80:u<1.2e5?140:230, he=Math.min(11000,Math.max(60,u*.052)), w=clamp(wrap(course(p,f)-y),-.035*150/V-.004,.035*150/V+.004); V+=clamp(hv-V,-.6,.6); const vs=clamp(he-a,-12,8); L.push([p.lat,p.lon,a,V,y,vs]); y+=w; a+=vs; p=dest(p,y,V); if (i>=0&&dist(p,f)<V*22) i--; if (dist(p,B[0])<200||u<14e3) break; }
   /* son yaklaşma 3 derece, 70 m/s, eksenden 12 m sağda, yükseklik 15 m fazla bildirilir; sonra koşu ve çıkış */
   const pas=window.__pas, el=lerp(r.hA,r.hB,.1), son=dist(p,e); for (let x=-son,s=0,V=L[L.length-1][3],yn=12,yo=h;s<900;s++) { const yer=x>400&&!pas; V+=clamp((yer?(x>1500?9:25):70)-V,yer?-1.9:-.6,.6); if (x>1500&&!pas) { yn+=V*.45; yo=h+.47; } x+=V; const q=dest(dest(e,h,x),h+Math.PI/2,yn), ga=pas&&x>-900; a=ga?a+10:Math.max(el,el+(400-x)*.0524+15); L.push([q.lat,q.lon,yer?el:a,V,yo,ga?10:yer?0:-V*.0524,yer?1:0]); if (yn>250||x>9e3) break; } return L; }"""
@@ -70,6 +70,8 @@ with sync_playwright() as p:
         r=yeni(L,40); T('az hakla da inise yeter',r['deg'] and r['deg']['canli'] and (AR or r['n']<=36),r)
         r=yeni(L,8); T('hak bitince otopilot',AR and r['deg'] and r['deg']['canli'] or r['bitti'] and 'hakkı' in r['bitti'][2] and r['bitti'][1]=='nav',r['bitti'])
         E('()=>{ window.__pas=1; }'); P2=E(UYDUR,1e5); r=yeni(P2,200); T('pas gecerse izlemeyi surdurur',not r['deg'] and 'pas geçti' in E('window.__ts'),[r['bitti'],E('[F.alt,gzAcik(),!!F.ger.pist,F.left,GZ.w,GZ.fl,GZ.N.at(-1).vs,window.__ts]')])
+        E('()=>{ window.__pas=0; window.__yan=300; }'); r=yeni(E(UYDUR,1e5),200); d=r['deg'] or {}; x=E("()=>{ const I=info(F.to), r=I.rws[0]; return Math.abs(V2.cr(r.u,V2.sub(toM(I.a,F),r.A))); }"); T('haritada olmayan yan piste canli iner',d.get('canli') and .2<d['sink']<2.2 and r['bitti'] and 'park' in r['bitti'][2].lower() and 270<x<700 and 'pas geçti' not in E('window.__ts'),[x,d,r['bitti'],E('window.__ts')]); E('()=>{ window.__yan=0; }')
+        r=E("async()=>{ const a=F.to, I=info(a), r0=I.rws[0], n=[-r0.u[1],r0.u[0]], es=osmRaw; osmRaw=async()=>[0,300].map(y=>({c:'runway',t:2,ref:'',p:[V2.add(r0.A,n,y),V2.add(r0.B,n,y)]})); I.eksik=1; I.yt=0; F.ground=false; F.phase='nav'; await apYenile(a); osmRaw=es; const J=info(a); return [J!==I,J.rws.length===2,!J.eksik,shown.includes(J),!shown.includes(I),FLAT.filter(z=>z.a===a).length===1,F.plan.I===J||F.plan.r===undefined||J.rws.includes(F.plan.r)]; }"); T('gec gelen harita pistleri yeniler',all(r),r)
         K=L[:200]+[[*L[200],1]]*200; r=yeni(K,100); T('baska yere inerse',r['bitti'] and 'başka' in r['bitti'][2],r['bitti'])
         E("GZ.ac=1;GZ.yok=3;GZ.N[GZ.N.length-1].t=performance.now()-7e4;GER.hak=90"); E("for (let i=0;i<13;i++) gzTick()"); T('sinyal kaybolunca otopilot',E("!gzAcik()&&/sinyali/.test($('toast').textContent)"),E("$('toast').textContent"))
         if AR:
