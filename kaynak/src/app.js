@@ -122,7 +122,7 @@ function elevAt(p,z=9){
 }
 
 /* ---------- durum ---------- */
-const opt = Object.assign({img:'oto',unit:'m',tod:'gun',bina:'1',lab:'1',trf:'2',yer:'1',snd:'1',hava:'gercek',etki:'1',acil:'0',tel:'tr',inv:'0',q:'2',ctl:'dok',kisik:'1',canli:'1',reh:'tr',rehG:'3'}, store.get('opt',{})); if (!opt.v2) { opt.v2=1; opt.q='2'; delete opt.logo; } if (!opt.v3) { opt.v3=1; opt.snd='1'; }
+const opt = Object.assign({img:'oto',unit:'m',tod:'gun',bina:'1',lab:'1',trf:'2',yer:'1',snd:'1',hava:'gercek',etki:'1',acil:'0',tel:'tr',inv:'0',q:'2',ctl:'dok',kisik:'1',canli:'1',reh:'tr',rehG:'3',gerS:'1',gerH:'1'}, store.get('opt',{})); if (!opt.v2) { opt.v2=1; opt.q='2'; delete opt.logo; } if (!opt.v3) { opt.v3=1; opt.snd='1'; }
 /* çökme koruması: sayfa ekrandayken kapanırsa (ör. iPad belleği dolarsa) bir sonraki açılış hafif kalitede olur */
 const COKTU=(()=>{ let v=null; try { v=localStorage.getItem('ufuk.acik'); } catch {}
   const yaz=on=>{ try { on?localStorage.setItem('ufuk.acik','1'):localStorage.removeItem('ufuk.acik'); } catch {} };
@@ -288,7 +288,7 @@ function devamBoya(){ const b=$('devam'), u=ready?ucusOku():null; b.hidden=!u; i
 function devamEt(){ const u=ucusOku(); if (!u) { devamBoya(); return; } sel.from=u.from; sel.to=u.to; sel.plane=u.P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); startFlight(u.from,u.to,u.P,'hava',u); }
 addEventListener('pagehide',ucusYaz); document.addEventListener('visibilitychange',()=>{ if (document.hidden) ucusYaz(); });
 async function startFlight(from,to,P,mode,dv,tur){
-  if (busy) return; busy=true; const fb=$('fly'), ft=fb.textContent; fb.textContent='Havaalanı hazırlanıyor'; fb.disabled=true;
+  if (busy) return; busy=true; gerOrtam(dv&&dv.ger); const fb=$('fly'), ft=fb.textContent; fb.textContent='Havaalanı hazırlanıyor'; fb.disabled=true;
   try { const j=[wait(apInfo(from),dv&&dv.canli?1500:7000),wait(glbGet(P.id).catch(()=>{}),12000),wait(rzOnden(from,to),2500)]; if (to&&to!==from) { const q=apInfo(to).catch(()=>{}); if (dist(from,to)<1.5e5) j.push(wait(q,7000)); } await Promise.all(j); } catch {}
   if (F0.n!==FLAT.length) { if (F0.u) try { scene.globe._surface.invalidateAllTiles(); } catch {} F0.n=FLAT.length; } F0.u=1;   // önceki uçuşta düzlenmeden kurulan arazi yenilensin
   fb.textContent=ft; fb.disabled=false; busy=false;

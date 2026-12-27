@@ -101,7 +101,7 @@ function sunAt(p,ms){ const dt=new Date(ms), day=(ms-Date.UTC(dt.getUTCFullYear(
 function nightTick(dt,p,agl){
   const sk=scene.skyAtmosphere; if (sk&&!sk._uf) { sk._uf=1; const set=C.SkyAtmosphere.prototype.setDynamicLighting; sk.setDynamicLighting=function(){ set.call(this,NIGHT.d>.02?C.DynamicAtmosphereLightingType.SUNLIGHT:C.DynamicAtmosphereLightingType.NONE); }; }
   if ((NIGHT.t-=dt)>0) return; NIGHT.t=.5; const m=opt.tod, eq=Date.UTC(2027,2,20); let ms, d;
-  if (m==='simdi') { ms=Date.now()+(F?F.t*1000:0); const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=1-smooth(-8*D2R,5*D2R,s.al); }
+  if (m==='simdi') { if (F&&(F.ms0===undefined||gzAcik())) F.ms0=Date.now()-F.t*1e3; ms=F?F.ms0+F.t*1e3:Date.now(); const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=1-smooth(-8*D2R,5*D2R,s.al); }
   else if (m==='aksam') { ms=eq+(18-1.8/Math.max(.35,Math.cos(p.lat))/15-p.lon*R2D/15)*36e5; const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=.42; }
   else if (m==='gece') { ms=eq+(24.2-p.lon*R2D/15)*36e5; NIGHT.alt=-.8; NIGHT.az=0; d=1; } else { d=0; NIGHT.alt=1; NIGHT.az=3.6; }
   { let en=20; if (F&&agl<8000) try { en=scene.globe._surface._tilesToRender.reduce((a,t)=>Math.max(a,t.level),0); } catch {} NIGHT.ac+=((en<11?.1:1)-NIGHT.ac)*.6; }   // ayrıntı gelene kadar kaba ışık lekesi gösterme

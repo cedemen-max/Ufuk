@@ -70,6 +70,11 @@ function gerListe(){
       :`<p class="gb">${o.n?'Buradaki uçakların nereye gittiği bulunamadı.':'Gönüllü alıcılar burada şu an uygun uçak görmüyor.'} ${ARA?'':'Hollanda, İngiltere ya da New York genelde doludur.'}</p>`; L.scrollTop=0;
   }).catch(x=>{ if (no!==GER.no) return; console.warn('gercek',x.message); L.innerHTML=gerHata(x); });
 }
+/* gerçek uçuşta saat ve hava: ekrandaki iki kutuya göre (opt.gerS, opt.gerH). Oyuncunun kendi ayarları turda olduğu gibi TUR.eski'de bekler, uçuş bitince geri gelir */
+function gerOrtam(v){
+  if (TUR.ger) { Object.assign(opt,TUR.eski||{}); TUR.eski=TUR.ger=null; } if (!v) return; TUR.eski={tod:opt.tod,hava:opt.hava}; TUR.ger=1;
+  opt.tod=opt.gerS==='1'?'simdi':opt.tod==='simdi'?'gun':opt.tod; opt.hava=opt.gerH==='1'?'gercek':opt.hava==='gercek'?'0':opt.hava; NIGHT.t=0;
+}
 function gerBasla(q){
   const a=q.a, s=gerSimdi(a), P=q.P, o=q.o===undefined?GER.onb.get(GER.yer):q.o; closeSheets(); sel.from=q.A; sel.to=q.B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste();
   /* listedeki öbür uçaklar da gerçek: radar yeni bir istek yapmadan onları gösterir */
@@ -82,6 +87,7 @@ function gerOlaylar(){
   $('ksFi').hidden=!ARA;
   if (window.LOCAL_TILES) $('bGercek').hidden=true;
   $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); gerListe(); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b||b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
+  for (const k of ['gerS','gerH']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
   $('gercekF').onsubmit=e=>{ e.preventDefault(); gerAra(); };
   $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.t) { GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) gerBasla(q); };
 }
