@@ -29,7 +29,7 @@ def dargovde():
     g+=move(fg('A320-family/a320.nlg.ac'),off(7.83,-1.83,0)); g+=move(fg('A320-family/a320.nlg.tires.ac'),off(7.83-.306,-1.83-1.933,0))
     tx['NWA.png']=IM('A320-family/NWA.png'); tx['mainwheel.png']=IM('A320-family/mainwheel.png')
     for p in g: p['node']='takim'; las(p) if 'Tires' in nm(p) else setz(p,5 if 'OLEO' in nm(p) else 0)
-    return out+g,tx,dict(cy=2.35,norm=.84,mt={'image1':1024,'NWA.png':512,'mainwheel.png':256},eye=[.5,.75,15.6],win=[2.05,.6,-6.6],root=[2.3,-1.4,4],yazi=[5.2,12.2,1.2],logo=[-15.35,4.5,3.7],bant=[-13.2,.62],fin=[2.28,-8,.6],pen=1)
+    return out+g,tx,dict(cy=2.35,norm=.84,mt={'image1':1024,'NWA.png':512,'mainwheel.png':256},eye=[.5,.75,15.6],win=[2.05,.6,-6.6],root=[2.3,-1.4,4],yazi=[7.2,12.2,1.57],logo=[-15.35,4.5,3.7],bant=[-13.2,.62],fin=[2.28,-8,.6],pen=1)
 def genisgovde():
     pr,tx=fr('a333'); out=[]
     for p in pr:
@@ -47,7 +47,7 @@ def genisgovde():
         out.append(p)
     F=fg('A330-300/a330-300-main.ac'); tx['landing-gears.png']=IM('A330-300/landing-gears.png'); g=keep(F,'^(L|R|N)Gear|GearBase|GearComp|gear\\.hyd|Wheel')
     for p in g: p['node']='takim'; las(p) if 'Wheel' in nm(p) else setz(p,5 if 'Compressor' in nm(p) else 0)
-    move(g,[-.1,0,4.8]); return out+g,tx,dict(cx=-.1,cy=.1,mt={'_23_blank_png_001':2048,'wings_main_png_001':1024,'landing-gears.png':512},eye=[.6,1.35,26.4],win=[2.9,.8,-11],root=[3.2,-1.6,8],yazi=[8.5,21.5,1.62],logo=[-26.6,7.2,5.3],bant=[-22.3,.62],fin=[3.3,-15,.9],pen=1)
+    move(g,[-.1,0,4.8]); return out+g,tx,dict(cx=-.1,cy=.1,mt={'_23_blank_png_001':2048,'wings_main_png_001':1024,'landing-gears.png':512},eye=[.6,1.35,26.4],win=[2.9,.8,-11],root=[3.2,-1.6,8],yazi=[13.9,21.5,2.3],logo=[-26.6,7.2,5.3],bant=[-22.3,.62],fin=[3.3,-15,.9],pen=1)
 def dev():
     pr,tx=fr('a380'); pr=dedupe(drop(pr,'^(gearbay|slot|slat\\d+$|bathtub|door\\dB)')); out=[]; tx['F-WWDD_png']=IM('A380-omega/blank.png')
     for p in pr:
@@ -60,7 +60,7 @@ def dev():
         out.append(p)
     F=fg('A380-omega/a380.ac'); tx['landing-gears.png']=IM('A380-omega/landing-gears.png'); g=keep(F,'^(L|R|L2|R2|N)Gear|GearBase|GearComp|gear\\.hyd|Wheel')
     for p in g: p['node']='takim'; las(p) if 'Wheel' in nm(p) else setz(p,5 if 'Compressor' in nm(p) else 0)
-    move(g,[.1,-1.5,34.6]); return out+g,tx,dict(cx=.1,cy=4.9,mt={'F-WWDD_png':2048,'landing-gears.png':512},eye=[.7,-.2,33.2],win=[3.6,-.4,-11],root=[4,-2.6,12],yazi=[12,27.5,2.75],logo=[-29.8,10.4,6.6],bant=[-23.5,.62],fin=[4.5,-14,1.1],pen=1)
+    move(g,[.1,-1.5,34.6]); return out+g,tx,dict(cx=.1,cy=4.9,mt={'F-WWDD_png':2048,'landing-gears.png':512},eye=[.7,-.2,33.2],win=[3.6,-.4,-11],root=[4,-2.6,12],yazi=[18.9,27.5,1.4],logo=[-29.8,10.4,6.6],bant=[-23.5,.62],fin=[4.5,-14,1.1],pen=1)
 def supersonik():
     pr=fg('Concorde/concorde.ac'); pr=drop(pr,'Flame|Reheat|HullInside|Cockpit|^O[FLR]|^Wheel$|Pillar|Tail(door|ram|strut|wheels)|Littledoor|ActuatingC|MainActuator|MainCylinder|Lmainram|Rmainram|Mainram'); tx={'concorde.png':IM('Concorde/concorde.png'),'concorde-window.png':IM('Concorde/concorde-window.png')}
     tx['concorde.png']=temiz(tx['concorde.png'],sat=50,white=250,rect=[(60,0,520,48),(130,90,700,360),(20,430,345,600)][:0]); a=np.array(tx['concorde.png']); 
@@ -76,7 +76,7 @@ def supersonik():
         elif re.match('Wing|.*ailaron|.*doorclosed|Fs?ucd|Back',n): setz(p,4)
         elif re.match('Nozzle|Primary|Engine',n): setz(p,5); p['color']=[.22,.21,.2,1]
         if re.match('Fhub|Fram|Fstrut|Fwheels|LActuatingP|LMainP|LMainstrut|Lmain|Lpiston|RActuatingP|RMainP|RMainstrut|Rmain|Rpiston',n): p['node']='takim'; las(p) if 'wheels' in n else setz(p,5)
-    return pr,tx,dict(cy=.6,eye=[.45,.9,22.9],win=[1.5,.75,-1],root=[1.5,-.9,7],yazi=[6.5,15,.62],logo=[-24.6,4.6,2.5],bant=[-20.8,1.1],fin=[1.62,-9,.5],pen=1,mt={'concorde.png':2048})
+    return pr,tx,dict(cy=.6,eye=[.45,.9,22.9],win=[1.5,.75,-1],root=[1.5,-.9,7],yazi=[11,15,1.49],logo=[-24.6,4.6,2.5],bant=[-20.8,1.1],fin=[1.62,-9,.5],pen=1,mt={'concorde.png':2048})
 def isjeti():
     pr,tx=fr('citation'); pr=drop(pr,'SpdBrk|inside|Frwhwell|Wwell|Aft_BaggageComp|fan(Medium|Slow)|beacon|reverserClamp'); tx['Lv2_png']=temiz(tx['Lv2_png'].resize((2048,2048),Image.LANCZOS),sat=40,white=200,dil=5); out=[]
     for p in pr:
@@ -95,7 +95,7 @@ def isjeti():
     for p in g: p['node']='takim'; p['tex']='Lv2.png'; las(p) if 'wheel' in nm(p) else setz(p,5); 
     for p in g: p['solid']='wheel' not in nm(p); p['color']=[.7,.71,.72,1]
     tx['Lv2.png']=tx['Lv2_png']; W=np.concatenate([p['p'] for p in out if nm(p)=='Fuselage']); FW=np.concatenate([q['p'] for q in fg('Citation/Citation-II.ac') if nm(q)=='engine.left.cowling']); E1=np.concatenate([p['p'] for p in out if nm(p)=='LEngine'])
-    move(g,[0,E1[:,1].max()-FW[:,1].max(),E1[:,2].max()-FW[:,2].max()]); return out+g,tx,dict(cy=1.15,norm=.8,mt={'Lv2_png':2048,'Lv2.png':256},eye=[.35,.35,3.1],win=[.85,.3,-1.2],root=[.9,-.6,1],yazi=[-.5,1.3,.45],logo=[-6.15,2.15,1.05],bant=[-4.2,.75],fin=[.68,-1.5,.35],cizgi=[-.42,-.28],pen=1)
+    move(g,[0,E1[:,1].max()-FW[:,1].max(),E1[:,2].max()-FW[:,2].max()]); return out+g,tx,dict(cy=1.15,norm=.8,mt={'Lv2_png':2048,'Lv2.png':256},eye=[.35,.35,3.1],win=[.85,.3,-1.2],root=[.9,-.6,1],yazi=[2.85,3.95,0.2],logo=[-6.15,2.15,1.05],bant=[-4.2,.75],fin=[.68,-1.5,.35],cizgi=[-.42,-.28],pen=1)
 def turboprop():
     pr,tx=fr('atr42'); pr=drop(pr,'cockpit_inside|fuselage_07[234]|^Gear|GearDr|MGear|NoWindows|wavefront'); tx['KFR_png_001']=IM('ATR-42-500/ATR-paintkit.png'); out=[]
     k=np.array(tx['KFR_png_001'].convert('RGB')); h=cv2.cvtColor(k,cv2.COLOR_RGB2HSV); k[(h[...,1]>60)]=255; k[880:925,1290:1400]=255; tx['KFR_png_001']=Image.fromarray(k).convert('RGBA')
@@ -118,7 +118,7 @@ def turboprop():
     for p in g: p['node']='takim'; p['color']=[.75,.76,.78,1]; las(p) if (p['tex'] and len(p['p'])//3 in(1168,343)) else setz(p,5)
     move(g,[.1,1.12,10.72]); 
     cx=.1; out.append(disk(-3.85,2.8,4.45,2.0,'pervane2')); out.append(disk(4.05,2.8,4.45,2.0,'pervane1')); 
-    return out+g,tx,dict(cx=cx,cy=1.75,mt={'KFR_png_001':2048,'ATR-W_png_001':1024,'ATR-W.png':512},eye=[.4,.75,8.6],win=[1.4,.25,-3],root=[1.2,-1,6],yazi=[4.4,8.0,.72],logo=[-9.5,3.0,2.1],bant=[-7.4,.7],fin=[1.5,-2.6,.5],cizgi=[-.75,-.58],pen=1)
+    return out+g,tx,dict(cx=cx,cy=1.75,mt={'KFR_png_001':2048,'ATR-W_png_001':1024,'ATR-W.png':512},eye=[.4,.75,8.6],win=[1.4,.25,-3],root=[1.2,-1,6],yazi=[5,8,0.95],logo=[-9.5,3.0,2.1],bant=[-7.4,.7],fin=[1.5,-2.6,.5],cizgi=[-.75,-.58],pen=1)
 def kargo():
     pr=fg('C-17/C-17.ac'); pr=drop(pr,'inner|CargoRamp2|NGWheelWell|^Gear|^box|Misc Body|strut H|newfuse|^disk$|Wing 1'); pr=dedupe(pr); im=IM('C-17/Blank.png'); tx={'C17':im}; 
     for p in pr:

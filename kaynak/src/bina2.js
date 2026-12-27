@@ -20,7 +20,7 @@ void main(){
     else { vec2 q; float o; if(t<8.5){ q=vec2(v_w.x/17.,0.); o=clamp(.9/17./max(w.x/17.,.053),0.,1.)*smoothstep(.5-max(w.x/17.,.027),.5,abs(fract(q.x)-.5)); if(w.x>6.) o=.11; c=vec3(.72,.74,.75)*y2; em=v_c.rgb*(.5+.5*smoothstep(60.,0.,v_w.y)); isik=.8; if(ge>.4) o=max(o,.16); }
       else { float b=max(3.6,min(9.,v_w.y*-.02+9.)); vec2 p=v_w/b; vec2 d1=abs(fract(vec2(p.x+p.y,p.x-p.y))-.5), yt=abs(fract(v_w.yy/(b*2.))-.5); float f=max(w.x,w.y)/b, k=.11; o=max(max(1.-smoothstep(k,k+f*.7,.5-d1.x),1.-smoothstep(k,k+f*.7,.5-d1.y)),1.-smoothstep(.06,.06+f*.5,.5-yt.x)); o=mix(o,.55,smoothstep(.35,1.1,f)); c=v_c.rgb*y2; em=vec3(1.,.72,.3); isik=.75; }
       if(o<.04+.92*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; } }
-  else if(t<.5||t>4.5){ vec3 a=texture(u_sat,v_uv).rgb, b=t>4.5?textureLod(u_sat,v_uv,3.5).rgb:a; c=mix(a,mix(b,v_c.rgb,.35),t>4.5?.75:0.); c*=mix(1.,(.66+.5*gun)/(.66+.5*gu),.8); }
+  else if(t<.5||(t>4.5&&t<5.5)){ vec3 a=texture(u_sat,v_uv).rgb, b=t>4.5?textureLod(u_sat,v_uv,3.5).rgb:a; c=mix(a,mix(b,v_c.rgb,.35),t>4.5?.75:0.); c*=mix(1.,(.66+.5*gun)/(.66+.5*gu),.8); }
   else {
     c=v_c.rgb; vec3 r=reflect(-V,n); float ry=dot(r,up), fr=pow(1.-clamp(dot(n,V),0.,1.),4.); vec3 gok=mix(vec3(.42,.45,.46),mix(vec3(.74,.82,.9),vec3(.36,.53,.76),smoothstep(0.,.6,ry)),smoothstep(-.12,.05,ry)); float golge=(.61+.06*yz)+.48*gun*(1.-ge*.6);
     float ao=mix(.62,1.,smoothstep(-1.,9.,v_w.y));
@@ -29,10 +29,13 @@ void main(){
     else if(t<2.5){ vec2 q=v_w/vec2(1.6+v_s*.8,3.7); vec2 o=orten(q,vec2(.07,.2),vec2(.95,.98)); float cam=o.x*o.y; vec3 g=mix(c*.72,gok,.42+.5*fr); c=mix(c*golge,g*(.74+.36*gun)*mix(.86,1.06,smoothstep(0.,140.,v_w.y)),cam)*ao; c+=pow(max(dot(r,L),0.),90.)*.5*cam*(1.-ge);
       vec2 id=floor(q/vec2(2.,1.)); float y=hs(id+floor(v_s*997.)), uz=smoothstep(.3,1.,max(fwidth(q.x),fwidth(q.y))); isik=cam*mix(step(.6,y),.25,uz); em=mix(vec3(1.,.8,.5),vec3(.9,.94,1.),step(.78,v_s))*(.5+.4*y); }
     else if(t<3.5){ float q=v_w.x/1.1, w=fwidth(q); c*=golge*ao*(1.-.07*(1.-smoothstep(.2,.8,w))*step(.5,fract(q))); }
+    else if(t>5.5){   /* terminal ve hangar: açık renk metal, kat boyu cam şerit, üstte saçak */
+      float H=v_s*327.67, w=fwidth(v_w.y)+1e-3, k=max(1.,floor((H-1.6)/6.)), b=(H-1.6)/k, y=v_w.y/b, f=fract(y)*b, ic=step(0.,v_w.y)*step(y,k); float cam=smoothstep(1.3-w,1.3+w,f)*(1.-smoothstep(b-.9-w,b-.9+w,f))*ic; vec2 q=vec2(v_w.x/2.4,0.); float wx=fwidth(q.x), dk=mix(smoothstep(.03,.03+wx+.01,.5-abs(fract(q.x)-.5)),.93,smoothstep(.2,.7,wx));
+      c=mix(c,vec3(.8,.82,.83),.55)*golge*ao; vec3 g=mix(vec3(.17,.23,.28),gok,.34+.5*fr)*(.78+.3*gun); c=mix(c,g,cam*dk*.92); c*=1.-.22*smoothstep(H-1.7-w,H-1.7,v_w.y)*(1.-smoothstep(H-1.5,H-1.5+w,v_w.y)); isik=cam*dk*.75; em=vec3(1.,.86,.62)*(.7+.3*hs(vec2(floor(v_w.x/9.6),floor(y)))); }
     else c*=golge*ao;
   }
   c=mix(vec3(0.),c,u_b.y); c=czm_saturation(c,u_b.z); c=mix(c,vec3(4.,9.,24.)/255.,u_b.w);
-  c+=em*isik*ge*.85; if(t>.5&&t<4.5) c+=v_c.rgb*vec3(1.,.66,.34)*.3*exp(-max(v_w.y,0.)/5.)*ge;
+  c+=em*isik*ge*.85; if(t>.5&&(t<4.5||t>5.5&&t<6.5)) c+=v_c.rgb*vec3(1.,.66,.34)*.3*exp(-max(v_w.y,0.)/5.)*ge;
   if(u_n.y>.5) c=czm_fog(length(v_ec),c,u_sis,czm_fogVisualDensityScalar);
   out_FragColor=vec4(c,1.);
 }`;
@@ -56,7 +59,7 @@ async function binaZemin(x,y){                   // karonun 33x33 zemin yüksekl
   for (let j=0;j<N;j++) for (let i=0;i<N;i++) { let h=sampleT(f,ox+i/(N-1)*w,oy+j/(N-1)*w); if (fl) h=flatAt({lat:mercLat((y+j/(N-1))/n),lon:wrap(((x+i/(N-1))/n*2-1)*Math.PI)},h); H[j*N+i]=h; } return H;
 }
 function binaBos(x,y){                           // taksi yolu ve pist üstündeki binalar gösterilmez
-  const o=[], n=2**14, ek=(I,m,a)=>{ const p=frM(I.a,m), X=((p.lon/(2*Math.PI)+.5)*n-x)*4096, Y=(mercY(p.lat)*n-y)*4096; if (X>-50&&Y>-50&&X<4146&&Y<4146) o.push([X,Y,a]); }; let hava=false; const la=mercLat((y+.5)/n), lo=wrap(((x+.5)/n*2-1)*Math.PI);
+  const o=[], n=2**14, ek=(I,m,a)=>{ const p=frM(I.a,m), X=((p.lon/(2*Math.PI)+.5)*n-x)*4096, Y=(mercY(p.lat)*n-y)*4096; if (X>-800&&Y>-800&&X<4896&&Y<4896) o.push([X,Y,a]); }; let hava=false; const la=mercLat((y+.5)/n), lo=wrap(((x+.5)/n*2-1)*Math.PI);
   for (const I of shown) { if (dist(I.a,{lat:la,lon:lo})>9e3) continue; hava=true; if (I.G) { I.G.N.forEach(q=>ek(I,q.p,9000)); for (const e of I.G.E) { const A=I.G.N[e.a].p, B=I.G.N[e.b].p, u=V2.sub(B,A), m=Math.floor((e.l||0)/18); for (let i=1;i<m;i++) ek(I,V2.add(A,u,i/m),9000); } for (const s of I.stands) { const c=I.G.N[s.n].p; for (let i=0;i<8;i++) ek(I,[c[0]+16*Math.cos(i*.785),c[1]+16*Math.sin(i*.785)],5000); } } for (const r of I.rws) for (let s=0;s<=r.len;s+=40) ek(I,V2.add(r.A,r.u,s),1e9); } return {bos:o,hava};
 }
 async function binaYukle(t){
