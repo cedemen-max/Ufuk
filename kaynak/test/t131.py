@@ -1,4 +1,4 @@
-# Kuleden izleme ve kapıdan canlı kalkış. t131.py kule → "sorunsuz 19"; t131.py kalkis → "sorunsuz 15"; t131.py bak → ku_bak.png (hepsi sahte haritayla)
+# Kuleden izleme ve kapıdan canlı kalkış. t131.py kule → "sorunsuz 19"; t131.py kalkis → "sorunsuz 15"; t131.py ara → "sorunsuz 11"; t131.py bak → ku_bak.png (hepsi sahte haritayla)
 from harness import *
 import harness
 MOCK=open('mock.js').read(); mod=sys.argv[1] if len(sys.argv)>1 else 'kule'; ok=0; kotu=[]; hata=[]
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     if mod=='bak':
         I=[]
         def cek(w,h,t=1500): g.set_viewport_size({'width':w,'height':h}); g.wait_for_timeout(t); g.screenshot(path='tg.png'); i=Image.open('tg.png').convert('RGB'); I.append(i.resize((int(i.width*620/i.height),620)))
-        liste(g); cek(393,659); cek(667,325); g.set_viewport_size({'width':393,'height':659}); g.wait_for_timeout(300); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.sec&&KUL.U.get(KUL.sec)&&KUL.U.get(KUL.sec).m",timeout=100000); cek(375,553,7000); cek(734,343); cek(667,325); cek(1280,760); E("kulSec('hB')"); E("kulGor(11)"); cek(393,659,6000); g.tap('#bView'); cek(393,659,500)
+        liste(g); cek(393,659); g.fill('#gercekN','londra'); cek(393,659); cek(667,325); g.fill('#gercekN',''); g.set_viewport_size({'width':393,'height':659}); g.wait_for_timeout(300); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.sec&&KUL.U.get(KUL.sec)&&KUL.U.get(KUL.sec).m",timeout=100000); cek(375,553,7000); cek(734,343); cek(667,325); cek(1280,760); E("kulSec('hB')"); E("kulGor(11)"); cek(393,659,6000); g.tap('#bView'); cek(393,659,500)
         W=Image.new('RGB',(3000,1872)); x=y=0
         for i in I:
             if x+i.width>3000: x=0; y+=626
@@ -42,8 +42,8 @@ with sync_playwright() as p:
         W.save('ku_bak.png'); b.close(); sys.exit()
     liste(g)
     if mod=='kule':
-        r=E("[GER.L.map(q=>q.a.ad+q.B.code).join(),$('gercekL').querySelector('.kb span').textContent,$('gercekF').hidden]"); T('liste',r[0]=='DEN20IST,DEN30LHR' and 'yerde 3, havada 1' in r[1] and r[2],r)
-        g.tap('#gercekT [data-m=hava]'); T('havadakiler sekmesi',not E("$('gercekF').hidden")); g.tap('#gercekT [data-m=kule]'); g.wait_for_selector('#gercekL .kb'); n=len(G['istek']); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.U.size"); g.wait_for_timeout(1500)
+        r=E("[GER.L.map(q=>q.a.ad+q.B.code).join(),$('gercekL').querySelector('.kb span').textContent,$('gercekN').placeholder.startsWith('Havaalanı')]"); T('liste',r[0]=='DEN20IST,DEN30LHR' and 'yerde 3, havada 1' in r[1] and r[2],r)
+        g.tap('#gercekT [data-m=hava]'); T('havadakiler sekmesi',E("$('gercekN').placeholder").startswith('Uçuş')); g.tap('#gercekT [data-m=kule]'); g.wait_for_selector('#gercekL .kb'); n=len(G['istek']); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.U.size"); g.wait_for_timeout(1500)
         r=E("[KUL.U.size,!!KUL.U.get('hG'),KUL.sec,$('hud').hidden,$('acts').offsetHeight>0,$('stick').offsetHeight]"); T('gercek ucaklar, arac haric',r==[4,False,'hA',False,True,0],r); T('onbellekten acilir',len(G['istek'])-n<=2,len(G['istek'])-n)
         g.wait_for_function("KUL.U.get('hA').m&&KUL.U.get('hB').m",timeout=90000); T('modeller',True); r=E("[$('kulA').textContent,$('kulR').textContent,$('kulD').textContent,$('kulG').hidden]"); T('kart: inen ucak',r[0]=='DEN10' and 'İstanbul' in r[1] and 'İnişte' in r[2],r)
         r=E("(()=>{ const q=KUL.U.get('hA'), b=kulBak(q); return [Math.abs(wrap(KUL.az-b[0]))*R2D,KUL.fv,q.agl,q.v]; })()"); T('kamera inen ucagi izler',r[0]<4 and r[1]<30 and r[2]>20 and r[3]>50,r)
@@ -54,6 +54,12 @@ with sync_playwright() as p:
         E("(()=>{ const q=KUL.U.get('hE'), b=kulBak(q); KUL.az=b[0]; KUL.pt=b[1]; KUL.fv=20; view.zoom=.33; })()"); g.wait_for_timeout(1500); r=E("(()=>{ const w=C.SceneTransforms.worldToWindowCoordinates(scene,KUL.U.get('hE').o); return [w.x,w.y]; })()"); g.touchscreen.tap(r[0],r[1]); g.wait_for_timeout(600); T('ucaga dokununca secilir',E("KUL.sec")=='hE',E("KUL.sec"))
         T('gelen ucaga binilmez',E("$('kulG').hidden")); G['uc']='hak'; g.wait_for_function("KUL.dur===1&&!$('card').hidden",timeout=40000); T('hak bitince soyler',True); G['uc']=uc
         E("goHome()"); g.wait_for_timeout(800); r=E("[!!F,KUL.I,KUL.U.size,!!MD.I,scene.camera.frustum.fov.toFixed(2),$('hud').classList.contains('kule'),$('kulK').hidden]"); T('ana ekranda temizlenir',r==[False,None,0,False,'1.05',False,True],r)
+    elif mod=='ara':
+        n=len(G['istek']); g.fill('#gercekN','londra'); r=E("[...$('gercekL').querySelectorAll('i')].map(x=>x.textContent)"); T('Turkce sehir adiyla bulur','LHR' in r and 'LGW' in r and len(G['istek'])==n,r[:6]); g.fill('#gercekN','zzqq'); T('bulunamayinca soyler','Eşleşen' in E("$('gercekL').textContent"))
+        g.fill('#gercekN',''); g.wait_for_selector('#gercekL .kb'); T('silince liste doner',E("KUL.yer")=='AMS'); G['uc']=[]; g.fill('#gercekN','antalya'); g.tap('#gercekL [data-h]'); g.wait_for_selector('#gercekL .kb'); r=E("[KUL.yer,$('gercekY').firstChild.textContent,$('gercekY').firstChild.getAttribute('aria-pressed'),$('gercekL').querySelector('.kb span').textContent,$('gercekN').value]"); T('secince bakar, basa gecer',r==['AYT','Antalya AYT','true','Şu an görünen gerçek uçak yok',''],r)
+        g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.sor>0"); g.wait_for_timeout(1500); r=E("[F.from.code,$('pD').textContent,$('kulK').hidden]"); T('bos kulede de acilir',r==['AYT','Şu an görünen uçak yok',True],r); g.tap('#bSkip'); T('siradaki uyarir','görünen uçak yok' in E("$('toast').textContent")); E("goHome()")
+        g.wait_for_timeout(500); liste(g); g.fill('#gercekN','EHTX'); g.press('#gercekN','Enter'); g.wait_for_selector('#gercekL .kb'); T('Enter ilkini secer, son arananlar kalir',E("[KUL.yer,$('gercekY').children[1].dataset.y]")==['EHTX','AYT'],E("KUL.yer")); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule&&KUL.sor>0"); g.wait_for_timeout(1500); T('kucuk havaalani',E("F.from.icao")=='EHTX'); E("goHome()")
+        g.evaluate("window.__o=osmRaw;osmRaw=async()=>{throw new Error('yok')};0"); g.wait_for_timeout(500); liste(g); g.fill('#gercekN','Lyon'); g.tap('#gercekL [data-h]'); g.wait_for_selector('#gercekL .kb'); g.tap('#gercekL .kb'); g.wait_for_selector('#gercekL .gy'); T('harita inmezse soyler','haritası inmedi' in E("$('gercekL').textContent")); E("osmRaw=window.__o;0"); g.wait_for_timeout(21000); g.tap('#gercekL .gy'); g.wait_for_selector('#gercekL .kb'); g.tap('#gercekL .kb'); g.wait_for_function("F&&F.kule"); T('yeniden deneyince acilir',E("F.from.code")=='LYS')
     else:
         def bin(): g.tap('#gercekL [data-i="0"]'); g.wait_for_function("F&&F.model&&GZ&&GZ.kk&&!F.uzay"); g.wait_for_timeout(600)
         bin(); r=E("[F.ground,F.phase,$('pD').textContent,F.ger.ad,F.to.code,F.tk&&F.gp,KUL.U.size,F.model.show]"); T('kapida baslar',r[0] and 'canlı' in r[2] and r[3:6]==['DEN20','IST',1],r)

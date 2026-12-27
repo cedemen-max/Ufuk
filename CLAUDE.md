@@ -443,7 +443,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Yarış, puan, sıralama ekleme. Çok oyunculu değildir: iki oyuncu aynı anda çevrimiçi olmaz.
 
 ### 7.25 Kuleden izleme ve kapıdan canlı kalkış (`kule.js`, `izle.js`)
-- **Giriş:** "Gerçek uçuşlar" ekranının "Kule ve kalkış" bölümü (`kulSekme`, `kulListe`). Tek çevre sorgusu (10 deniz mili) hem kuleyi hem rotası bilinen kalkacakları verir. `KUL_YER` yalnız yerdeki uçakları alıcıların iyi gördüğü havaalanlarıdır; Türkiye'de yerdeki uçaklar neredeyse hiç görünmüyor (İstanbul'da yalnız havadakiler).
+- **Giriş:** "Gerçek uçuşlar" ekranının "Kule ve kalkış" bölümü (`kulSekme`, `kulListe`). Tek çevre sorgusu (10 deniz mili) hem kuleyi hem rotası bilinen kalkacakları verir. `KUL_YER` hazır düğmelerdir: yerdeki uçakları alıcıların iyi gördüğü havaalanları. Arama kutusu (`kulBul`, `kulSecYer`) pisti olan her havaalanını açar; son üç arama `ufuk.kule`'dedir. Aramak sorgu harcamaz, seçmek bir sorgu harcar. Türkiye'de yerdeki uçaklar neredeyse hiç görünmüyor (İstanbul'da yalnız havadakiler).
 - **Kule:** `F.uzay` ve `F.kule` birlikte doludur; `tick()` yalnız `kulTick`'i çağırır, uçuş kodu çalışmaz. `F.uzay`'a bakan yeni kod yazarsan kuleyi de düşün. Kamera kuleden (82 m), pist kenarından ya da uçağın yanından bakar; sürükleme `kulSur`, dokunup seçme `kulDokun`, kart `#kulK`.
 - **Hareket:** uçaklar 26 sn geriden, bildirdikleri noktalardan geçen eğride yürür (`kulNokta`, `kulYer`, `kulYurut`); nokta eklenince sıçramaz, fark yavaşça kapanır (`kulKay`, `kulKapa`). Yerde burun yönü `true_heading`'dir (`kulYon`), `track` yanlıştır; geri itilirken yol burnun tersidir (`kulGeri`). Koşudaki uçak daha pistteyken "havada" bildirir, `kulKosu` düzeltir.
 - **Sorgu hakkı:** kulede 15 sn'de bir, hak azaldıkça 20 ve 30 sn; günlük 60 ya da saatlik 25 kalınca durur, 20 dakikada bir "Hâlâ kulede misin?" sorulur, sayfa gizliyken istek gitmez. Bu sınırları gevşetme.
@@ -494,7 +494,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t128.py akis\|bak [uçak,uçak]` | Hayalet uçuş: kaydın sapması, bağlantı, çağrı kartı, yanında uçma, bozuk bağlantı; `bak` → `hy_bak.png` | akis: `sorunsuz 31` |
 | `t129.py akis\|bak` | Uçuş numarasıyla bulma: bilet numarası, numarasız uçan şirket, yerde, inmek üzere, tanınmayan; `bak` → `no_bak.png` | akis: `sorunsuz 17` |
 | `t130.py akis\|bak` | Gerçek uçuşta gerçek saat ve hava kutuları, ayarların geri gelmesi; `bak` → `gs_bak.png` | akis: `sorunsuz 13` |
-| `t131.py kule\|kalkis\|bak` | Kule: liste, seçme, izleme, görünümler, hak bitmesi, temizlik; kapıdan canlı kalkış: taksi, koşu, tırmanış, sinyal kesilmesi, kumandayı alma; `bak` → `ku_bak.png` | kule: `sorunsuz 19`, kalkis: `sorunsuz 15` |
+| `t131.py kule\|kalkis\|ara\|bak` | Kule: liste, seçme, izleme, görünümler, hak bitmesi, temizlik; kapıdan canlı kalkış: taksi, koşu, tırmanış, sinyal kesilmesi, kumandayı alma; `bak` → `ku_bak.png` | kule: `sorunsuz 19`, kalkis: `sorunsuz 15`, ara: `sorunsuz 11` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

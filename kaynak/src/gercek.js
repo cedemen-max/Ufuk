@@ -86,9 +86,9 @@ function gerYer(dv,P){ const s=gerSimdi(dv.canli); return {...dv,lat:s.lat,lon:s
 function gerOlaylar(){
   $('ksFi').hidden=!ARA;
   if (window.LOCAL_TILES) $('bGercek').hidden=true;
-  $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); kulSekme(KUL.mod); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; if (KUL.mod==='kule') { if (b.dataset.y===KUL.yer) return; KUL.yer=b.dataset.y; const x=$('gercekY').scrollLeft; kulListe(); $('gercekY').scrollLeft=x; return; } if (b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
+  $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); kulSekme(KUL.mod); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; if (KUL.mod==='kule') { if (b.dataset.y===KUL.yer&&!GER.ara) return; KUL.yer=b.dataset.y; $('gercekN').value=''; const x=$('gercekY').scrollLeft; kulListe(); $('gercekY').scrollLeft=x; return; } if (b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
   for (const k of ['gerS','gerH']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
-  $('gercekF').onsubmit=e=>{ e.preventDefault(); gerAra(); };
-  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
+  $('gercekF').onsubmit=e=>{ e.preventDefault(); KUL.mod==='kule'?kulBul(1):gerAra(); };
+  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
   kulOlaylar();
 }
