@@ -213,7 +213,7 @@ h2 small{font-weight:500;font-size:14px;color:var(--soft);margin-left:6px}.rk{di
     <div class="set"><h3>Hava trafiği</h3><div class="seg" id="sTrf"><button data-v="2">Adlarıyla</button><button data-v="1">Adsız</button><button data-v="0">Kapalı</button></div><p>Çevrende o anda gerçekten uçan uçaklar gökyüzünde görünür. Verinin gelmediği bölgelere oyun kendi uçaklarını ekler: adları CNR ile başlar, yazıları ve radardaki işaretleri yeşildir.</p></div>
     <div class="set"><h3>Havaalanı canlılığı</h3><div class="seg" id="sYer"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div><p>Kapılarda uçaklar ve araçlar durur, önünde uçaklar kalkar ve iner. Bunlar oyunun kendi uçaklarıdır.</p></div>
     <div class="set"><h3>Yakıt</h3><div class="seg" id="sYak"><button data-v="0">Sınırsız</button><button data-v="1">Gerçekçi</button></div><p>Gerçekçide uçağın yakıtı uçtukça azalır. Uzun yolda yakıt molası verilir, yakıt azalınca kule en yakın havaalanını önerir. Kalkıştaki yakıtı ana ekrandaki Yakıt tuşundan seçersin.</p></div>
-    <div class="set"><h3>Kaza</h3><div class="seg" id="sKaza"><button data-v="0">Kolay</button><button data-v="1">Gerçekçi</button></div><p>Gerçekçide sert inişte tekerlek kırılır, yere çarpan uçak sürüklenir ve parçalanır. Sonra 15 saniye geri sarıp yeniden deneyebilirsin. Otopilot kaza yapmaz.</p></div>
+    <div class="set"><h3>Kaza</h3><div class="seg" id="sKaza"><button data-v="0">Kolay</button><button data-v="2">Patlamasız</button><button data-v="1">Gerçekçi</button></div><p>Gerçekçide sert inişte tekerlek kırılır, yere çarpan uçak parçalanır ve patlar. Patlamasızda yalnız parçalanır. Sonra 15 saniye geri sarıp yeniden deneyebilirsin. Otopilot kaza yapmaz.</p></div>
     <div class="set"><h3>Acil durumlar</h3><div class="seg" id="sAcil"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div><p>Açıkken her uçuşta en çok bir olay çıkar: motor arızası, kuş çarpması, hasta yolcu ya da kapanan havaalanı. Kule en yakın uygun pisti önerir, istersen sen indirirsin, istersen otopilot.</p></div>
     <div class="set"><h3>Telsiz ve anonslar</h3><div class="seg" id="sTel"><button data-v="tr">Türkçe</button><button data-v="en">İngilizce</button><button data-v="0">Kapalı</button></div><p>Kule, kaptan ve kabin ekibi konuşur, yazısı da ekranda çıkar. Sesi telefonunun kendi okuma sesidir. Kabindeyken kule duyulmaz.</p></div>
     <div class="set"><h3>Gece gökyüzü</h3><div class="seg" id="sGok"><button data-v="1">Yalnız yıldızlar</button><button data-v="2">Takımyıldızlar ve adlar</button></div><p>Yıldızlar, gezegenler ve ayın evresi bu gecenin gerçek gökyüzüdür. Yıldızların yavaşça döndüğünü ve güneşin doğduğunu görmek için gün zamanını "Şu an" yap. Kutup ışığı kuzeyin ve güneyin uçlarında çıkar, oyunun canlandırmasıdır.</p></div>
@@ -630,6 +630,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
     float ax=abs(p.x), ag=atan(p.y,p.x), jz=(sin(ag*3.+1.)*.12+(abs(fract(ag*1.3)-.5)-.25)*.35)*u_kb.z, jx=(sin(p.z/u_kb.z*1.7)*.1+(abs(fract(p.z/u_kb.z*.6)-.5)-.25)*.22)*u_kb.z, dx=ax-u_kb.z-jx, dz=p.z-u_kb.y-jz; bool kn=dx>0.&&p.z>u_kb.w;
     if((kn?(p.x>0.?u_km.z:u_km.w):dz>0.?u_km.x:u_km.y)<.5) discard;
     kes=u_km.x+u_km.y<1.5&&!kn?smoothstep(0.,u_kb.z*.8,abs(dz)):1.; if(u_km.z*u_km.w<.5&&p.z>u_kb.w) kes*=smoothstep(0.,u_kb.z*.6,abs(dx)+step(.5,p.x>0.?u_km.z:u_km.w)*step(.5,max(u_km.x,u_km.y))*9.);
+    kes*=1.-clamp(u_kb.x-1.,0.,1.)*(.8+.2*sin(p.z*1.9/u_kb.z+sin(p.x*2.3/u_kb.z)*1.6)*sin(p.y*2.1/u_kb.z+p.z/u_kb.z));   // patlamanın isi
     if(!gl_FrontFacing){ m.diffuse=vec3(.035,.034,.033); m.specular=vec3(.02); m.roughness=.9; m.occlusion=.5; return; } }
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
@@ -1338,6 +1339,7 @@ function sesOlay(k,x=0){
   else if (k==='salter') sesPat(2600,.05,1.1,1.6);
   else if (k==='mars') { for (let i=0;i<8;i++) sesPat(260,.13,1.1,1.2,i*.19); }
   else if (k==='kop') { sesPat(160,1.1,1.8,.6,0,'lowpass'); sesPat(900,.4,1.6,.8,.03); sesPat(2400,.25,1,1.4,.1); }
+  else if (k==='patla') { sesPat(75,3.4,3,.6,0,'lowpass'); sesPat(260,1.9,1.9,.6,.02,'lowpass'); sesPat(850,.5,1.1,.7); sesPat(60,4.5,1.3,.5,.5,'lowpass'); for (let i=0;i<5;i++) sesPat(1500+i*350,.12,.35,2,.6+i*.27+Math.random()*.15); }
   else if (k==='surt') { sesPat(1300,.4,1.1*x,.8); sesPat(240,.45,1.2*x,.6,0,'lowpass'); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }
@@ -4445,11 +4447,11 @@ function yakBagla(){
   $('bYakit').onclick=()=>{ yakCiz(); openSheet('yakitS'); }; $('yakT').onclick=e=>{ const v=e.target.dataset.v; if (!v) return; opt.yakD=v==='elle'?'50':v; optYaz(); yakCiz(); yakEv(); }; $('yakR').oninput=e=>{ opt.yakD=e.target.value; yakCiz(); yakEv(); }; $('yakR').onchange=()=>optYaz();
 }
 /* ---------- kaza fiziği ----------
-   Ayar opt.kaza: '1' gerçekçi (varsayılan), '0' kolay (yalnız "Yere çarptın" kartı). Yalnız elle uçarken ve yakıtsız inişte; otopilot kaza yapmaz, okulun kendi geri sarması vardır.
+   Ayar opt.kaza: '1' gerçekçi (varsayılan), '2' patlamasız, '0' kolay (yalnız "Yere çarptın" kartı). Yalnız elle uçarken ve yakıtsız inişte; otopilot kaza yapmaz, okulun kendi geri sarması vardır.
    Hafif sert iniş: tekerlek kırılır, uçak gövdesinin üstünde kayar (F.belly, F.kir). Ağır çarpma: F.kz dolar, uçak katı cisim olur; step() yalnız kazaStep'i, place() yalnız kazaYer'i çağırır.
    Cisim ekseni (a burun, b sol, c yukarı), dünya ekseni çarpma yerinde (doğu, kuzey, yukarı), metre. Dört bölge kopabilir: 0 ön gövde, 1 arka gövde ve kuyruk, 2 sol kanat, 3 sağ kanat.
-   Kopan parça aynı GLB'nin kopyasıdır, öbür bölgeleri boya gölgelendiricisi gizler (u_km, u_kb). Kan, alev, patlama, yaralı yoktur (çocuklar da oynuyor); puan ve ceza ekleme. Binalara çarpma yoktur. */
-const KZ={F:null,iz:[],it:0,mod:null,b:null,p:[],n:0,y:null,no:0}, KZ_AD=['burun','kuyruk','sol kanat','sağ kanat'], KZ_D=28, KZ_K=22;
+   Kopan parça aynı GLB'nin kopyasıdır, öbür bölgeleri boya gölgelendiricisi gizler (u_km, u_kb). Patlama (kzPatla) yalnız depoda yakıt varken, karada ve ağır çarpmadadır. Kan ve yaralı yoktur (çocuklar da oynuyor); puan ve ceza ekleme. Binalara çarpma yoktur. */
+const KZ={F:null,iz:[],it:0,mod:null,b:null,p:[],n:0,y:null,no:0}, KZ_AD=['burun','kuyruk','sol kanat','sağ kanat'], KZ_D=46, KZ_K=30, KZ_A=30;   // duman, kıvılcım, alev sayısı
 const kazaAcik=()=>opt.kaza!=='0'&&!!F&&!F.ok, kzL=P=>clamp(P.climb*.75,6,11);
 const vtop=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], vnok=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], vboy=a=>Math.hypot(a[0],a[1],a[2]);
 /* deniz mi: yükseklik sıfır, pist ve havaalanı çevresi değil */
@@ -4485,6 +4487,7 @@ function kazaBasla(neden){
   KZ.tc=F.t; const P=F.P, b=F.b, K=kzBolge(P,b), x=axes(F.lat,F.lon,F.hdg,F.pit,F.roll), su=kzSu(), en=a=>[vnok(a,x.E),vnok(a,x.N),vnok(a,x.U)], ch=Math.cos(F.gam)*F.v, vz=Math.min(0,F.vs);
   K.lat=F.lat; K.lon=F.lon; K.ax=x; K.ne=neden||KZ.y||'sert'; K.vs=-vz; K.e=Math.max(-vz,KZ.e||0); K.hiz=F.v; K.t=0; K.dur=0; K.kop=[]; K.su=su; K.Z=new Map(); K.T=Math.max(8,kzL(P)); K.son=-1; K.by=F.dist;
   const g=kzCisim(K,K.B.map((_,i)=>i)); g.R=[en(x.f),en(x.r).map(v=>-v),en(x.u)]; g.w=[0,0,0]; const o=[0,0,F.alt]; g.p=vtop(o,kzDon(g.R,g.c)); const s=K.e>18?clamp(18/K.e,.3,1):1; g.v=[Math.sin(F.hdg)*ch*s,Math.cos(F.hdg)*ch*s,vz]; g.m0=F.model; K.G=[g]; K.yz=F.gs;
+  K.yk=opt.kaza==='1'&&!su&&P.id!=='planor'?F.yk?F.yk.k/F.yk.d:.5:0; if (K.yk<.003) K.yk=0; if (K.yk&&K.e>kzL(P)*1.25) K.pb=.22;
   F.kz=K; F.crash=1; F.auto=false; F.thr=F.thrShow=0; F.hop=0; F.warp=1; sesOlay('carp'); kazaHazirla(); if (view.mode!==0) setView(0); $('hud').classList.add('kaza'); paintHud(); paintThr(); warpMenu(false); viewMenu(false);
   const m=F.model; if (m&&m.ready) { m.show=true; for (const k of ['golge',...(F.tk?['takim']:[])]) { const n=m.getNode(k); if (n) n.show=false; } }
   const w=axes(F.lat,F.lon,0,0,0), y=v3(F,F.gs+hOff(F)), Y=[y.x,y.y,y.z]; for (let i=0;i<12;i++) kzToz(vtop(vtop(Y,w.E,(Math.random()-.5)*P.span*.6),w.N,(Math.random()-.5)*P.span*.6),w.U,su?[.92,.96,1]:[.6,.54,.46],P.len*.12,P.len*.45,su?1.6:3.5,su?7:3); if (!su) kzKiv(Y,w.U,10);
@@ -4497,6 +4500,7 @@ function kzZemin(K,e,n){ const x=e/8, y=n/8, i=Math.floor(x), j=Math.floor(y), u
 function kazaStep(dt){
   const K=F.kz, N=Math.max(1,Math.ceil(dt*120)), h=dt/N; K.t+=dt; if (K.bit) return; const es=K.G.map(g=>({g,p:g.p,R:g.R})); for (let i=0;i<N;i++) for (const g of [...K.G]) kzAdim(K,g,h);
   if (K.bek&&kzHazir()) { const [b,vn]=K.bek, g=K.G.find(g=>g.S.includes(b)); K.bek=null; if (K.t<2.5) kzKir(K,g,b,vn); }   // kopyalar çarpmadan sonra hazır oldu
+  if (K.pb&&!K.pt&&K.t>=K.pb) kzPatla(K);
   let hz=0, q=0; for (const g of K.G) { hz=Math.max(hz,vboy(g.v)); q=Math.max(q,vboy(g.w)); }
   if (!Number.isFinite(hz+q)) { for (const s of es) if (K.G.includes(s.g)) Object.assign(s.g,{p:s.p,R:s.R,v:[0,0,0],w:[0,0,0]}); hz=q=0; }   // bozuk sayı çizimi durdurmasın
   K.hz=hz; F.v=vboy(K.G[0].v); K.dur=hz<(K.su?1.2:.7)&&q<.25?K.dur+dt:0;
@@ -4519,32 +4523,52 @@ function kzAdim(K,g,h){
 function kzKir(K,g,b,vn){
   if (g.S.length<2||K.t-K.son<.1) return; if (!kzHazir()) { if (!K.bek||K.bek[1]<vn) K.bek=[b,vn]; return; } if (K.G.length>KZ.mod.length) return; if (b<2) { if (vn<K.T*1.25) return; const ka=g.S.filter(x=>x>1); if (vn<K.T*1.7||!g.S.includes(1-b)) { if (!ka.length||!g.S.includes(1)||vn<K.T*1.45) return; b=ka[Math.random()*ka.length|0]; } else b=0; }
   K.son=K.t; const S=g.S.filter(x=>x!==b), Q=(A,gg)=>{ const y=kzCisim(K,A), d=kzDon(gg.R,vtop(y.c,gg.c,-1)); y.R=gg.R.map(a=>[...a]); y.p=vtop(gg.p,d); y.v=vtop(gg.v,cross3(gg.w,d)); y.w=[...gg.w]; return y; }, r=()=>Math.random()-.5, A=Q(S,g), B=Q([b],g), it=kzDon(g.R,vtop(B.c,A.c,-1)), u=vboy(it)||1, k=Math.min(4,1+vn*.12); B.v=vtop(vtop(B.v,it,k/u),[r()*2,r()*2,Math.random()*k]); B.w=vtop(B.w,[r(),r(),r()],1.6); A.m0=g.m0; A.v=A.v.map(c=>c*.93);
+  if (K.yk&&!K.pb&&K.t<4) K.pb=K.t+.15;
   B.m0=KZ.mod[K.G.length-1]; K.G[K.G.indexOf(g)]=A; K.G.push(B); K.kop.push(KZ_AD[b]); if (F.model._gercek) F.model.backFaceCulling=false; for (const p of F.b.parts) { const n=F.model.getNode(p.name); if (n) n.show=false; } for (const q of K.G) kzMaske(q,K); sesOlay('kop');
   const o=kzDunya(K,B.p); for (let i=0;i<5;i++) kzToz(o,K.ax.U,[.42,.41,.4],F.P.len*.06,F.P.len*.3,2.6,3); kzKiv(o,K.ax.U,8);
 }
-function kzMaske(g,K){ const m=g.m0; if (!m||!m._boya) return; const s=i=>g.S.includes(i)?1:0, P=F.P; m._boya.setUniform('u_km',new C.Cartesian4(s(0),s(1),P.heli?1:s(2),P.heli?1:s(3))); m._boya.setUniform('u_kb',new C.Cartesian4(1,K.zb,(P.r||1)*1.12,P.heli?1e4:-P.len*(P.rear?.16:.3))); if (m!==F.model&&m.ready&&!m._kg) { m._kg=1; ambient(m); for (const k of ['golge','takim',...F.b.parts.map(p=>p.name)]) { const n=m.getNode(k); if (n) n.show=false; } } }
+/* patlama: kanat dibindeki depodan ateş topu, parlama, siyah duman; parçaları savurur, uçağı islendirir */
+function kzPatla(K){
+  K.pt=.001; const g=K.G.find(g=>g.S.includes(1)), U=K.ax.U, B=K.pB=clamp(F.P.len*.5,4.5,34)*(.75+.4*Math.min(1,K.yk)), r=()=>Math.random()-.5; sesOlay('patla'); K.son=-1; if (g.S.length>1) kzKir(K,g,g.S.includes(0)?0:g.S.find(b=>b>1),K.T*2);
+  const x=K.ax, hv=vtop(vtop([0,0,0],x.E,g.v[0]*.9),x.N,g.v[1]*.9);   // ateş topu uçağın hızıyla ilerler, yavaşlar
+  const o=vtop(kzDunya(K,[g.p[0],g.p[1],Math.max(g.p[2],kzZemin(K,g.p[0],g.p[1]).h)]),U,B*.12); for (const q of K.G) { const d=vtop(q.p,g.p,-1), k=vboy(d)||1; q.v=vtop(vtop(q.v,d,2.5/k),[r()*3,r()*3,2.5+Math.random()*2.5]); q.w=vtop(q.w,[r(),r(),r()],1.5); kzMaske(q,K); }
+  kzAlev(vtop(o,U,B*.3),hv,B*.8,B*2.2,.32); for (let i=0;i<18;i++) { const d=vtop(vtop(vtop([0,0,0],K.ax.E,r()),K.ax.N,r()),U,Math.random()*.75); kzAlev(vtop(o,d,B*.55),vtop(vtop(hv,d,B*.9),U,B*.12),B*.3,B*(.75+Math.random()*.5),.9+Math.random()*.9); }
+  for (let i=0;i<16;i++) { const d=vtop(vtop([0,0,0],K.ax.E,r()),K.ax.N,r()); kzToz(vtop(vtop(o,d,B*.7),U,Math.random()*B*.4),U,[.13,.12,.12],B*.35,B*(1.1+Math.random()*.6),5+Math.random()*2.5,B*(.16+Math.random()*.16)); const q=KZ.p[KZ.n]; if (q) q.v=vtop(q.v,hv,.75); } for (let i=0;i<3;i++) kzKiv(o,U,10);
+}
+function kzAlev(p,v,s0,s1,T){ const i=KZ_D+KZ_K+(KZ.na=((KZ.na||0)+1)%KZ_A); KZ.p[i]={p:[...p],v:[...v],U:F.kz.ax.U,t:0,T,s0,s1,al:1}; }
+let kzAC=null; function kzADoku(){   // alev: beyazdan turuncuya, kenarı yumrulu
+  if (kzAC) return kzAC; const c=kzAC=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647, top=(x,y,R,a,b,k)=>{ const q=g.createRadialGradient(x,y,0,x,y,R); q.addColorStop(0,a+k+')'); q.addColorStop(.55,b+k*.7+')'); q.addColorStop(1,b+'0)'); g.fillStyle=q; g.fillRect(0,0,128,128); };
+  for (let i=0;i<26;i++) { const a=r()*6.28, d=14+r()*24; top(64+Math.cos(a)*d,64+Math.sin(a)*d,12+r()*13,'rgba(255,190,110,','rgba(255,130,50,',.5); } for (let i=0;i<14;i++) { const a=r()*6.28, d=r()*20; top(64+Math.cos(a)*d,64+Math.sin(a)*d,10+r()*12,'rgba(255,255,235,','rgba(255,225,150,',.55); } return c;
+}
+/* patlamadan sonra enkaz: sönen alev ve yükselen duman */
+function kzYan(K,dt){
+  K.pt+=dt; const s=1-smooth(9,24,K.pt); if (K.pt<.7||s<=0) return; const B=K.pB, a=opt.q==='1'?2:1, r=()=>Math.random()-.5, U=K.ax.U, yer=(g,h)=>vtop(vtop(kzDunya(K,[g.p[0],g.p[1],kzZemin(K,g.p[0],g.p[1]).h+h]),K.ax.E,r()*B*.35),K.ax.N,r()*B*.35);
+  if ((K.pa=(K.pa||0)-dt)<0) { K.pa=.09*a; const n=Math.min(2,K.G.length), g=K.G[Math.random()*n|0]; kzAlev(yer(g,B*.06),vtop([0,0,0],U,B*.22),B*.24*s,B*.1*s,.75+Math.random()*.4); }
+  if ((K.pd=(K.pd||0)-dt)<0) { K.pd=.24*a; kzToz(yer(K.G[0],B*.2),U,[.15,.145,.14],B*.15,B*.62,5.5,B*.26); }
+}
+function kzMaske(g,K){ const m=g.m0; if (!m||!m._boya) return; const s=i=>g.S.includes(i)?1:0, P=F.P; m._boya.setUniform('u_km',new C.Cartesian4(s(0),s(1),P.heli?1:s(2),P.heli?1:s(3))); m._boya.setUniform('u_kb',new C.Cartesian4(1+(K.pt?.85:0),K.zb,(P.r||1)*1.12,P.heli?1e4:-P.len*(P.rear?.16:.3))); if (m!==F.model&&m.ready&&!m._kg) { m._kg=1; ambient(m); for (const k of ['golge','takim',...F.b.parts.map(p=>p.name)]) { const n=m.getNode(k); if (n) n.show=false; } } }
 const kzDunya=(K,p)=>{ const y=kzYer(K,p[0],p[1]), q=v3(y,p[2]+hOff(y)); return [q.x,q.y,q.z]; };
 /* ---- çizim: place() yerine ---- */
 function kazaYer(dt){
-  const K=F.kz; let e=[0,0,0], t=0; for (const g of K.G) { const m=g.m0, o=kzDunya(K,vtop(g.p,kzDon(g.R,g.c),-1)), x=K.ax, w=a=>vtop(vtop([a[0]*x.E[0],a[0]*x.E[1],a[0]*x.E[2]],x.N,a[1]),x.U,a[2]), [f,l,u]=g.R.map(w); if (g.S.includes(0)||g.S.includes(1)) { e=vtop(e,g.p,g.m); t+=g.m; }
+  const K=F.kz; let e=[0,0,0], t=0; for (const g of K.G) { const m=g.m0, o=kzDunya(K,vtop(g.p,kzDon(g.R,g.c),-1)), x=K.ax, w=a=>vtop(vtop([a[0]*x.E[0],a[0]*x.E[1],a[0]*x.E[2]],x.N,a[1]),x.U,a[2]), [f,l,u]=g.R.map(w); if (g.S.includes(1)) { e=vtop(e,g.p,g.m); t+=g.m; }
     if (m) { if (m!==F.model&&m.ready&&!m._kg) kzMaske(g,K); m.show=true; m.modelMatrix=new C.Matrix4(f[0],l[0],u[0],o[0], f[1],l[1],u[1],o[1], f[2],l[2],u[2],o[2], 0,0,0,1); } }
   e=e.map(c=>c/t); K.or=K.or?vtop(K.or,vtop(e,K.or,-1),1-Math.exp(-dt*7)):e; const y=kzYer(K,K.or[0],K.or[1]); F.lat=y.lat; F.lon=y.lon; F.alt=K.or[2]; F.gs=kzZemin(K,K.or[0],K.or[1]).h; F.vs=0; if (!K.el&&!F.paused) { if (K.yw!==undefined&&Math.abs(view.yaw-K.yw)>.002) K.el=1; else { view.yaw=K.yw=view.yaw+(.95-view.yaw)*(1-Math.exp(-dt*.7)); } } view.idle=0;   // kamera yavaşça yana geçer; oyuncu sürükleyince bırakır
-  F.pos=v3(F,K.or[2]+hOff(F)); F.ax=axes(F.lat,F.lon,F.hdg,0,0); sunLight(F.ax);
+  F.pos=v3(F,K.or[2]+hOff(F)); if (K.pt&&K.pt<1.3&&opt.canli!=='0'&&!AZHAREKET.matches) { const k=(1-K.pt/1.3)**2*K.pB*.035, t=K.pt; F.pos=v3(F,K.or[2]+hOff(F)+k*Math.sin(t*47)); F.pos.x+=k*Math.sin(t*39); F.pos.y+=k*Math.sin(t*53+1); } F.ax=axes(F.lat,F.lon,F.hdg,0,0); sunLight(F.ax);
 }
 /* ---- toz, duman, kıvılcım ---- */
 let kzKC=null; const kzKDoku=()=>{ if (kzKC) return kzKC; const c=kzKC=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'), k=g.createRadialGradient(16,16,0,16,16,16); k.addColorStop(0,'rgba(255,250,225,1)'); k.addColorStop(.3,'rgba(255,190,80,.9)'); k.addColorStop(1,'rgba(255,120,20,0)'); g.fillStyle=k; g.fillRect(0,0,32,32); return c; };
-function kzToz(p,U,c,s0,s1,T,yk=1.5){ if (opt.q==='1'&&Math.random()<.5) return; const i=KZ.n=(KZ.n+1)%KZ_D, r=()=>(Math.random()-.5)*3; KZ.p[i]={p:[...p],v:vtop([r(),r(),r()],U,yk),U,t:0,T,s0,s1,c,a:.62}; }
+function kzToz(p,U,c,s0,s1,T,yk=1.5){ if (opt.q==='1'&&c[0]>.2&&Math.random()<.5) return; const i=KZ.n=(KZ.n+1)%KZ_D, r=()=>(Math.random()-.5)*3; KZ.p[i]={p:[...p],v:vtop([r(),r(),r()],U,yk),U,t:0,T,s0,s1,c,a:c[0]<.2?.7:.62}; }
 function kzKiv(p,U,n){ if (opt.q==='1') n>>=1; for (let k=0;k<n;k++) { const i=KZ_D+(KZ.no=(KZ.no+1)%KZ_K), r=()=>(Math.random()-.5)*14; KZ.p[i]={p:[...p],v:vtop([r(),r(),r()],U,3+Math.random()*7),U,t:0,T:.4+Math.random()*.6,k:1}; } }
 function kzSurt(K,e,n,z,s){ const o=kzDunya(K,[e,n,z+.2]), U=K.ax.U, su=K.su&&z<.7; if (Math.random()<.5) kzToz(o,U,rwAt(F)?[.55,.55,.56]:[.6,.54,.46],F.P.len*.05,F.P.len*.2,1.8,1.5); if (!su&&s>14) kzKiv(o,U,2); if ((K.sk=(K.sk||0)-1)<0) { K.sk=5; sesOlay('surt',clamp(s/50,.2,1)); } }
 function kazaTick(dt){
   if (KZ.F!==F) { kazaSil(); KZ.F=F; } if (!kazaAcik()&&!F.kz) return; const dur=F.paused;
   if (!dur&&!F.over&&!F.kz) { if (F.t-KZ.it>=1||F.t<KZ.it) { KZ.it=F.t; kzKayit(); } const y=F.alt-F.gs-F.b.ground, dy=(KZ.y0-y)/Math.max(dt,.005); KZ.y0=y; if (!F.auto&&!F.ground&&y<150&&(dy>kzL(F.P)*1.2&&y<dy*4||F.vs<-kzL(F.P)*.9&&y<-F.vs*4||Math.abs(F.roll)>.5&&y<25)) kazaHazirla(); }
   if (!dur&&F.belly&&F.ground&&F.v>6) { if (F.kir&&(KZ.bt=(KZ.bt||0)-dt)<0) { KZ.bt=.06; const x=F.ax, o=vtop([F.pos.x,F.pos.y,F.pos.z],x.u,-tekerOlc(F.b).gobek); kzKiv(vtop(o,x.f,(Math.random()-.5)*F.P.len*.4),x.u,2); if (Math.random()<.3) kzToz(o,x.u,[.55,.55,.56],F.P.len*.04,F.P.len*.16,1.6,1); } }
-  const K=F.kz; if (K&&K.t>1&&!K.su&&!dur&&K.G.length>1&&(K.dt2=(K.dt2||0)-dt)<0) { K.dt2=opt.q==='1'?.8:.4; const g=K.G[Math.random()*K.G.length|0]; kzToz(kzDunya(K,vtop(g.p,[0,0,.5])),K.ax.U,[.36,.36,.37],F.P.len*.05,F.P.len*.24,5,3.2); }
+  const K=F.kz; if (K&&K.pt&&!dur) kzYan(K,dt); if (K&&K.t>1&&!K.pt&&!K.su&&!dur&&K.G.length>1&&(K.dt2=(K.dt2||0)-dt)<0) { K.dt2=opt.q==='1'?.8:.4; const g=K.G[Math.random()*K.G.length|0]; kzToz(kzDunya(K,vtop(g.p,[0,0,.5])),K.ax.U,[.36,.36,.37],F.P.len*.05,F.P.len*.24,5,3.2); }
   if (!KZ.p.some(q=>q)) { if (KZ.b) KZ.b.show=false; return; }
-  if (!KZ.b) { KZ.b=scene.primitives.add(new C.BillboardCollection({scene})); for (let i=0;i<KZ_D+KZ_K;i++) KZ.b.add({image:i<KZ_D?dumanDoku():kzKDoku(),sizeInMeters:true,width:1,height:1,show:false,rotation:i<KZ_D?i*2.4:0}); } KZ.b.show=true; const r=EF_RENK(NIGHT.d), ks=lerp(1,.22,smooth(.4,.95,NIGHT.d));
-  for (let i=0;i<KZ_D+KZ_K;i++) { const q=KZ.p[i], e=KZ.b.get(i); if (!q) { e.show=false; continue; } if (!dur) q.t+=dt; const f=q.t/q.T; if (f>=1) { KZ.p[i]=null; e.show=false; continue; } if (!dur) { q.p=vtop(q.p,q.v,dt); q.v=q.k?vtop(q.v,q.U,-9.8*dt):q.v.map(c=>c*(1-dt*.35)); }
-    e.position=c3(q.p); if (q.k) { e.width=e.height=clamp(F.P.len*.012,.12,.5)*(1-f*.6); e.color=new C.Color(1,1,1,1-f*f); } else { e.width=e.height=lerp(q.s0,q.s1,Math.sqrt(f)); e.color=new C.Color(q.c[0]*r[0]*ks,q.c[1]*r[1]*ks,q.c[2]*r[2]*ks,q.a*smooth(0,.06,f)*(1-smooth(.35,1,f))); } e.show=true; }
+  if (!KZ.b) { KZ.b=scene.primitives.add(new C.BillboardCollection({scene})); for (let i=0;i<KZ_D+KZ_K+KZ_A;i++) KZ.b.add({image:i<KZ_D?dumanDoku():i<KZ_D+KZ_K?kzKDoku():kzADoku(),sizeInMeters:true,width:1,height:1,show:false,rotation:i<KZ_D||i>=KZ_D+KZ_K?i*2.4:0}); } KZ.b.show=true; const r=EF_RENK(NIGHT.d), ks=lerp(1,.22,smooth(.4,.95,NIGHT.d));
+  for (let i=0;i<KZ_D+KZ_K+KZ_A;i++) { const q=KZ.p[i], e=KZ.b.get(i); if (!q) { e.show=false; continue; } if (!dur) q.t+=dt; const f=q.t/q.T; if (f>=1) { KZ.p[i]=null; e.show=false; continue; } if (!dur) { q.p=vtop(q.p,q.v,dt); q.v=q.k?vtop(q.v,q.U,-9.8*dt):q.v.map(c=>c*(1-dt*(q.al?.5:.35))); }
+    e.position=c3(q.p); if (q.al) { e.width=e.height=lerp(q.s0,q.s1,Math.sqrt(f)); const u=smooth(.25,1,f); e.color=new C.Color(1-.45*u,1-.72*u,1-.85*u,.97*(1-smooth(.55,1,f)))   /* saydamlık 1 olursa Cesium derinlik yazar, sert kenarlı delik açılır */; } else if (q.k) { e.width=e.height=clamp(F.P.len*.012,.12,.5)*(1-f*.6); e.color=new C.Color(1,1,1,1-f*f); } else { e.width=e.height=lerp(q.s0,q.s1,Math.sqrt(f)); e.color=new C.Color(q.c[0]*r[0]*ks,q.c[1]*r[1]*ks,q.c[2]*r[2]*ks,q.a*smooth(0,.06,f)*(1-smooth(.35,1,f))); } if (!q.k) { const L=F.P.len; e.eyeOffset=new C.Cartesian3(0,0,-Math.min(e.width*.45,L*.7)); if (!e._yk||e._yk!==L) { e._yk=L; e.translucencyByDistance=new C.NearFarScalar(L*.3,0,L*.95,1); } } e.show=true; }   // yere girip kesilmesin, kameranın önünü kapatmasın
 }
 /* ---- geri sarma: uçuş saniyesinde bir kayıt, 45 saniye ---- */
 const KZ_AL=['lat','lon','hdg','roll','gam','pit','v','vs','alt','gs','thr','ground','landed','phase','gp','gc','auto','t','dist','rolled','len','rwHdg','hop','rot','left','next','path','ps','pI','pas','warp','sink','back','tx','flare','def','defY','to','free','total','org','plan','sz'];
@@ -4560,7 +4584,7 @@ function kazaSil(ayni){
 function kazaKart(){
   if (F.zor) return zorBitti(1); if (F.gor) return gorBitti(1); F.over=true; const K=F.kz, su=K.su&&!K.kop.length&&K.e<=kzL(F.P), kh=v=>opt.unit==='m'?n0(v*3.6)+' km/sa':n0(v/KT)+' knot';
   const [b,p]=su?['Suya indin','Uçak yüzüyor, can salları açıldı. Denize inerken burnu hafif yukarıda ve kanatları düz tutmak gerekir.']:K.su?['Suya çok sert indin','Suya inmeden önce iyice yavaşla ve kanatları düz tut.']:K.ne==='yamac'?['Yamaca çarptın','Dağlara yaklaşırken erken tırman. Ekrandaki yükseklik deniz seviyesinden ölçülür, altındaki yer yüksek olabilir.']:K.ne==='kanat'?['Kanadın yere değdi','Yere yaklaşırken kanatları düz tut, dönüşü daha yukarıda bitir.']:['Çok sert indin','Yere yaklaşınca gazı kıs ve burnu yavaşça kaldır; son metrelerde uçak süzülerek değmeli.'];
-  card(b,p,[['Alçalma hızı',opt.unit==='m'?`saniyede ${K.vs.toFixed(1).replace('.',',')} m`:`${n0(K.vs*196.85)} ft/dk`],['Uçağın hızı',kh(K.hiz)],...(su?[]:[['Kopan parça',K.kop.length?[...new Set(K.kop)].join(', '):'yok, uçak tek parça']])],[['15 saniye geri sar',()=>kazaSar(15)],['600 m yukarıdan devam et',yukaridan],['Ana ekran',goHome],['Etrafa bak',()=>{}]]);
+  card(b,p+(K.pt?' Kimseye bir şey olmadı, herkes uçaktan çıktı.':''),[['Alçalma hızı',opt.unit==='m'?`saniyede ${K.vs.toFixed(1).replace('.',',')} m`:`${n0(K.vs*196.85)} ft/dk`],['Uçağın hızı',kh(K.hiz)],...(su?[]:[['Kopan parça',K.kop.length?[...new Set(K.kop)].join(', '):'yok, uçak tek parça']])],[['15 saniye geri sar',()=>kazaSar(15)],['600 m yukarıdan devam et',yukaridan],['Ana ekran',goHome],['Etrafa bak',()=>{}]]);
 }
 /* ---------- 3B yolcu kabini (Blender ile hazırlandı, bizim tasarım) ----------
    Işık önceden hesaplanmıştır: baseColor pencereden gelen gök ışığı, emissive kabin lambaları. İkisi saate göre karışır; güneş lekeleri pencerelerden anında hesaplanır.

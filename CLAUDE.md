@@ -524,11 +524,11 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Yakıt azalınca acil durum kartı (`tip:'yakit'`) çıkar; `opt.acil` kapalı olsa da çalışır. Bitince motorlar durur: uçakta `suzPilot`, helikopterde `yakOto`.
 
 ### 7.34 Kaza fiziği (`kaza.js`)
-- Ayar `opt.kaza` (`'1'` gerçekçi, varsayılan; `'0'` eski kart). Yalnız elle uçarken olur; otopilot ve okul dışındadır. Binalara çarpma yoktur.
+- Ayar `opt.kaza` (`'1'` gerçekçi, varsayılan; `'2'` patlamasız; `'0'` eski kart). Yalnız elle uçarken olur; otopilot ve okul dışındadır. Binalara çarpma yoktur.
 - Karar `kazaMi`'dedir (alçalma hızı, yatış, yamaç). Hafifinde teker kırılır (`F.kir`, `F.belly`), ağırında `F.kz` dolar: `step()` yalnız `kazaStep`'i, `place()` yalnız `kazaYer`'i çağırır. `F.kz`'yi yalnız `kazaSil` temizler; uçuşu değiştiren yeni kod da onu çağırmalı.
 - Parçalar aynı GLB'nin üç kopyasıdır (geometri ortak, bellek az artar), yere sert yaklaşırken `kazaHazirla` ile önceden kurulur. Hangi bölgenin çizileceğini boya gölgelendiricisindeki `u_km`, `u_kb` belirler. Değme noktaları `kzBolge`'dedir.
 - Geri sarma: saniyede bir kayıt (`KZ_AL`), süre çarpma anından geriye sayılır. `F`'ye uçuşu etkileyen yeni alan eklersen listeye yaz.
-- Yangın, patlama, yaralı, kan ve ceza ekleme (çocuklar da oynuyor).
+- **Patlama (`kzPatla`, `kzYan`; kullanıcı istedi):** karada, depoda yakıt varken (planörde yok), uçak parçalanınca ya da çok sert çarpınca. Alev, duman ve is koddur; enkaz 24 saniyede söner. Yaralı, kan ve ceza ekleme (çocuklar da oynuyor); karttaki "Kimseye bir şey olmadı" sözünü kaldırma.
 
 ## 8. Testler
 
@@ -585,7 +585,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t139.py akis\|oto [yangin,kurtarma,koli]\|bak <id> [masa]` | Görevler: liste, su alma, bırakma, ıskalama, halat, kart, temizlik; `oto` otopilotla baştan sona (`GERCEK=1` gerçek araziyle, ağ ister, görevleri ayrı ayrı aynı anda çalıştır); `bak` → `go_<id>.png` | akis: `sorunsuz 26`, oto: görev başına `2` |
 | `t140.py` | Dünya turu: başlama, öneriler, etap yazımı, kendi seçtiği yer, yarım etap, iki yön, tamamlama, oyuncu ayrımı; `dt_bak.png` | `sorunsuz 22` |
 | `t141.py akis\|yol [id,id]\|bak` | Yakıt: yükleme, mola, gösterge, uyarı, bitme, süzülme, kayıt; `yol` otopilotla uzun yolda yakıtın yetmesi (uçaklara bölüp aynı anda çalıştır); `bak` → `yk_*.png` | akis: `sorunsuz 24`, yol: 13 uçak |
-| `t142.py akis\|ucak [id,id]\|bak <uçak> [sert\|kanat]` | Kaza: teker kırılması, parçalanma, kanat değmesi, yamaç, suya iniş, geri sarma, ayar; `ucak` her uçakta sert çarpma; `bak` → `kz_<uçak>.png` | akis: `sorunsuz 19`, ucak: uçak başına `2` |
+| `t142.py akis\|ucak [id,id]\|bak <uçak> [sert\|kanat]` | Kaza: teker kırılması, parçalanma, kanat değmesi, yamaç, suya iniş, patlama, geri sarma, ayar; `ucak` her uçakta sert çarpma; `bak` → `kz_<uçak>.png` | akis: `sorunsuz 24`, ucak: uçak başına `2` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

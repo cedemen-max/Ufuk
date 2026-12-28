@@ -44,6 +44,7 @@ function sesOlay(k,x=0){
   else if (k==='salter') sesPat(2600,.05,1.1,1.6);
   else if (k==='mars') { for (let i=0;i<8;i++) sesPat(260,.13,1.1,1.2,i*.19); }
   else if (k==='kop') { sesPat(160,1.1,1.8,.6,0,'lowpass'); sesPat(900,.4,1.6,.8,.03); sesPat(2400,.25,1,1.4,.1); }
+  else if (k==='patla') { sesPat(75,3.4,3,.6,0,'lowpass'); sesPat(260,1.9,1.9,.6,.02,'lowpass'); sesPat(850,.5,1.1,.7); sesPat(60,4.5,1.3,.5,.5,'lowpass'); for (let i=0;i<5;i++) sesPat(1500+i*350,.12,.35,2,.6+i*.27+Math.random()*.15); }
   else if (k==='surt') { sesPat(1300,.4,1.1*x,.8); sesPat(240,.45,1.2*x,.6,0,'lowpass'); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }

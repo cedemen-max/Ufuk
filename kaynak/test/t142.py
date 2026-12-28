@@ -17,10 +17,10 @@ with sync_playwright() as p:
         g.add_style_tag(content='#bDevam{display:none!important}')
         id=sys.argv[2]; tur=sys.argv[3] if len(sys.argv)>3 else 'sert'; bas(id); hazir()
         E("F.lat=.72;F.lon=.5"); g.wait_for_timeout(5000)
-        L=E("kzL(F.P)"); E(KOY,{'sert':[L*2.1,-4,0,3],'kanat':[L*.7,38,0,3],'hafif':[L*1.15,2,0,2]}[tur]); K=[]
-        for i,t in enumerate([.5,.4,.7,1.2,3,8]):
-            r=E(ADIM,int(t/.033)); g.wait_for_timeout(100)
-            E("()=>{const P=F.paused;F.paused=false;const s=step;window._d=1;F.paused=P;hudT=0}"); E("for(let i=0;i<6;i++){F.paused=false;kazaTick(.05);F.paused=true}"); g.wait_for_timeout(1300); K.append(Image.open(io.BytesIO(g.screenshot()))); print(r)
+        E("window.kzOyna=()=>{F.paused=false;kazaTick(.033);F.paused=true}"); L=E("kzL(F.P)"); E(KOY,{'sert':[L*2.1,-4,0,3],'kanat':[L*.7,38,0,3],'hafif':[L*1.15,2,0,2]}[tur]); K=[]
+        for i,t in enumerate([.4,.3,.5,1,3,7]):
+            r=E(ADIM.replace('step(.033)','step(.033);place(.033);kzOyna()'),int(t/.033)); g.wait_for_timeout(100)
+            E("()=>{const P=F.paused;F.paused=false;const s=step;window._d=1;F.paused=P;hudT=0}"); E("0"); g.wait_for_timeout(1300); K.append(Image.open(io.BytesIO(g.screenshot()))); print(r)
         w,h=K[0].size; o=Image.new('RGB',(w*3,h*2)); [o.paste(k,(i%3*w,i//3*h)) for i,k in enumerate(K)]; o.save(f'kz_{id}.png')
     if mod=='ucak':
         for id in sys.argv[2].split(','):
@@ -33,13 +33,14 @@ with sync_playwright() as p:
         E(KOY,[2,3,0,1]); r=E(ADIM,60); T('yumusak inis',r['gr'] and not r['kz'] and not r['belly'],r); E("yukaridan();F.paused=true")
         E(KOY,[L*.96,2,0,.6]); r=E(ADIM,40); T('tekerlek kirildi',r['belly'] and r['kir'] and not r['kz'],r); E("F.paused=false"); g.wait_for_timeout(1200); T('kivilcim',E("KZ.p.some(q=>q&&q.k)")); E("F.paused=true"); E(ADIM,1500); T('kart',E("[F.over,document.querySelector('#card h2').textContent]")==[True,'Tekerlekler kırıldı'])
         E("document.getElementById('card').hidden=true;yukaridan();F.paused=true;KZ.iz=[]"); E("F.auto=false;for(let i=0;i<30;i++){F.t+=1;F.alt=F.gs+900-i;kzKayit()}"); hazir(); t0=E("[F.t,F.alt,F.yk.k]")
-        E(KOY,[L*2.3,-6,0,3]); E(ADIM,20); T('kaza basladi',E("!!F.kz&&F.crash===1&&view.mode===0&&document.getElementById('hud').classList.contains('kaza')")); T('tuslar kapali',E("(setAuto(true),setView(1),!F.auto&&view.mode===0)")); r=E(ADIM,500); T('parcalandi',len(r['kop'])>0 and r['hz']<1.5,r)
-        E("F.paused=false"); g.wait_for_timeout(900); T('sonuc karti',E("F.over&&document.querySelectorAll('#cardB button').length===4"),E("document.getElementById('card').innerText").replace('\n',' | ')); T('deftere yazilmaz',E("!F.def&&!F.landed")); T('yarim ucus yazilmaz',E("(localStorage.removeItem('ufuk.ucus'),ucusYaz(),!localStorage.getItem('ufuk.ucus'))"))
+        E(KOY,[L*2.3,-6,0,3]); E(ADIM,20); T('kaza basladi',E("!!F.kz&&F.crash===1&&view.mode===0&&document.getElementById('hud').classList.contains('kaza')")); T('tuslar kapali',E("(setAuto(true),setView(1),!F.auto&&view.mode===0)")); r=E(ADIM,500); T('patladi',E("F.kz.pt>0&&KZ.p.some(q=>q&&q.al)||F.kz.pt>0")); T('parcalandi',len(r['kop'])>0 and r['hz']<1.5,r)
+        E("F.paused=false"); g.wait_for_timeout(900); T('kartta herkes iyi',E("/Kimseye bir şey olmadı/.test(document.getElementById('card').innerText)")); T('sonuc karti',E("F.over&&document.querySelectorAll('#cardB button').length===4"),E("document.getElementById('card').innerText").replace('\n',' | ')); T('deftere yazilmaz',E("!F.def&&!F.landed")); T('yarim ucus yazilmaz',E("(localStorage.removeItem('ufuk.ucus'),ucusYaz(),!localStorage.getItem('ufuk.ucus'))"))
         g.screenshot(path='kz_kart.png'); E("document.querySelector('#cardB button').click();F.paused=true"); a=E("[F.t,F.alt-F.gs,!!F.kz,F.over,F.auto,F.ground,document.getElementById('hud').classList.contains('kaza')]"); T('15 saniye geri',14<t0[0]-a[0]<18 and a[1]>500 and a[2:]==[False]*5,[t0,a])
         E("F.paused=false"); g.wait_for_timeout(600); T('ucus suruyor',E("!F.over&&F.model.show&&!KZ.mod")); E("F.paused=true")
         E(KOY,[L*.5,40,0,2]); E('input.x=1'); r=E(ADIM,30); E('input.x=0'); T('kanat degdi',r['kz'] and r['ne']=='kanat',r); E("yukaridan();F.paused=true")
         E("window._g=groundAt;window._f=flatAt;const o={lat:F.lat,lon:F.lon},z=groundAt(F),h=F.hdg;flatAt=()=>undefined;rwAt=()=>null;groundAt=p=>{const d=dist(o,p),c=Math.cos(course(o,p)-h);return z+Math.max(0,(d*c-150)*.5)};0"); E(KOY,[1,0,110,20]); E("F.gam=0;F.vs=0"); r=E(ADIM,700); T('yamaca carpti',r['kz'] and r['ne']=='yamac' and not r['nan'],r); E("yukaridan();F.paused=true")
-        E("groundAt=()=>0;elevAt=()=>0;nearAir=()=>[];F.gs=0;0"); E(KOY,[2,1,0,.4]); r=E(ADIM,600); T('suya inis yuzuyor',r['kz'] and not r['kop'] and r['hz']<2 and -2<r['yuk'][0]<4,r); E("kazaKart()"); T('su karti',E("document.querySelector('#card h2').textContent")=='Suya indin'); E("yukaridan();F.paused=true")
+        E("groundAt=()=>0;elevAt=()=>0;nearAir=()=>[];F.gs=0;0"); E(KOY,[2,1,0,.4]); r=E(ADIM,600); T('suda patlama yok',E('!F.kz.pt')); T('suya inis yuzuyor',r['kz'] and not r['kop'] and r['hz']<2 and -2<r['yuk'][0]<4,r); E("kazaKart()"); T('su karti',E("document.querySelector('#card h2').textContent")=='Suya indin'); E("yukaridan();F.paused=true")
+        E("groundAt=_g;opt.kaza='2'"); E(KOY,[L*2.3,-6,0,3]); E(ADIM,300); T('patlamasiz ayar',E('!!F.kz&&!F.kz.pt')); E("opt.kaza='1';yukaridan();F.paused=true"); E(KOY,[L*2.3,-6,0,3]); E('F.yk.k=0'); E(ADIM,300); T('yakitsiz patlamaz',E('!!F.kz&&!F.kz.pt')); E("yukaridan();F.paused=true"); E("groundAt=()=>0;0")
         E("F.auto=true"); E(KOY.replace('F.auto=false','F.auto=true').replace("F.phase='nav'","F.phase='nav'"),[L*2.3,0,0,2]); r=E(ADIM,40); T('otopilot kaza yapmaz',not r['kz'],r)
         E("opt.kaza='0';yukaridan();F.paused=true"); E(KOY,[L*2.3,0,0,2]); r=E(ADIM,40); T('kolay ayar',not r['kz'] and E("document.querySelector('#card h2').textContent")=='Yere çarptın',r); E("goHome()"); T('ana ekran temiz',E("!F&&!KZ.mod&&!KZ.p.length"))
     print('hata',hata)

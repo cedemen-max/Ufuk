@@ -45,6 +45,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
     float ax=abs(p.x), ag=atan(p.y,p.x), jz=(sin(ag*3.+1.)*.12+(abs(fract(ag*1.3)-.5)-.25)*.35)*u_kb.z, jx=(sin(p.z/u_kb.z*1.7)*.1+(abs(fract(p.z/u_kb.z*.6)-.5)-.25)*.22)*u_kb.z, dx=ax-u_kb.z-jx, dz=p.z-u_kb.y-jz; bool kn=dx>0.&&p.z>u_kb.w;
     if((kn?(p.x>0.?u_km.z:u_km.w):dz>0.?u_km.x:u_km.y)<.5) discard;
     kes=u_km.x+u_km.y<1.5&&!kn?smoothstep(0.,u_kb.z*.8,abs(dz)):1.; if(u_km.z*u_km.w<.5&&p.z>u_kb.w) kes*=smoothstep(0.,u_kb.z*.6,abs(dx)+step(.5,p.x>0.?u_km.z:u_km.w)*step(.5,max(u_km.x,u_km.y))*9.);
+    kes*=1.-clamp(u_kb.x-1.,0.,1.)*(.8+.2*sin(p.z*1.9/u_kb.z+sin(p.x*2.3/u_kb.z)*1.6)*sin(p.y*2.1/u_kb.z+p.z/u_kb.z));   // patlamanın isi
     if(!gl_FrontFacing){ m.diffuse=vec3(.035,.034,.033); m.specular=vec3(.02); m.roughness=.9; m.occlusion=.5; return; } }
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
