@@ -56,7 +56,7 @@ with sync_playwright() as p:
         for i in I: W.paste(i,(x,0)); x+=i.width+6
         W.save(f'go_{id}.png')
     else:
-        g.tap('#bTur'); g.wait_for_timeout(500); g.tap('#turT [data-m=gorev]'); T('gorev listesi',E("$('turlarL').querySelectorAll('.zi').length")==6); g.wait_for_timeout(500); g.tap('[data-g=yangin][data-e="1"]'); g.wait_for_function("F&&F.gor&&F.model"); g.wait_for_timeout(900)
+        g.tap('#bTur'); g.wait_for_timeout(500); g.tap('#turT [data-m=gorev]'); T('gorev listesi',E("$('turlarL').querySelectorAll('.zi').length")==7); g.wait_for_timeout(500); g.tap('[data-g=yangin][data-e="1"]'); g.wait_for_function("F&&F.gor&&F.model"); g.wait_for_timeout(900)
         T('elle baslar',E("!F.auto&&!F.to")); T('hava ve saat gecici',E("opt.hava==='0'&&opt.tod==='gun'&&TUR.eski.hava==='yagmur'")); T('gosterge karti',E("!$('gorevK').hidden&&/Göl/.test($('gorevK').textContent)"),E("$('gorevK').textContent")); T('su yokken birakma tusu yok',E("$('bGor').hidden"))
         T('okuldan kalan yok, kol gorunur',E("getComputedStyle($('stick')).display!=='none'") if E("!!$('stick')") else True); E("ucusYaz()"); T('yarim ucus yazilmaz',E("!store.get('ucus',null)"))
         r=E("""()=>{F.paused=true;F.ground=F.landed=false;F.phase='nav';const q=F.gor.T.sn;F.lat=q[0]*D2R+.0002;F.lon=q[1]*D2R;F.hdg=Math.PI;F.gs=F.gNow=groundAt(F)??0;F.alt=F.gs+F.b.ground+3;F.v=50;F.thr=.5;F.gam=-.05;F.vs=-2;F.eff=1;F.paused=false;let y=0;for(let i=0;i<200;i++){F.gNow=F.gs;step(.05);gorTick(.05);y=Math.max(y,F.ground?1:0);F.gam=Math.min(F.gam,0)}hud();return [F.gor.su,y,F.over,F.v]}"""); T('suya degerek dolar, inis sayilmaz',r[0]==1 and r[1]==0 and not r[2],r); T('birakma tusu cikar',E("!$('bGor').hidden"))

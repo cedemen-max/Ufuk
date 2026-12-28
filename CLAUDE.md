@@ -98,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -134,6 +134,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `gercek.js` | Gerçek uçuşlar: şu an havadaki bir uçağın yolculuğunu devralma (§7.21) |
 | `izle.js` | Canlı izleme: devralınan uçağın gerçek manevralarını 15 saniye geriden izleme (§7.22) |
 | `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
+| `kulgor.js` | Kule görevlisi: iniş ve kalkış iznini oyuncu verir (§7.37) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
@@ -547,6 +548,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - `AKR_H` hareketlerin adım listesidir; öğretmen de oyuncu da aynı adımları uçar. Yeni hareketi buraya yaz, `t144.py` hepsini ikisiyle de dener. Hareket bitince kol bırakılana kadar o yönde sayılmaz (`kx`, `ky`); yere yaklaşınca uçak kendini toplar, kaza yoktur.
 - Duman billboard'dur (Akıcı 220, telefon 460, masaüstü 760), çok yakında saydamlaşır. Puan ekleme.
 
+### 7.37 Kule görevlisi (`kulgor.js`)
+- "Görevler" sekmesinden (Antalya sakin, İstanbul yoğun) ya da "Kule ve kalkış" bölümünden seçilen her havaalanında açılır (`kgAc(kod,kip)`; `sakin`, `yogun`, `canli`). Kule sahnesinin üstünde çalışır: `F.kg` doluyken `kulTick`, `kgTick`'i yürütür; çizim, kamera ve seçme `kule.js`'nindir (`KUL.U`). Arayüz sınıfı `#hud.kgor`'dur (`.kg` kokpitindir).
+- Tek pist kullanılır (`kgPist`): iki yönde de taksi yolu olan en uzun pist. Taksi yolları haritada yoksa görev kurulmaz ve söylenir.
+- Evreler (`q.ev`): `gel > son > rule > cik > park`, `kapi > taksi > hiza > kos > tir`. Komutlar `kgTuslar` ve `kgEmir`'dedir; yeni komut eklersen `KG_EMIR` ve `KG_S`'ye iki dilde de yaz.
+- Kaza olmaz: izinsiz ya da pist doluyken gelen pas geçer, yakın trafik varken kalkan bekler, havada yaklaşan iki uçaktan arkadaki yükselir (`kgYakin`). Puan, süre ve ceza ekleme.
+- **Gerçek uçaklarla:** 40 deniz mili çevre dakikada bir sorulur (`kgCanli`; hak azalınca durur, sınırı gevşetme). Buraya gelen ve kalkmaya hazırlanan gerçek uçaklar gerçek yerlerinden bir kez devralınır, sonra oyuncunun sözüne uyar; ekrandaki "gerçek uçaklara etkisi yoktur" sözünü kaldırma. Boş kalınca oyunun uçakları (`CNR`) gelir.
+- Hareket, taksi ya da sıklık değişirse `t147.py oyna` çalıştır (`GERCEK=1` gerçek haritalarla).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -607,6 +616,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t144.py akis\|gosteri\|bak [masa]` | Akrobasi: altı hareket öğretmen ve oyuncuyla, serbest uçuş, yere yaklaşma, duman, kart; `gosteri` baştan sona; `bak` → `ak_bak.png` | akis: `sorunsuz 41`, gosteri: `sorunsuz 10` |
 | `t145.py akis\|bak [uçak]` | Eğimli yerde bütün tekerlerin yere değmesi (13 uçak), havalanınca düzelme; `bak` → `eg_bak.png` (gerçek Lukla, ağ ister) | akis: `sorunsuz 15` |
 | `t146.py akis\|bak [ad]` | Deniz yüzeyi: dalgalar her yerde, çizgi yok; `bak` → `dz_<ad>.png` (altı yükseklik ve güneş yönü) | akis: `sorunsuz 5` |
+| `t147.py akis\|oyna [AYT,IST] [sakin,yogun]\|bak` | Kule görevlisi: komutlar, izinsiz ve dolu pist, yaklaşan uçaklar, gerçek uçaklar, temizlik; `oyna` düzgün izin veren oyuncuyla 40 dakika (`GERCEK=1` gerçek haritalarla, ağ ister; `SN` saniye); `bak` → `kg_bak.png` | akis: `sorunsuz 32`, oyna: havaalanı ve kip başına bir |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
