@@ -98,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -139,6 +139,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `inis.js` | Zor inişler: zor havaalanlarına kısa yaklaşma denemeleri (§7.29) |
+| `gorev.js` | Görevler: yangın söndürme, dağ kurtarma, yardım kolisi (§7.31) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
@@ -500,6 +501,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Güneş diski Cesium'unkidir, yalnız güneş alçakken açılır. `uzSahne` önce `gokBirak` çağırır: uzay kendi yıldız dokusunu kullanır.
 - Rehber gök cisimlerini `gokBul` ile anlatır (`GOK_SOZ`, üç dilde); yolcu yalnız kendi penceresinin yanını duyar. Yeni metni üç dilde de yaz.
 
+### 7.31 Görevler (`gorev.js`)
+- "Turlar ve görevler" ekranının üçüncü sekmesi (`turSekme('gorev')`). `GOREVLER` tablosu: uçak, başlangıç, yol, hedefler (`hd`). Uçuş tur gibi başlar (`gorKur`), serbest uçuştur (`F.to` yok); otopilotu `gorPilot`'tur ve üç görevi de kendisi bitirir. Yolu olan görev kapalı turdur, iş bitene kadar döner. Yol değişirse `node test/gorev_yol.mjs` (gerçek arazi indirir) ve `t139.py oto` çalıştır.
+- **Yangın:** `su` göl daireleridir. Deniz uçağı orada suya değince iniş sayılmaz, depo dolar (`gorSu`). **Kurtarma:** dağcının 50 m yakınında, 65 m'den alçakta ve yavaşken halat iner. **Koli:** paraşütle düşer. Düşeceği yer `gorDus` ile hesaplanır; elle uçarken sarı halkadır, isabet edecekse yeşile döner. Bırakma tuşu `#bGor`, klavyede F.
+- Üstteki kart (`#gorevK`) hedefin yönünü ve yapılacak işi yazar (`gorHud`). İşaretler, ambulans, dağcı ve koliler kodla çizilir (`GOR_CIZ`); alev, duman ve su `gorAtes`'tedir. Hepsini `gorSil` siler.
+- Başaramamak yoktur: ıskalayan yeniden dener. Puan ve sıralama ekleme. Acil durum, rehber, hayalet, defter ve yarım uçuş kaydı yoktur.
+- `gorBos`: havada başlayan uçuşta arazi kabaca yüklüyken zemin yüzlerce metre yüksek görünebilir; o sırada yere değme sayılmaz (görev, tur ve zor inişte).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -552,6 +560,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t136.py akis\|bak [masa]` | Gece gökyüzü: yıldızların yeri, ayın evresi, kutup ışığı, rehber, bulut, gündüz ve uzay geçişi; `bak` → `gk_bak.png` | akis: `sorunsuz 22` |
 | `t137.py` | Otopilottan çıkınca kol ve gaz görünür: her görünümde, okul, uzay, tur ve yolculuktan sonra | `sorunsuz 32` |
 | `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, alttaki boş şerit; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 15`; rota: her havaalanı `tamam` |
+| `t139.py akis\|oto [yangin,kurtarma,koli]\|bak <id> [masa]` | Görevler: liste, su alma, bırakma, ıskalama, halat, kart, temizlik; `oto` otopilotla baştan sona (`GERCEK=1` gerçek araziyle, ağ ister, görevleri ayrı ayrı aynı anda çalıştır); `bak` → `go_<id>.png` | akis: `sorunsuz 26`, oto: görev başına `2` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

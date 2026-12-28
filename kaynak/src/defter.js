@@ -37,7 +37,7 @@ function defYaz(){
 }
 /* her karede: yerde durunca yazar; yeniden havalanınca yeni bir uçuş başlatır */
 function defTick(){
-  if (F.ok||F.uzay) return; if (F.landed&&F.ground&&!F.def) { if (!F.defY) { F.defY=1; F.defEl=!F.auto; } if (F.v<3) defYaz(); }
+  if (F.ok||F.uzay||F.gor) return; if (F.landed&&F.ground&&!F.def) { if (!F.defY) { F.defY=1; F.defEl=!F.auto; } if (F.v<3) defYaz(); }
   if (!F.ground&&F.alt-F.gs>60) { F.defY=0; if (F.def) { F.def=0; F.defA=F.defSon; F.def0=F.dist; F.defT=F.t; } }
 }
 
