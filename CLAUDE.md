@@ -487,6 +487,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 ### 7.30 Gece gökyüzü (`gokyuzu.js`)
 - Yıldızlar (5,35 kadire kadar 2416) ve takımyıldız çizgileri `veri/gok.json`'dadır; `araclar/gokyuzu/yaz.py` d3-celestial'dan (BSD-3, atfı Ayarlar > Kaynaklar'da, kaldırma) üretir. Gezegenler ve ay `gokCisim`, dünyanın dönüşü `gokDon` ile hesaplanır (gerçeğe 0,1 dereceden yakın). Doku indirilmez, eski yıldız fotoğrafı uçuşta kullanılmaz.
 - Hepsi tek `DrawCommand`'dır ve `scene.skyBox` yerine geçer; bu yüzden arazi, kabin ve kokpit önünü kapatır. Her köşenin türü `a_k.z`'dedir (0 yıldız, 1 çizgi, 2 samanyolu, 3 gezegen, 4 ay, 5 kutup ışığı, 6 ad). Çizgi ve adlar tamponun sonundadır, `opt.gok` `'2'` değilse çizilmez.
+- Kabinde yukarı bakınca göz camın alt kısmına iner ve cama yaklaşır (`kbGoz`), yoksa küçük pencereden gökyüzü görünmez; gece bakış kendiliğinden biraz yukarıdadır (`KB.gc`).
 - Saat (`gokMs`): "Şu an"da gerçek an; "Akşam" ve "Gece"de bugünün o yerdeki akşamı ve gece yarısı. "Gündüz"de ve kapalı havada (`HV.gok`) gökyüzü görünmez.
 - Kutup ışığı oyunun canlandırmasıdır, gerçek uyarılara bağlı değildir; ekrandaki açıklamayı kaldırma. Manyetik enleme göre çıkar, "Akıcı"da yoktur. Ay 2,5 kat büyük çizilir.
 - Güneş diski Cesium'unkidir, yalnız güneş alçakken açılır. `uzSahne` önce `gokBirak` çağırır: uzay kendi yıldız dokusunu kullanır.
