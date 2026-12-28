@@ -59,6 +59,6 @@ with sync_playwright() as p:
             r=E(HIZ,300)
             if r[1]: break
         T('inince kart',E("F.over&&!$('card').hidden&&/Innsbruck/.test($('card').textContent)"),E("$('card').innerText").replace('\n',' | ')[:200]); T('deftere yazilmaz',E("defter().length")==0)
-        g.wait_for_timeout(500); g.tap('#cardB button'); g.wait_for_function("F&&F.zor&&!F.over&&F.model&&!F.auto"); T('simdi ben',True); E("F.alt=F.gs+F.b.ground+1;F.vs=-20;F.gam=-.4;F.gNow=F.gs;for(let i=0;i<20&&!F.over;i++)step(.05)"); T('carpinca kart',E("F.over&&/çarptın/.test($('card').textContent)")); E("[...$('cardB').children].at(-1).click()"); g.wait_for_timeout(300)
+        g.wait_for_timeout(500); g.tap('#cardB button'); g.wait_for_function("F&&F.zor&&!F.over&&F.model&&!F.auto"); T('simdi ben',True); E("F.alt=F.gs+F.b.ground+1;F.vs=-20;F.gam=-.4;F.gNow=F.gs;for(let i=0;i<600&&!(F.kz&&F.kz.bit);i++)step(.05)"); g.wait_for_timeout(1500); T('carpinca kart',E("F.over&&/çarptın/.test($('card').textContent)")); E("[...$('cardB').children].at(-1).click()"); g.wait_for_timeout(300)
         T('ayarlar geri gelir',E("!F&&opt.hava==='0'&&opt.tod==='aksam'&&!ZOR.kapi")); E("turBasla('paris')"); g.wait_for_function("F&&F.tur&&F.model"); T('turlar calisir',E("!F.zor&&F.tur.T.id==='paris'")); E("goHome()"); T('hata yok',not hata,hata); print('sorunsuz',ok,*kotu)
     b.close()

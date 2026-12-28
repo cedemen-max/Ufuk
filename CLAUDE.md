@@ -98,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -145,6 +145,8 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
 | `dunya.js` | Dünya turu: dünyayı etap etap dolaşma (§7.32) |
 | `hayalet.js` | Hayalet uçuş: uçuşun kaydı, bağlantıyla gönderme, yanında uçan yarı saydam uçak (§7.24) |
+| `yakit.js` | Yakıt: yükleme, tüketim, yakıt molası, yakıtın bitmesi (§7.33) |
+| `kaza.js` | Kaza fiziği: teker kırılması, parçalanma, suya iniş, geri sarma (§7.34) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `gokyuzu.js` | Gerçek gece gökyüzü: yıldızlar, takımyıldızlar, gezegenler, ay, kutup ışığı (§7.30) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
@@ -514,6 +516,20 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Etap yalnız buradan başlayan uçuştur (`F.dt`, `dtKur`; yarım kalan uçuşta da saklanır). `defYaz` inince `dtInis`'i çağırır: nereye inildiyse tur oradan sürer, havaalanı dışı sayılmaz. `defYaz`'ın atladığı uçuşlar (okul, zor iniş, görev, uzay) etap olmaz.
 - Tur, işaretli boylam toplamı (`w`) tam bir çevrim yapıp başlanan havaalanına dönülünce biter; gidip aynı yoldan dönmek bitirmez. Öneriler (`dtOneri`) seçilen yönde yakın, orta ve uzak şehirlerdir (`DT_YER`, Türkçe adları `DT_AD`), sona yaklaşınca başlangıç da önerilir. Puan, süre yarışı ve sıralama ekleme.
 
+### 7.33 Yakıt (`yakit.js`)
+- Ayar `opt.yak` (`'1'` gerçekçi, varsayılan; `'0'` sınırsız), yükleme `opt.yakD` (`oto`, `dolu` ya da yüzde), ana ekrandaki `#bYakit` tuşundan seçilir. `YAK` tablosu depo, seyir tüketimi ve süzülme oranıdır; yeni uçak eklenirse satırını yaz, yoksa o uçakta yakıt olmaz.
+- `F.yk` yalnız normal uçuşta doludur. Yolculuk, tur, okul (kendi yakıtı var), zor iniş, görev, gerçek uçuş ve hayalet uçuşta boştur; her kullanımda `F.yk`'yi denetle.
+- `yakGerek` yolun yakıtını hesaplar, `yakStep` yakar. İkisinin uyumu ve yedeğin kalması `t141.py yol` ile denetlenir; uçak performansı ya da otopilotun hız kuralları değişirse çalıştır.
+- Menzil yetmiyorsa `yakRota` uçuşu ara havaalanına çevirir, asıl varış `F.yk.son`'dadır; varış kartındaki tuş oradan devam ettirir. Dünya turunda mola bir etap sayılır. Uygun yer yoksa o uçuşta yakıt kapanır ve söylenir.
+- Yakıt azalınca acil durum kartı (`tip:'yakit'`) çıkar; `opt.acil` kapalı olsa da çalışır. Bitince motorlar durur: uçakta `suzPilot`, helikopterde `yakOto`.
+
+### 7.34 Kaza fiziği (`kaza.js`)
+- Ayar `opt.kaza` (`'1'` gerçekçi, varsayılan; `'0'` eski kart). Yalnız elle uçarken olur; otopilot ve okul dışındadır. Binalara çarpma yoktur.
+- Karar `kazaMi`'dedir (alçalma hızı, yatış, yamaç). Hafifinde teker kırılır (`F.kir`, `F.belly`), ağırında `F.kz` dolar: `step()` yalnız `kazaStep`'i, `place()` yalnız `kazaYer`'i çağırır. `F.kz`'yi yalnız `kazaSil` temizler; uçuşu değiştiren yeni kod da onu çağırmalı.
+- Parçalar aynı GLB'nin üç kopyasıdır (geometri ortak, bellek az artar), yere sert yaklaşırken `kazaHazirla` ile önceden kurulur. Hangi bölgenin çizileceğini boya gölgelendiricisindeki `u_km`, `u_kb` belirler. Değme noktaları `kzBolge`'dedir.
+- Geri sarma: saniyede bir kayıt (`KZ_AL`), süre çarpma anından geriye sayılır. `F`'ye uçuşu etkileyen yeni alan eklersen listeye yaz.
+- Yangın, patlama, yaralı, kan ve ceza ekleme (çocuklar da oynuyor).
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -568,6 +584,8 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, alttaki boş şerit; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 15`; rota: her havaalanı `tamam` |
 | `t139.py akis\|oto [yangin,kurtarma,koli]\|bak <id> [masa]` | Görevler: liste, su alma, bırakma, ıskalama, halat, kart, temizlik; `oto` otopilotla baştan sona (`GERCEK=1` gerçek araziyle, ağ ister, görevleri ayrı ayrı aynı anda çalıştır); `bak` → `go_<id>.png` | akis: `sorunsuz 26`, oto: görev başına `2` |
 | `t140.py` | Dünya turu: başlama, öneriler, etap yazımı, kendi seçtiği yer, yarım etap, iki yön, tamamlama, oyuncu ayrımı; `dt_bak.png` | `sorunsuz 22` |
+| `t141.py akis\|yol [id,id]\|bak` | Yakıt: yükleme, mola, gösterge, uyarı, bitme, süzülme, kayıt; `yol` otopilotla uzun yolda yakıtın yetmesi (uçaklara bölüp aynı anda çalıştır); `bak` → `yk_*.png` | akis: `sorunsuz 24`, yol: 13 uçak |
+| `t142.py akis\|ucak [id,id]\|bak <uçak> [sert\|kanat]` | Kaza: teker kırılması, parçalanma, kanat değmesi, yamaç, suya iniş, geri sarma, ayar; `ucak` her uçakta sert çarpma; `bak` → `kz_<uçak>.png` | akis: `sorunsuz 19`, ucak: uçak başına `2` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

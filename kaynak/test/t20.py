@@ -12,4 +12,4 @@ JS="""async()=>{ W.useDefaultRenderLoop=false; scene.preUpdate.removeEventListen
   if(F.over&&off<.2&&!vtx&&(sd<1||P.heli)){ good++; $('card').hidden=true; continue; } out.push([mode,a,b,c,F.over?'TAMAM':'BITMEDI','t='+(F.t/60|0)+'dk','pist sapma='+off.toFixed(1)+'m','sicrama='+vtx,'taksi hiz='+(mxv*3.6|0),'parka='+sd.toFixed(1)+'m','sink='+(F.sink||0).toFixed(1),'pg='+(F.go||0),ph.slice(0,9).join('>')].join(' ')); $('card').hidden=true; }
  out.push('sorunsuz '+good); return out }"""
 with sync_playwright() as p:
-    b,g=open_page(p,url='https://site.test/ufuk/'); g.evaluate('()=>{'+MOCK+';elevAt=p=>60+Math.max(0,900*Math.sin(p.lon*40)*Math.sin(p.lat*60));}'); print('\n'.join(g.evaluate(JS))); b.close()
+    b,g=open_page(p,url='https://site.test/ufuk/'); g.evaluate("opt.yak='0'"); g.evaluate('()=>{'+MOCK+';elevAt=p=>60+Math.max(0,900*Math.sin(p.lon*40)*Math.sin(p.lat*60));}'); print('\n'.join(g.evaluate(JS))); b.close()

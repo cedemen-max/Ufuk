@@ -115,6 +115,7 @@ function gMotor(x,W,H,d){
   if (d.tk) { const s=d.gp>=1?['DN',KY]:d.gp<=0&&!d.gc?['UP','#fff']:['···',KA]; kYaz(x,'GEAR',W*.18,H*.76,W*.045,KC); for (let i=0;i<3;i++) { x.strokeStyle=s[1]; x.lineWidth=2; x.strokeRect(W*(.08+i*.1),H*.8,W*.085,H*.07); kYaz(x,s[0],W*(.122+i*.1),H*.837,W*.04,s[1],'center',700); } }
   kYaz(x,'TAT',W*.6,H*.77,W*.04,KC,'left'); kYaz(x,(d.tat>0?'+':'')+d.tat+'°C',W*.94,H*.77,W*.045,'#fff','right',700);
   kYaz(x,'THR',W*.6,H*.86,W*.04,KC,'left'); kYaz(x,Math.round(d.thr*100)+'%',W*.94,H*.86,W*.045,'#fff','right',700);
+  if (F&&F.yk) { const az=F.yk.k/F.yk.h<.4; kYaz(x,'FUEL',W*.6,H*.95,W*.04,az?KA:KC,'left'); kYaz(x,F.yk.k>=1000?(F.yk.k/1000).toFixed(1)+' T':Math.round(F.yk.k)+' KG',W*.94,H*.95,W*.045,az?KA:'#fff','right',700); }
 }
 function gBilgi(x,W,H,d){   // alt orta ekran: uçuş özeti
   kEkranZemin(x,W,H); kYaz(x,'CinAir',W*.5,H*.1,W*.08,'#fff','center',800); x.fillStyle=KOK.renk||'#e4572e'; x.fillRect(W*.3,H*.16,W*.4,H*.012);

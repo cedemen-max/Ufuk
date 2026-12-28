@@ -27,7 +27,7 @@ function boyaShader(P,M){
   const V=C.UniformType, [b,t]=renkler(P), L=marka(), v3c=h=>{ const c=hex(h); return new C.Cartesian3(c[0],c[1],c[2]); }, y=M.yazi, l=M.logo, en=y[1]-y[0], U=(type,value)=>({type,value});
   const R=(M.fin&&M.fin[0])||(M.top_&&M.top_[1])||1;
   return new C.CustomShader({ lightingModel:C.LightingModel.PBR, uniforms:{
-      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_ic:U(V.FLOAT,0), u_or:U(V.VEC4,new C.Cartesian4()), u_ou:U(V.VEC4,new C.Cartesian4(0,0,0,-1)), u_oz:U(V.VEC4,new C.Cartesian4()), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
+      u_b:U(V.VEC3,v3c(b)), u_t:U(V.VEC3,v3c(t)), u_gece:U(V.FLOAT,0), u_ic:U(V.FLOAT,0), u_or:U(V.VEC4,new C.Cartesian4()), u_ou:U(V.VEC4,new C.Cartesian4(0,0,0,-1)), u_oz:U(V.VEC4,new C.Cartesian4()), u_h:U(V.VEC4,new C.Cartesian4()), u_j:U(V.VEC4,new C.Cartesian4()), u_km:U(V.VEC4,new C.Cartesian4(1,1,1,1)), u_kb:U(V.VEC4,new C.Cartesian4()), u_yr:U(V.VEC3,new C.Cartesian3(.10,.11,.10)), u_uf:U(V.VEC3,new C.Cartesian3(.72,.82,.92)), u_tp:U(V.VEC3,new C.Cartesian3(.20,.38,.72)), u_gy:U(V.VEC3,new C.Cartesian3(0,1,0)), u_gr:U(V.VEC3,new C.Cartesian3()),   // yansıma: yer, ufuk, tepe, güneş yönü ve rengi (efekt.js)
       u_y:U(V.VEC4,new C.Cartesian4(y[1]-en*L.k*.82,y[1],y[2]-en/8*.18,en/8*.82)), u_l:U(V.VEC4,new C.Cartesian4(l[0],l[1],l[2],L.ayna?1:0)),
       u_s:U(V.VEC4,new C.Cartesian4(...(M.bant||[-1e3,0]),...(M.cizgi||[9,9]))), u_k:U(V.VEC4,new C.Cartesian4(Math.pow(M.norm||1,2.2),L.serit?-R*.46:99,R*.075,M.pen?1:0)),
       u_f:U(V.VEC3,new C.Cartesian3(...(M.fin||[1e3,-1e3,0]))), u_w:U(V.VEC3,new C.Cartesian3(...(M.uc||[1e3,1e3,1e3]))), u_d:U(V.SAMPLER_2D,new C.TextureUniform({...decal(b,t),repeat:false,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,maximumAnisotropy:8})) },
@@ -41,6 +41,11 @@ vec3 isaret(vec3 b, vec3 p){ float u=(p.z-u_l.x)/u_l.z+.5; if(p.x>0.&&u_l.w<.5) 
 void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   float z=floor(v_z.x+.5), ao=v_z.y/255.; vec3 c=m.diffuse, p=v_p; float l=dot(c,vec3(.2126,.7152,.0722)); vec3 nm=normalize(v_n); if(v_h>.5) m.normalEC=normalize(czm_normal*nm);
   if(u_ic>0.&&abs(dot(fsInput.attributes.positionEC,u_or.xyz)+u_or.w)<u_ic&&dot(fsInput.attributes.positionEC,u_ou.xyz)+u_ou.w<0.&&abs(dot(fsInput.attributes.positionEC,u_oz.xyz)+u_oz.w)<1.) discard;   // yolcu kabinindeyken gövde kabuğu çizilmez, kanat ve motorlar kalır
+  float kes=1.; if(u_kb.x>.5){   // kazada kopan parça: yalnız u_km'de açık bölge çizilir, kırık kenar tırtıklı, içi karanlık (kaza.js)
+    float ax=abs(p.x), ag=atan(p.y,p.x), jz=(sin(ag*3.+1.)*.12+(abs(fract(ag*1.3)-.5)-.25)*.35)*u_kb.z, jx=(sin(p.z/u_kb.z*1.7)*.1+(abs(fract(p.z/u_kb.z*.6)-.5)-.25)*.22)*u_kb.z, dx=ax-u_kb.z-jx, dz=p.z-u_kb.y-jz; bool kn=dx>0.&&p.z>u_kb.w;
+    if((kn?(p.x>0.?u_km.z:u_km.w):dz>0.?u_km.x:u_km.y)<.5) discard;
+    kes=u_km.x+u_km.y<1.5&&!kn?smoothstep(0.,u_kb.z*.8,abs(dz)):1.; if(u_km.z*u_km.w<.5&&p.z>u_kb.w) kes*=smoothstep(0.,u_kb.z*.6,abs(dx)+step(.5,p.x>0.?u_km.z:u_km.w)*step(.5,max(u_km.x,u_km.y))*9.);
+    if(!gl_FrontFacing){ m.diffuse=vec3(.035,.034,.033); m.specular=vec3(.02); m.roughness=.9; m.occlusion=.5; return; } }
   if(z==9.){ m.diffuse=vec3(0.); m.specular=vec3(0.); m.alpha*=mix(1.,.35,u_gece); m.occlusion=0.; return; }
   float d=clamp(l/u_k.x,0.,1.12); vec3 boya=u_b; float pr=.3, sp=.045;
   if(z==1.){
@@ -71,7 +76,7 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial m){
   else if(z>=7.) { m.specular=vec3(.09); m.roughness=.06; }
   else { m.specular=vec3(.04); m.roughness=.5; }
   vec3 Nh=normalize(m.normalEC), Uh=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz); float gok=smoothstep(-1.,1.,dot(Nh,Uh));
-  m.diffuse=c*mix(.42,1.,ao)*mix(.7,1.04,gok); m.specular*=mix(.3,1.,ao); m.occlusion=ao;
+  c*=mix(.22,1.,kes); m.diffuse=c*mix(.42,1.,ao)*mix(.7,1.04,gok); m.specular*=mix(.3,1.,ao); m.occlusion=ao;
   vec3 E=normalize(-fsInput.attributes.positionEC), N=normalize(m.normalEC), up=normalize((czm_viewRotation*normalize(fsInput.attributes.positionWC)).xyz), r=reflect(-E,N);
   float F=pow(1.-clamp(dot(N,E),0.,1.),5.), sy=dot(r,up), par=(z>=7.&&z<9.)?1.:z==5.?.55:(z==0.||z==6.)?.12:.42; vec3 gk=mix(u_yr,mix(u_uf,u_tp,smoothstep(0.,.7,sy)),smoothstep(-.12,.06,sy)); float gs=max(dot(r,u_gy),0.), g4=gs*gs*gs*gs; gk+=u_gr*(g4*.35+pow(gs,40.)*1.4)*smoothstep(-.10,.05,sy);   // güneşin çevresi ve parlak izi
   m.emissive+=c*u_yr*max(-dot(N,up),0.)*.55*mix(.4,1.,ao)*(1.-.93*u_gece);   // yerden karına vuran renk

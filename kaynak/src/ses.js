@@ -43,13 +43,15 @@ function sesOlay(k,x=0){
   else if (k==='kus') { sesPat(180,.5,1.8,.7,0,'lowpass'); sesPat(900,.35,1.2,.9,.05); setTimeout(()=>sesOlay('acil'),600); }
   else if (k==='salter') sesPat(2600,.05,1.1,1.6);
   else if (k==='mars') { for (let i=0;i<8;i++) sesPat(260,.13,1.1,1.2,i*.19); }
+  else if (k==='kop') { sesPat(160,1.1,1.8,.6,0,'lowpass'); sesPat(900,.4,1.6,.8,.03); sesPat(2400,.25,1,1.4,.1); }
+  else if (k==='surt') { sesPat(1300,.4,1.1*x,.8); sesPat(240,.45,1.2*x,.6,0,'lowpass'); }
   else if (k==='carp') { sesPat(120,1.8,2.2,.5,0,'lowpass'); sesPat(420,.9,2.5,.7); sesTek(45,1.2,.5,'sine',25); }
 }
 function sesKonus(s){ const S=SES; if (!window.speechSynthesis) return; if (S.ses===null) { const v=speechSynthesis.getVoices(); S.ses=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||(v.length?false:null); } if (!S.ses) return; try { const u=new SpeechSynthesisUtterance(s); u.voice=S.ses; u.lang=S.ses.lang; u.rate=1.2; u.pitch=.85; u.volume=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
 const CAGRI=[[1000,'One thousand'],[500,'Five hundred'],[100,'One hundred'],[50,'Fifty'],[40,'Forty'],[30,'Thirty'],[20,'Twenty'],[10,'Ten']];
 function sesTick(dt){
   const S=SES; if (!F) return; const P=F.P, tip=sesTipi(P);
-  const hedef=F.belly||F.crash?0:F.ok?clamp((F.ok.rpm-300)/2400,0,1):F.thrShow||0, bos=F.ok||tip==='elektrik'||acilSuz()?0:F.over?.12:.2, tau=tip==='jet'||tip==='savas'?(hedef>S.n1?2.4:1.7):tip==='heli'?1.1:.6;
+  const hedef=F.belly||F.crash?0:F.ok?clamp((F.ok.rpm-300)/2400,0,1):F.thrShow||0, bos=F.ok||tip==='elektrik'||acilSuz()?0:F.kz||F.kir?0:F.over?.12:.2, tau=tip==='jet'||tip==='savas'?(hedef>S.n1?2.4:1.7):tip==='heli'?1.1:.6;
   if (!F.paused) S.n1+=(Math.max(bos,hedef)-S.n1)*(1-Math.exp(-Math.min(dt,.2)/tau));   // motor devri: kokpit göstergeleri de kullanır
   const n=S.n; if (!n) return; const ac=S.ac, t=ac.currentTime; if (ac.state!=='running') return;
   const m=view.mode, kab=m===1||m===2||m===5, alt=m===4, ac0=opt.snd==='1'&&!F.paused, T=(p,v,k=.12)=>p.setTargetAtTime(v,t,k);
