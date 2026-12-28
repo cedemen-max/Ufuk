@@ -368,7 +368,7 @@ body.home #credits{bottom:auto;top:calc(4px + var(--st))}
 @media(max-height:480px){.card{width:min(600px,calc(100% - 32px));padding:14px 18px;max-height:calc(100% - 12px);overflow-y:auto}.card h2{font-size:23px}.card p{margin-bottom:8px}.card dl{grid-template-columns:1fr auto 1fr auto;gap:4px 14px;margin-bottom:10px}#cardB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card #cardB button{margin:0;min-height:46px;font-size:15px}}
 .card .alt{min-height:50px;width:100%;border-radius:14px;background:#e9f0f4;font-weight:600;margin-top:8px}
 /* ekran yönü kilidi: cihaz dönünce gövdeyi ters yöne çevirip eski yönde tutarız; o sırada düzen gövdenin boyutuna göre çalışır */
-html.dondu body{container:ek/size;position:fixed;transform-origin:50% 50%}html.dondu #inst{gap:clamp(12px,4cqw,34px)}html.dondu #cabin::before{width:min(78cqw,56cqh);height:min(104cqw,76cqh);border-radius:min(34cqw,25cqh)}
+html.tamboy:not(.dondu) body{position:fixed;left:0;top:0;width:100%;transform:translateZ(0)}html.dondu body{container:ek/size;position:fixed;transform-origin:50% 50%}html.dondu #inst{gap:clamp(12px,4cqw,34px)}html.dondu #cabin::before{width:min(78cqw,56cqh);height:min(104cqw,76cqh);border-radius:min(34cqw,25cqh)}
 </style>
 <section class="card" id="card" hidden role="dialog" aria-modal="true"><h2></h2><p></p><dl class="num"></dl><div id="cardB"></div></section>
 <div id="credits"></div><div id="fade"></div>

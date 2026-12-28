@@ -281,6 +281,10 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 
 - **Pist geometrisi (`runwaysFrom`, `airport.js`):** Harita pistleri hem çizgi hem alan olarak, karo sınırlarında kesik verir. Eksen çizgiden, genişlik alandan alınır; alanın yönü köşelerden değil uzun kenarlardan okunur (`pistAlani`). Alanın çevre çizgileri atılır, üst üste binen ya da yanına çizilmiş kopyalar elenir (`pistUst`, `pistYan`). Değiştirirsen `t107.py` çalıştır.
 
+- **Yerde rota (`groundPlan`, `nearEdge`):** Otopilot yerde açılınca rota uçağın üstünde durduğu yoldan (pistteyse pist ekseninden) başlar. En yakın düğüme düz çizgi çekme, çimden geçer (Amsterdam'da 477 m geçiyordu). Değiştirirsen `t138.py rota` çalıştır.
+
+- **Eğimli pistte elle kalkış (`F.hop`):** Yukarı eğimli pistte havalanır havalanmaz teker zemine değebilir. 12 m yükselene kadar bu iniş sayılmaz, gaz kesilmez.
+
 - **Eğimli pistte iniş (`pilot`, evre `final`):** Pistin üstünde yükseklik, plandaki `pl.el`'e göre değil uçağın altındaki gerçek zemine (`F.gs`) göre ölçülür; süzülüşe pistin eğimi eklenir. Yoksa aşağı eğimli pistte (Frankfurt 25C) uçak teker koyamadan süzülüp pistin dışına iner. Pistin %40'ını (en az 700 m) havada geçen ya da pistin yanına düşen otopilot pas geçer. Test haritası düz olduğundan bunu yalnız `t120.py` yakalar.
 
 - **Havaalanı zemini (`apGround`, `flatAt`, `tesviye`, `scenery.js`):** Yükseklik verisi yeni havaalanlarından eskidir (İstanbul'da maden çukurları durur), bu yüzden pist, taksi yolu, apron ve çevresi düzlenir. `pistUydur` pist uçlarını araziye uydurur, kesişen pistleri aynı yükseklikte buluşturur, eğimi sınırlar. `apGround`, `ELEV.hazir`'ı bekler; beklemezse pist 0 m'ye, derin bir hendeğin dibine konur. Değiştirirsen `t110.py` çalıştır.
@@ -302,6 +306,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - Dokunuş koordinatları (`clientX/Y`) ve `getBoundingClientRect` gövdenin eksenine çevrilir.
   - Düzen gövde boyutuna göre `@container ek` ile çalışır.
   - Bilinen sınır: iOS önce kısa bir dönme animasyonu yapar.
+- **Boş şerit (`ekBoy`):** Ana ekrandan açılan uygulamada iOS bazen sayfayı ekrandan 20–140 px kısa sayar, altta boş şerit kalır. O zaman gövde `100vh` boyuna uzatılır (`html.tamboy`). Yalnız `navigator.standalone` iken çalışır; gerçek cihazda doğrulanmadı.
 - **Ekranı açık tutma (`UYAN`):** Wake Lock API kullanılır; iOS 16.4+ Safari, ana ekran uygulamasında 18.4+.
 
 ### 7.7 Diğer
@@ -546,6 +551,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t135.py akis\|inis [id,id]\|elle [id,id]\|bak` | Zor inişler: liste, kapılar, baştan alma, kart, ayarların geri gelmesi; `inis` otopilotla sekiz iniş (`GERCEK=1` gerçek arazi ve pistlerle, ağ ister), `elle` göstergeyi izleyen oyuncu; `bak` → `zi_bak.png` | akis `sorunsuz 19`, inis `8`, elle `4` |
 | `t136.py akis\|bak [masa]` | Gece gökyüzü: yıldızların yeri, ayın evresi, kutup ışığı, rehber, bulut, gündüz ve uzay geçişi; `bak` → `gk_bak.png` | akis: `sorunsuz 22` |
 | `t137.py` | Otopilottan çıkınca kol ve gaz görünür: her görünümde, okul, uzay, tur ve yolculuktan sonra | `sorunsuz 32` |
+| `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, alttaki boş şerit; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 15`; rota: her havaalanı `tamam` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
