@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), D2R = Math.PI/180, R2D = 180/Math.P
 const clamp = (v,a,b) => v<a?a:v>b?b:v, lerp = (a,b,t) => a+(b-a)*t, wrap = a => { a%=2*Math.PI; return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a; };
 const smooth = (a,b,x) => { const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KISI={id:''}, KISISEL=new Set(['defter','okul','ucus','plane','mode','renk','from','to','havayolu','hayalet']), anahtar=k=>'ufuk.'+(KISI.id&&KISISEL.has(k)?KISI.id+'.':'')+k;   // oyuncuya ayrı yazılanlar (defter.js); ayarlar cihazın
+const KISI={id:''}, KISISEL=new Set(['defter','okul','ucus','plane','mode','renk','from','to','havayolu','hayalet','ucuslar']), anahtar=k=>'ufuk.'+(KISI.id&&KISISEL.has(k)?KISI.id+'.':'')+k;   // oyuncuya ayrı yazılanlar (defter.js); ayarlar cihazın
 const store = { get(k,d){ try { const v=localStorage.getItem(anahtar(k)); return v===null?d:JSON.parse(v); } catch { return d; } }, set(k,v){ try { localStorage.setItem(anahtar(k),JSON.stringify(v)); return true; } catch { return false; } } };
 KISI.id=String(store.get('oyuncu',''));
 const nf = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}), n0 = v => nf.format(Math.round(v)||0);

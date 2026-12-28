@@ -34,6 +34,7 @@ function gerSimdi(a){ const s=clamp((performance.now()-gzGec()-a.t)/1e3,0,600), 
    Biletteki numara (TK1952) havada şirketin üç harfli koduyla yayınlanır (THY1952). Türk şirketlerinin çoğu uçağı ise numara yerine THY8RS gibi bir kod kullanır;
    o zaman numaranın rotası listeden bulunur ve o hatta uçan aynı şirketin uçakları gösterilir. Hangisinin aranan sefer olduğu kesin değildir, ekranda da öyle yazar. */
 const GER_SIR={TK:['THY'],PC:['PGT'],XQ:['SXS'],VF:['TKJ'],XC:['CAI'],CD:['CND'],TI:['TWI'],KL:['KLM'],HV:['TRA'],LH:['DLH'],BA:['BAW','SHT'],U2:['EZY','EJU','EZS'],FR:['RYR','RUK'],W6:['WZZ'],AF:['AFR'],LX:['SWR'],OS:['AUA'],EK:['UAE'],QR:['QTR'],SQ:['SIA'],CA:['CCA'],MU:['CES'],CZ:['CSN'],QF:['QFA'],JL:['JAL'],MH:['MAS']};
+const gerNo=s=>s.toUpperCase().replace(/İ/g,'I').replace(/[^A-Z0-9]/g,''), gerNoMu=s=>/^([A-Z]{3})0*(\d[A-Z0-9]{0,4})$/.test(s)||/^(?=\d?[A-Z])([A-Z0-9]{2})0*(\d{1,4}[A-Z]?)$/.test(s);
 /* yazılan numara → denenecek kodlar; anlaşılmazsa boş */
 async function gerKodlar(s){
   let m=/^([A-Z]{3})0*(\d[A-Z0-9]{0,4})$/.exec(s); if (m) return [m[1]+m[2]];
@@ -48,9 +49,9 @@ async function gerSor(yol,no){
 /* {L,not}: bulunan uçaklar ve üstlerindeki açıklama */
 async function gerBul(s,no){
   const K=await gerKodlar(s); if (!K.length) return {L:[],not:'Bu uçuş numarası tanınmadı. TK1952 ya da KL1613 gibi yaz.'}; const kod=K[0].slice(0,3);
-  for (const k of K) { const {j,t}=await gerSor('callsign/'+k,no), h=(j.ac||[]).filter(a=>(a.flight||'').trim()===k), a=rdrCevir({ac:h},t)[0]; if (!a) { if (h.length) return {L:[],not:`${s} şu an yerde. Kalkınca yeniden dene.`}; continue; }
-    await gerRotalar(k.slice(0,3),[k]); const R=GER.rota.get(k), q=R&&gerAyak(a,R,3e4); if (q) return {L:[gerSatir(a,q,null)],not:`${s} şu an havada.`};
-    const B=R&&byCode.get(R[R.length-1]); return {L:[],not:B&&dist(a,B)<12e4?`${s} inmek üzere. Başka bir uçuş dene.`:`${s} havada, ama nereye gittiği bilinmiyor. Bu yüzden sürdürülemiyor.`}; }
+  for (const k of K) { const {j,t}=await gerSor('callsign/'+k,no), h=(j.ac||[]).filter(a=>(a.flight||'').trim()===k), a=rdrCevir({ac:h},t)[0]; if (!a) { if (h.length) { await gerRotalar(k.slice(0,3),[k]).catch(()=>{}); return {L:[],yer:h[0],R:GER.rota.get(k),not:`${s} şu an yerde. Kalkınca yeniden dene.`}; } continue; }
+    await gerRotalar(k.slice(0,3),[k]); const R=GER.rota.get(k), q=R&&gerAyak(a,R,3e4); if (q) return {L:[gerSatir(a,q,null)],kesin:1,not:`${s} şu an havada.`};
+    const B=R&&byCode.get(R[R.length-1]); return {L:[],m:B&&dist(a,B)<12e4?'inmek üzere':'havada',not:B&&dist(a,B)<12e4?`${s} inmek üzere. Başka bir uçuş dene.`:`${s} havada, ama nereye gittiği bilinmiyor. Bu yüzden sürdürülemiyor.`}; }
   /* bu kodla uçan yok: numaranın hattında aynı şirketin uçakları */
   await Promise.all(K.map(k=>gerRotalar(k.slice(0,3),[k]))); const k=K.find(k=>GER.rota.get(k)), R=k&&GER.rota.get(k), A=R&&byCode.get(R[0]), B=R&&byCode.get(R[R.length-1]); if (!A||!B||A===B) return {L:[],not:`${s} şu an havada görünmüyor. Kalkmamış, inmiş ya da alıcıların görmediği bir yerde olabilir.`};
   const hat=`${telSehir(A)} – ${telSehir(B)}`, D=dist(A,B), n=araVar()?clamp(Math.ceil(D/75e4),1,5):0, y=course(A,B), L=[], G=new Set(), sk=k.slice(0,3); if (n&&no===GER.no) $('gercekL').innerHTML=`<p class="gb">${esc(s)} bu numarayla görünmüyor. ${esc(hat)} hattındaki uçaklar aranıyor…</p>`;
@@ -60,10 +61,11 @@ async function gerBul(s,no){
 }
 const gerHata=x=>`<p class="gb">${x.message==='hak'?'Bugünkü ücretsiz sorgu hakkı doldu. Biraz sonra ya da yarın yeniden dene.':'Uçak bilgisi gelmedi. Bağlantını kontrol edip yeniden dene.'}</p><button class="gy" data-t="1">Yeniden dene</button>`;
 function gerAra(){
-  const s=$('gercekN').value.toUpperCase().replace(/İ/g,'I').replace(/[^A-Z0-9]/g,''), L=$('gercekL'); if (!s) { $('gercekN').focus(); return; } $('gercekN').value=s; $('gercekN').blur(); const no=++GER.no; GER.ara=s; GER.L=[]; for (const b of $('gercekY').children) b.setAttribute('aria-pressed','false'); L.innerHTML=`<p class="gb">${esc(s)} aranıyor…</p>`; L.scrollTop=0;
-  gerBul(s,no).then(o=>{ if (no!==GER.no) return; GER.L=o.L; L.innerHTML=`<p class="gb">${esc(o.not)}</p>`+o.L.map(gerKart).join(''); }).catch(x=>{ if (no!==GER.no||x.message==='birak') return; console.warn('gercek ara',x.message); L.innerHTML=gerHata(x); });
+  const s=gerNo($('gercekN').value), L=$('gercekL'); if (!s) { $('gercekN').focus(); return; } $('gercekN').value=s; $('gercekN').blur(); const no=++GER.no; GER.ara=s; GER.L=[]; for (const b of $('gercekY').children) b.setAttribute('aria-pressed','false'); L.innerHTML=`<p class="gb">${esc(s)} aranıyor…</p>`; L.scrollTop=0;
+  gerBul(s,no).then(o=>{ if (no!==GER.no) return; GER.L=o.L; L.innerHTML=`<p class="gb">${esc(o.not)}</p>`+o.L.map(gerKart).join('')+(gerNoMu(s)?`<button class="gy" data-e="${esc(s)}">Uçuşlarıma ekle</button>`:''); }).catch(x=>{ if (no!==GER.no||x.message==='birak') return; console.warn('gercek ara',x.message); L.innerHTML=gerHata(x); });
 }
-const gerKart=(q,i)=>`<button data-i="${i}"><b>${esc(q.A.code)} → ${esc(q.B.code)}</b><i>${eta(gzSure({lat:q.a.lat,lon:q.a.lon,v:q.a.v,alt:q.a.h,hdg:q.a.y},q.B))}</i><span>${esc(telSehir(q.A))} – ${esc(telSehir(q.B))}</span><em>${km(q.d)} kaldı</em><u><s style="width:${Math.round(clamp(1-q.d/q.D,.02,1)*100)}%"></s></u><small>${esc(q.a.ad)}, ${esc(q.P.name)}, ${n0(opt.unit==='kt'?q.a.h/.3048:q.a.h)} ${opt.unit==='kt'?'ft':'m'} yüksekte</small></button>`;
+const gerSure=q=>gzSure({lat:q.a.lat,lon:q.a.lon,v:q.a.v,alt:q.a.h,hdg:q.a.y},q.B);
+const gerKart=(q,i)=>`<button data-i="${i}"><b>${esc(q.A.code)} → ${esc(q.B.code)}</b><i>${eta(gerSure(q))}</i><span>${esc(telSehir(q.A))} – ${esc(telSehir(q.B))}</span><em>${km(q.d)} kaldı</em><u><s style="width:${Math.round(clamp(1-q.d/q.D,.02,1)*100)}%"></s></u><small>${esc(q.a.ad)}, ${esc(q.P.name)}, ${n0(opt.unit==='kt'?q.a.h/.3048:q.a.h)} ${opt.unit==='kt'?'ft':'m'} yüksekte</small></button>`;
 function gerListe(){
   GER.ara=''; const m=byCode.get(GER.yer); $('gercekY').innerHTML=GER_YER.map(([k,ad])=>`<button data-y="${k}" aria-pressed="${k===GER.yer}">${ad}</button>`).join(''); const no=++GER.no, yer=GER.yer, L=$('gercekL'), e=GER.onb.get(yer); if (!e||Date.now()-e.z>=18e4) L.innerHTML='<p class="gb">Gökyüzüne bakılıyor…</p>';
   gerAl(yer).catch(x=>{ if (/hak|yer/.test(x.message)||no!==GER.no) throw x; return gerAl(yer); }).then(o=>{ if (no!==GER.no||!o) return; GER.L=o.L.slice(0,40); L.innerHTML=GER.L.length?GER.L.map(gerKart).join('')
@@ -88,7 +90,7 @@ function gerOlaylar(){
   if (window.LOCAL_TILES) $('bGercek').hidden=true;
   $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); kulSekme(KUL.mod); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; if (KUL.mod==='kule') { if (b.dataset.y===KUL.yer&&!GER.ara) return; KUL.yer=b.dataset.y; $('gercekN').value=''; const x=$('gercekY').scrollLeft; kulListe(); $('gercekY').scrollLeft=x; return; } if (b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
   for (const k of ['gerS','gerH']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
-  $('gercekF').onsubmit=e=>{ e.preventDefault(); KUL.mod==='kule'?kulBul(1):gerAra(); };
-  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
+  $('gercekF').onsubmit=e=>{ e.preventDefault(); KUL.mod==='kule'?kulBul(1):KUL.mod==='kayit'?kayEkle():gerAra(); };
+  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450||kayDokun(b)) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
   kulOlaylar();
 }

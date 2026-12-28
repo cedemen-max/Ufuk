@@ -97,7 +97,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -133,6 +133,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `gercek.js` | Gerçek uçuşlar: şu an havadaki bir uçağın yolculuğunu devralma (§7.21) |
 | `izle.js` | Canlı izleme: devralınan uçağın gerçek manevralarını 15 saniye geriden izleme (§7.22) |
 | `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
+| `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
@@ -453,6 +454,11 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çizim:** `t_<id>.glb` modelleri, tekerleri kodla çizilir ve `u_tk` ile gizlenir (`mdTekYap`). En çok 14, 24 ya da 40 uçak. Adı yazmayan park etmiş uçaklar oyunun süsüdür (`meydan.js`); gerçeğin yerine konmaz, gerçek gelince `mdBosalt` ile kalkar. Havayolu boyası ve logosu koyma.
 - **Canlı kalkış (`kkBasla`, `gzKalkis`, `GZ.kk`):** uçuş kapıda ya da takside başlar (`startFlight(...,{yer,ger})`), uçak 14 sn geriden gerçeğinin yolunda taksi yapar, koşar, havalanır; 130 m'de `gzStep` sürdürür. Sorgu kapıda beklerken 28, takside 9, koşuda 5 sn'dir; aynı yanıt çevredeki gerçek uçakları da gösterir (`kulUcus`). Sinyal kesilince, hak azalınca ya da "Taksiyi atla" denince `kkBirak` ile otopilot yapar.
 
+### 7.26 Uçuşlarım (`kayitli.js`)
+- "Gerçek uçuşlar" ekranının ortadaki bölümü (`kulSekme('kayit')`). Oyuncu uçuş numarasını ve isterse bir ad yazar; arama sonucundaki "Uçuşlarıma ekle" tuşu da buraya getirir. En çok 20 kayıt, oyuncuya ayrı `ufuk.ucuslar`'dadır (`KISISEL`), sunucuya gitmez.
+- Liste açılınca kaynağa sorulmaz; yalnız dokunulan uçuş `gerBul` ile aranır, sonuç 60 sn saklanır. Bütün listeyi kendiliğinden yenileme: sorgu hakkı ortaktır.
+- Satırda son bakışın saati ve o andaki durum yazar (12 saat). Kesin bulunmayan uçuşta (`kesin` yok) "aynı hatta … uçak vardı" denir, kalan süre yazılmaz. Yerdeki uçağın havaalanı `kayYer` ile bulunur, "Kuleden bak" oraya götürür.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -498,6 +504,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t129.py akis\|bak` | Uçuş numarasıyla bulma: bilet numarası, numarasız uçan şirket, yerde, inmek üzere, tanınmayan; `bak` → `no_bak.png` | akis: `sorunsuz 17` |
 | `t130.py akis\|bak` | Gerçek uçuşta gerçek saat ve hava kutuları, ayarların geri gelmesi; `bak` → `gs_bak.png` | akis: `sorunsuz 13` |
 | `t131.py kule\|kalkis\|ara\|bak` | Kule: liste, seçme, izleme, görünümler, hak bitmesi, temizlik; kapıdan canlı kalkış: taksi, koşu, tırmanış, sinyal kesilmesi, kumandayı alma; `bak` → `ku_bak.png` | kule: `sorunsuz 19`, kalkis: `sorunsuz 15`, ara: `sorunsuz 11` |
+| `t132.py akis\|bak` | Uçuşlarım: ekleme, ad değiştirme, silme, arama, istek sayısı, kuleye ve uçağa geçiş; `bak` → `uc_bak.png` | akis: `sorunsuz 21` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
