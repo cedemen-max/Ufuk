@@ -92,5 +92,5 @@ function gerOlaylar(){
   for (const k of ['gerS','gerH','gerY']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
   $('gercekF').onsubmit=e=>{ e.preventDefault(); KUL.mod==='kule'?kulBul(1):KUL.mod==='kayit'?kayEkle():gerAra(); };
   $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450||kayDokun(b)) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (!q) return; const go=()=>q.yer?kkBasla(q):gerBasla(q); opt.gerY==='1'?yolUc(q.P,go):go(); };
-  kulOlaylar();
+  kulOlaylar(); ustOlaylar();
 }

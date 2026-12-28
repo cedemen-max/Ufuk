@@ -672,7 +672,7 @@ function homeInfo(){
 }
 function choose(a){ sel[field]=a; apInfo(a).catch(()=>{}); store.set(field,a.icao); closeSheets(); paintHome(); homeView(); if (field==='from'&&!sel.to) openSearch('to'); }
 function openSheet(id){ $(id).hidden=false; if (id==='settings') paintSet(); }
-function closeSheets(){ stKapat(); $('search').hidden=$('turlar').hidden=$('okulS').hidden=$('gercekS').hidden=$('defterS').hidden=$('kisiS').hidden=$('koltukS').hidden=$('settings').hidden=$('studyo').hidden=true; if (F&&F.paused&&!F.over&&$('card').hidden) F.paused=false; }
+function closeSheets(){ stKapat(); $('search').hidden=$('turlar').hidden=$('okulS').hidden=$('gercekS').hidden=$('defterS').hidden=$('kisiS').hidden=$('koltukS').hidden=$('ustumS').hidden=$('settings').hidden=$('studyo').hidden=true; if (F&&F.paused&&!F.over&&$('card').hidden) F.paused=false; }
 function openSearch(k){ field=k; openSheet('search'); const q=$('q'); q.value=''; q.placeholder=k==='from'?'Nereden? Şehir ya da kod':'Nereye? Şehir ya da kod'; results(); q.focus(); }
 function results(){
   const q=$('q').value, box=$('res'); let L=findAir(q), head='';
@@ -804,7 +804,7 @@ function ipucu(on){ const e=$('ipucu'); clearTimeout(ipT); e.hidden=!on; if (on)
 function ipucuIlk(){ ipucu(false); if (DOKUNMA||store.get('ipucu',0)) return; store.set('ipucu',1); ipucu(true); }   // yalnız fareli cihazda, ilk uçuşta bir kez
 $('ipKapat').onclick=()=>ipucu(false);
 const KEY={ArrowLeft:['kx',-1],ArrowRight:['kx',1],ArrowUp:['ky',1],ArrowDown:['ky',-1],KeyW:['kt',1],KeyS:['kt',-1]};
-addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('turlar').hidden||!$('okulS').hidden||!$('gercekS').hidden||!$('defterS').hidden||!$('kisiS').hidden||!$('koltukS').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); else if (F&&F.paused&&!F.over&&!DURDU) $('cardB').firstElementChild.click(); return; }
+addEventListener('keydown',e=>{ if (e.key==='Escape') { if (!$('search').hidden||!$('turlar').hidden||!$('okulS').hidden||!$('gercekS').hidden||!$('defterS').hidden||!$('kisiS').hidden||!$('koltukS').hidden||!$('ustumS').hidden||!$('settings').hidden||!$('studyo').hidden) closeSheets(); else if (F&&$('card').hidden) menu(); else if (F&&F.paused&&!F.over&&!DURDU) $('cardB').firstElementChild.click(); return; }
   if (e.ctrlKey||e.metaKey||e.altKey||!F||e.target.tagName==='INPUT'||!$('settings').hidden||!$('card').hidden) return;   // tarayıcı kısayolları (Ctrl+C, Cmd+S) uçağı oynatmasın; kart açıkken kumanda çalışmaz
   const k=KEY[e.code]; if (k) { e.preventDefault(); surdur(); if (F.auto&&!e.repeat) setAuto(false); input[k[0]]=k[1]*(k[0]==='ky'&&opt.inv==='1'?-1:1); if (k[0]==='kt') requestAnimationFrame(function f(){ if (F&&input.kt) { paintThr(); requestAnimationFrame(f); } }); return; } if (e.repeat||F.ok&&/^(Key[PBG]|Digit)/.test(e.code)) return; if (e.code==='KeyP') apTus(); else if (e.code==='KeyH') ipucu($('ipucu').hidden); else if (e.code==='KeyB') kbBolum(); else if (e.code==='KeyC') { const S=gorSira(); setView(S[(S.indexOf(view.mode)+1)%S.length]); } else if (e.code==='KeyG') teker(); else if (e.code==='Space') { e.preventDefault(); $('bPause').click(); } else if (/^Digit[1-7]$/.test(e.code)) setWarp(WARPS[+e.code[5]-1]); });
 addEventListener('keyup',e=>{ const k=KEY[e.code]; if (k) input[k[0]]=0; else if (e.key==='Meta') input.kx=input.ky=input.kt=0; }); addEventListener('blur',()=>{ input.kx=input.ky=input.kt=0; });

@@ -97,7 +97,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -134,6 +134,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `izle.js` | Canlı izleme: devralınan uçağın gerçek manevralarını 15 saniye geriden izleme (§7.22) |
 | `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
+| `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
@@ -467,6 +468,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Yerden başlayan uçuşta koridordan yürüyüp oturulur (`yolYuru`, 6,4 sn; dokununca atlanır, "hareketi azalt" açıksa yoktur); uçak o sırada bekler, canlı kalkışta beklemez.
 - `yolKemer` kemer ışığını yönetir: kalkış, alçalma ve türbülansta yanar, o sırada ikram kapalıdır. `yolTick` anonsları, gece kabin ışığını (`F.yol.l`, `kbTick`'te lamba çarpanı) ve okuma ışığını (`#bOkuma`) yürütür. İkram çizimleri koddur (`yolResim`), dosya yoktur; alkol ekleme (çocuklar da oynuyor).
 
+### 7.28 Üstümden geçen uçak (`ustum.js`)
+- "Gerçek uçuşlar" ekranındaki `#bUstum` açar (`#ustumS`). Konum ve hareket izni "Gökyüzüne bak" dokunuşunda istenir (iOS izni ancak dokunuşta sorar). İzin yoksa havaalanı yazılır; sensör yoksa gökyüzü sürüklenir.
+- **Gizlilik:** oyuncunun yeri yalnız bellektedir. Kaynağa 0,1 dereceye yuvarlanmışı sorulur, yön ve uzaklık cihazda hesaplanır. Konumu saklama, tam halini gönderme.
+- **Pusula (`ustOlay`, `ustDurus`):** iOS'ta `alpha` rastgele bir yönden sayar, `webkitCompassHeading` ile telefon dik değilken ayarlanır; Android'de `deviceorientationabsolute`. Manyetik sapma `ustSapma`'dadır. Kalan kaymayı oyuncu gökyüzünü sürükleyerek düzeltir (`UST.duz`).
+- Uçaklar gecikmesizdir (`ustKonum`, `gzGec()` düşülmez). Sorgu 20 sn'de bir, hak azalınca 45; 4 dakikada ya da günlük 60, saatlik 25 kalınca durur. Bu sınırları gevşetme. Rota yalnız seçilen uçak için aranır.
+- Telefonda bu ekran açıkken dünya çizilmez (`ustDunya`); kapanan her yol `ustKapat`'tan geçmelidir.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -514,6 +522,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t131.py kule\|kalkis\|ara\|bak` | Kule: liste, seçme, izleme, görünümler, hak bitmesi, temizlik; kapıdan canlı kalkış: taksi, koşu, tırmanış, sinyal kesilmesi, kumandayı alma; `bak` → `ku_bak.png` | kule: `sorunsuz 19`, kalkis: `sorunsuz 15`, ara: `sorunsuz 11` |
 | `t132.py akis\|bak` | Uçuşlarım: ekleme, ad değiştirme, silme, arama, istek sayısı, kuleye ve uçağa geçiş; `bak` → `uc_bak.png` | akis: `sorunsuz 21` |
 | `t133.py akis\|son\|bak [uçak] [gece]\|ekran` | Yolcu olarak uçma: koltuk, binme, kemer, anons, ikram, koltuk değiştirme; `son` kısa uçuş ve canlı uçuş; `bak` → `yl_<uçak>.png`, `ekran` → `yl_ekran1..3.png` | akis: `sorunsuz 27`, son: `sorunsuz 8` |
+| `t134.py akis\|bak` | Üstümden geçen uçak: pusula ve eğim hesabı, izin yokken, yuvarlanan konum, seçme, süre dolması, binme; `bak` → `us_bak.png` | akis: `sorunsuz 25` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
