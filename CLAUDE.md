@@ -216,6 +216,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - En çok 26 eşzamanlı iş, iki işçiye `((x>>2)+(y>>2))&1` ile paylaştırılır.
   - Yeşil görünen koy suyu (`denizPix`, `M3`): yükseklik tam sıfır, renk koyu ve pürüzsüzse deniz sayılır.
   - Deniz maskesi arazi karosunu en çok 1,4 s bekler.
+- **Dalga dokusu (`dalgaDoku`, yer.js):** Cesium bu dokuyu yinelenmez kurar; o zaman desen karesinin dışında kenar rengi uzar, denizde uzun çizgiler çıkar. Yineleme ve mipmap ayarını kaldırma. Denetim: `t146.py`.
 - **Arazi:** AWS Terrarium karoları; `araziKur` (CustomHeightmapTerrainProvider), `elevTile` ve `elevGrid`.
 - **Bozuk yükseklik (`yukDuz`):** Kaynağın verisinde sahte dikitler ve çukurlar vardır (Uraga'da 2347 m, Hong Kong'da 6431 m, Nagazaki'de 9010 m). Her karo çözülünce iki piksel içinde dört yana birden aşırı dik değişen yerler çevresine indirilir. Eşikler gerçek karolarda Alpler, Himalaya ve Yosemite ile denendi; zirveler korunur. Eşiği düşürme. Alçak denizdeki daha küçük dikitleri (New York'ta 104 m) baştaki ayrı kural siler: iki yanı hemen sıfıra inen, çevresi dümdüz ve yakınında çukur olan nokta. Çukur koşulunu kaldırma, yoksa gerçek sivri kayalar da silinir.
 - **Önden yükleme (`onYukle(from,to)`):**
@@ -605,6 +606,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t143.py akis\|bak [gece] [masa]` | Uçak gemisi: mancınık, otopilot turu, dalgada iniş, halat kaçırma, pas geçme, denize değme, temizlik; `bak` → `gm_bak.png` | akis: `sorunsuz 35` |
 | `t144.py akis\|gosteri\|bak [masa]` | Akrobasi: altı hareket öğretmen ve oyuncuyla, serbest uçuş, yere yaklaşma, duman, kart; `gosteri` baştan sona; `bak` → `ak_bak.png` | akis: `sorunsuz 41`, gosteri: `sorunsuz 10` |
 | `t145.py akis\|bak [uçak]` | Eğimli yerde bütün tekerlerin yere değmesi (13 uçak), havalanınca düzelme; `bak` → `eg_bak.png` (gerçek Lukla, ağ ister) | akis: `sorunsuz 15` |
+| `t146.py akis\|bak [ad]` | Deniz yüzeyi: dalgalar her yerde, çizgi yok; `bak` → `dz_<ad>.png` (altı yükseklik ve güneş yönü) | akis: `sorunsuz 5` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

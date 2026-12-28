@@ -49,7 +49,11 @@ vec4 computeWaterColor(vec3 p, vec2 tc, mat3 enu, vec4 img, float m, float fade)
 #endif
 }
 `;
+function dalgaDoku(globe){                       // Cesium dalga dokusunu tekrarsız kurar: desen dışında kenar rengi uzayıp denizde çizgi olur. Yinelet, uzakta mipmap ile yumuşat
+  let d; Object.defineProperty(globe,'_oceanNormalMap',{configurable:true,get:()=>d,set(v){ d=v; if (!v) return;
+    v.generateMipmap(); v.sampler=new C.Sampler({wrapS:C.TextureWrap.REPEAT,wrapT:C.TextureWrap.REPEAT,minificationFilter:C.TextureMinificationFilter.LINEAR_MIPMAP_LINEAR,magnificationFilter:C.TextureMagnificationFilter.LINEAR,maximumAnisotropy:4}); }});
+}
 function suKur(globe){                           // Cesium su gölgelendiricisinin yerine uydu görüntüsünü koruyan sürüm
   try { const src=globe._surfaceShaderSet.baseFragmentShaderSource.sources, i=src.length-1, g=src[i], k=g.indexOf('float waveFade(float'), a=k<0?-1:g.lastIndexOf('#ifdef SHOW_REFLECTIVE_OCEAN',k); if (a<0) throw 0;
-    src[i]=g.slice(0,a)+'#ifdef SHOW_REFLECTIVE_OCEAN\n'+SU_GLSL+'\n#endif\n'; globe.oceanNormalMapUrl=DALGA; globe.showWaterEffect=true; } catch { globe.showWaterEffect=false; }
+    src[i]=g.slice(0,a)+'#ifdef SHOW_REFLECTIVE_OCEAN\n'+SU_GLSL+'\n#endif\n'; dalgaDoku(globe); globe.oceanNormalMapUrl=DALGA; globe.showWaterEffect=true; } catch { globe.showWaterEffect=false; }
 }
