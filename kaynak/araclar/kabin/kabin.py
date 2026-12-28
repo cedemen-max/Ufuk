@@ -478,7 +478,7 @@ def yastikcik(t,c,yon,m,b=.36,ac=-.35): don(yastik(b,b,.13,.06,(6,6,1),m,lambda 
 def kabuk_s(t,f0,f1,s):   # yan duvar, pencereler, raf, ışık oluğu, tavan; s: sol 1, sağ -1
     n0=len(NES); z=np.linspace(f0,f1,3); ah=mat('ahsap',t['ahsap'],'ahsap'); pr=mat('piring','#94703c'); dv=mat('duvar',t['duvar'],'plastik'); tv=mat('tavan',t['tavan'],'plastik'); L=f1-f0; fo=(f0+f1)/2
     for i in range(round(L/PEN)): pencere(t,f0+PEN*(i+.5),0)
-    yama([[(duvar_l(t,u),u,f) for u in(1.50,1.58,1.66,1.70)] for f in z],dv,ters=True,yum=50)
+    yama([[(duvar_l(t,1.50)+.015,1.495,f)]+[(duvar_l(t,u),u,f) for u in(1.58,1.66,1.70)] for f in z],dv,ters=True,yum=50)
     yama([[(duvar_l(t,u)-.010,u,f) for u in(0,.03,.12,.25,.37)]+[(duvar_l(t,.375)+.012,.375,f)] for f in z],mat('altderi',t['kabuk'],'deri',kon=.06),ters=True)
     for k in range(int(L/.8)+1): f=min(f0+k*.8,f1); yama([[(duvar_l(t,u)-.0125,u,f+q) for u in(0,.12,.25,.37)] for q in(-.004,.004)],mat('dikis','#8c7452'),ters=True,yum=0)
     kutu(((duvar_l(t,.60)+1.10)/2-.005,.60,fo),(duvar_l(t,.60)-1.09,.030,L),ah,.008); kutu((1.093,.582,fo),(.010,.008,L),pr,.002)   # pencere altı raf
@@ -676,7 +676,7 @@ def bolme_h(t):
     kutu((duvar_l(t,.372)-.004,.372,D/2),(.012,.014,D),gm,.003)
     for i in range(8): kutu((duvar_l(t,.12)-.012,.12,.2+i*.045),(.006,.08,.014),mat('izgara','#1b2432'),.002)
     # ince üst dolap: kapakları düz, altında ışıklı oluk
-    alt=[(duvar_l(t,1.50)+.003,1.50),(1.25,1.522),(1.12,1.540),(.96,1.552),(.90,1.556)]; yama([[(l,u,f) for l,u in alt] for f in z(3)],ob,ters=True,yum=50)
+    alt=[(duvar_l(t,1.50)+.019,1.495),(1.25,1.522),(1.12,1.540),(.96,1.552),(.90,1.556)]; yama([[(l,u,f) for l,u in alt] for f in z(3)],ob,ters=True,yum=50)
     kap=[(.90,1.556),(.872,1.562),(.848,1.582),(.828,1.62),(.815,1.67),(.808,1.72),(.810,1.752),(.822,1.768)]
     for a in(0,1):
         yama([[(l,u,f) for l,u in kap] for f in(a*KP+.003,a*KP+KP/2,a*KP+KP-.003)],ob,ters=True,yum=50); yama([[(l+.006,u+.002,f) for l,u in kap] for f in(a*KP-.02,a*KP+.02)],mat('aralik','#4d535c'),ters=True); kutu((.8405,1.590,a*KP+KP/2),(.012,.012,.20),gm,.004); levha((.885,1.5585,a*KP+.14),(0,0,-.09),(.030,-.003,0),mat('no','#c9ccd2'))
@@ -717,7 +717,7 @@ def bolme_p(t):
     kutu((duvar_l(t,.385)-.006,.385,D/2),(.018,.045,D),ah,.004)   # pencere altında meşe çıta
     for i in range(7): kutu((duvar_l(t,.12)-.012,.12,.2+i*.05),(.006,.08,.016),mat('izgara','#4a463f'),.002)
     # üst dolap: yuvarlak karınlı, altında meşe şerit
-    alt=[(duvar_l(t,1.50)+.003,1.50),(1.25,1.520),(1.12,1.532),(.98,1.540)]; yama([[(l,u,f) for l,u in alt] for f in z(3)],ob,ters=True,yum=50); yama([[(l,u,f) for l,u in((.98,1.540),(.93,1.545),(.895,1.552))] for f in z(2)],ah,ters=True,yum=50)
+    alt=[(duvar_l(t,1.50)+.019,1.495),(1.25,1.520),(1.12,1.532),(.98,1.540)]; yama([[(l,u,f) for l,u in alt] for f in z(3)],ob,ters=True,yum=50); yama([[(l,u,f) for l,u in((.98,1.540),(.93,1.545),(.895,1.552))] for f in z(2)],ah,ters=True,yum=50)
     kap=[(.895,1.552),(.856,1.562),(.822,1.590),(.798,1.632),(.786,1.68),(.788,1.722),(.802,1.752),(.822,1.768)]
     for a in(0,1):
         yama([[(l,u,f) for l,u in kap] for f in(a*KP+.003,a*KP+KP/2,a*KP+KP-.003)],ob,ters=True,yum=60); yama([[(l+.006,u+.002,f) for l,u in kap] for f in(a*KP-.02,a*KP+.02)],mat('aralik','#6b6256'),ters=True); koy(yastik(.014,.030,.15,.006,(1,1,1),mt),mt,(.806,1.610,a*KP+KP/2)); levha((.93,1.5420,a*KP+.14),(0,0,-.09),(.028,-.003,0),mat('no','#efe6d6'))
