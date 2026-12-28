@@ -98,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -143,6 +143,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
+| `dunya.js` | Dünya turu: dünyayı etap etap dolaşma (§7.32) |
 | `hayalet.js` | Hayalet uçuş: uçuşun kaydı, bağlantıyla gönderme, yanında uçan yarı saydam uçak (§7.24) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
 | `gokyuzu.js` | Gerçek gece gökyüzü: yıldızlar, takımyıldızlar, gezegenler, ay, kutup ışığı (§7.30) |
@@ -508,6 +509,11 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Başaramamak yoktur: ıskalayan yeniden dener. Puan ve sıralama ekleme. Acil durum, rehber, hayalet, defter ve yarım uçuş kaydı yoktur.
 - `gorBos`: havada başlayan uçuşta arazi kabaca yüklüyken zemin yüzlerce metre yüksek görünebilir; o sırada yere değme sayılmaz (görev, tur ve zor inişte).
 
+### 7.32 Dünya turu (`dunya.js`)
+- "Turlar ve görevler" ekranının dördüncü sekmesi (`turSekme('dunya')`). Kayıt oyuncuya ayrı `ufuk.dunyatur`'dadır; cihazda en çok bir tur durur. Başlanmış turda ana ekranda `#dtDevam` tuşu çıkar (yarım kalan uçuş varsa önce o).
+- Etap yalnız buradan başlayan uçuştur (`F.dt`, `dtKur`; yarım kalan uçuşta da saklanır). `defYaz` inince `dtInis`'i çağırır: nereye inildiyse tur oradan sürer, havaalanı dışı sayılmaz. `defYaz`'ın atladığı uçuşlar (okul, zor iniş, görev, uzay) etap olmaz.
+- Tur, işaretli boylam toplamı (`w`) tam bir çevrim yapıp başlanan havaalanına dönülünce biter; gidip aynı yoldan dönmek bitirmez. Öneriler (`dtOneri`) seçilen yönde yakın, orta ve uzak şehirlerdir (`DT_YER`, Türkçe adları `DT_AD`), sona yaklaşınca başlangıç da önerilir. Puan, süre yarışı ve sıralama ekleme.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -561,6 +567,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t137.py` | Otopilottan çıkınca kol ve gaz görünür: her görünümde, okul, uzay, tur ve yolculuktan sonra | `sorunsuz 32` |
 | `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, alttaki boş şerit; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 15`; rota: her havaalanı `tamam` |
 | `t139.py akis\|oto [yangin,kurtarma,koli]\|bak <id> [masa]` | Görevler: liste, su alma, bırakma, ıskalama, halat, kart, temizlik; `oto` otopilotla baştan sona (`GERCEK=1` gerçek araziyle, ağ ister, görevleri ayrı ayrı aynı anda çalıştır); `bak` → `go_<id>.png` | akis: `sorunsuz 26`, oto: görev başına `2` |
+| `t140.py` | Dünya turu: başlama, öneriler, etap yazımı, kendi seçtiği yer, yarım etap, iki yön, tamamlama, oyuncu ayrımı; `dt_bak.png` | `sorunsuz 22` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
