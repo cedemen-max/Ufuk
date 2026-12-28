@@ -35,7 +35,7 @@ const kKoy=(bg)=>`linear-gradient(rgba(3,7,11,var(--kk)),rgba(3,7,11,var(--kk)))
 function kDuz(h,yon='180deg',a=1.08,b=.86){ return kKoy(`linear-gradient(${yon},${kTon(h,a)},${kTon(h,b)})`); }
 
 /* ---------- veri ---------- */
-function kVeri(){ const kt=opt.unit==='kt', d=KOK.d||(KOK.d={}); d.kt=kt; d.spd=F.v*(kt?1.94384:3.6); d.alt=F.alt*(kt?3.28084:1); d.vs=F.vs*(kt?196.85:1); d.hdg=(F.hdg/D2R+360)%360; d.pit=F.pit/D2R; d.rol=F.roll/D2R; d.gam=F.gam/D2R;
+function kVeri(){ const kt=opt.unit==='kt', d=KOK.d||(KOK.d={}); d.kt=kt; d.spd=F.v*(kt?1.94384:3.6); d.alt=F.alt*(kt?3.28084:1); d.vs=F.vs*(kt?196.85:1); d.hdg=(F.hdg/D2R+360)%360; d.pit=(F.pit+(F.egp||0))/D2R; d.rol=F.roll/D2R; d.gam=F.gam/D2R;
   d.agl=Math.max(0,F.alt-F.gs-F.b.ground)*(kt?3.28084:1); d.auto=F.auto; d.n1=SES.n1; d.thr=F.thrShow||0; d.tk=F.tk; d.gp=F.tk?F.gp:1; d.gc=F.tk?F.gc:1; d.ground=F.ground; d.max=F.P.max*(kt?1.94384:3.6); d.vr=F.P.vr*(kt?1.94384:3.6);
   d.dst=F.to?F.to.code:''; d.brg=F.to?(course(F,F.to)/D2R+360)%360:null; d.dist=F.to?dist(F,F.to):0; d.eta=F.to&&F.v>5?d.dist/F.v:0; d.gs=F.ground?d.spd:Math.max(0,F.v-rzGuc()*Math.cos(RZ.y-F.hdg))*(kt?1.94384:3.6); d.ruz=rzGuc()*(kt?1.94384:3.6); d.ruy=((RZ.y*R2D)%360+360)%360; d.ils=ilsVeri(); d.tat=Math.round(15-6.5*F.alt/1000+(F.v*F.v)/2010); d.motor=KOK.motor||2;
   d.tur=clamp((F.trn||0)/D2R,-6,6); d.g=1/Math.max(.2,Math.cos(F.roll))+(F.gq||0); return d; }

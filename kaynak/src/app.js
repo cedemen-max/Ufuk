@@ -517,9 +517,19 @@ function axes(lat,lon,hdg,pit,roll){
   return {E,N,U,f,r:mix(r,Math.cos(roll),u,-Math.sin(roll)),u:mix(u,Math.cos(roll),r,Math.sin(roll)),mix};
 }
 const c3=a=>new C.Cartesian3(a[0],a[1],a[2]);
+/* zeminin uçağın altındaki eğimi: [burun yukarı, sağa yatış]. h(ileri,sola) zemin yüksekliği verir; iki yan çok farklıysa (pistin ucu, çukur) düz olan sayılır */
+function yerEgim(h,len,gen){
+  const o=h(0,0), al=(a,b)=>o===undefined?0:(a=a===undefined?null:a,b=b===undefined?null:b,a===null&&b===null?0:a===null?b:b===null?a:Math.abs(a-b)>.06?Math.abs(a)<Math.abs(b)?a:b:(a+b)/2), d=clamp(len*.3,2,18), w=clamp(gen*.12,1,5), k=(x,z,m)=>{ const v=h(x,z); return v===undefined?undefined:(v-o)/m; };
+  return [clamp(Math.atan(al(k(d,0,d),k(-d,0,-d))),-.24,.24),clamp(-Math.atan(al(k(0,w,w),k(0,-w,-w))),-.1,.1)];
+}
+/* yerde duran uçak pistin eğimine yatar (Lukla'da burun tekeri havada kalıyordu). F.pit ve F.roll pistin yüzeyine göredir; F.egp ve F.egr çizime eklenir, F.egz zeminin kendi eğimidir (gölge) */
+function yerDurus(dt){
+  if (F.gemi||F.akr) { F.egp=F.egr=0; F.egz=null; return; } const agl=F.alt-F.gs-F.b.ground; if (agl>80) F.egz=null; else if ((F.egt=(F.egt||0)-dt)<0||!F.egz) { F.egt=isG()?.8:.1; F.egh=yerEgim((f,l)=>groundAt(dest(l?dest(F,F.hdg-Math.PI/2,l):F,F.hdg,f)),F.P.len,F.P.span); if (!F.egz) F.egz=[...F.egh]; }
+  const Z=F.egz; if (Z) for (let i=0;i<2;i++) Z[i]+=(F.egh[i]-Z[i])*(1-Math.exp(-dt*7)); if (F.egw===undefined) F.egw=F.ground?1:0; F.egw+=((F.ground?1:0)-F.egw)*(1-Math.exp(-dt*(F.ground?5:1.6))); if (!F.ground&&F.egw<.002) F.egw=0; F.egp=Z?Z[0]*F.egw:0; F.egr=Z?Z[1]*F.egw:0;
+}
 function place(dt){
   if (F.kz) return kazaYer(dt);
-  const x=hvSars(axes(F.lat,F.lon,F.hdg,F.pit,F.roll)), o=v3(F,visAlt(F.alt)+hOff(F)+.08); F.ax=x; F.pos=o;
+  yerDurus(dt); const x=hvSars(axes(F.lat,F.lon,F.hdg,F.pit+F.egp,F.roll+F.egr)), o=v3(F,visAlt(F.alt)+hOff(F)+.08); F.ax=x; F.pos=o;
   sunLight(x);
   const m=F.model; if (!m) return;
   m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1);
@@ -527,7 +537,7 @@ function place(dt){
   if (!m.ready) return; if (!m._u) { m._u=1; if (!m._gercek&&m.imageBasedLighting) m.imageBasedLighting.imageBasedLightingFactor=new C.Cartesian2(1,0); ambient(m); }
   const rpm=F.paused||acilSuz()?0:F.ok?F.ok.rpm/80:(F.P.heli?22:F.P.nose||F.P.props?30:0)*(F.ground&&F.phase==='stop'&&F.v<.4?.15:1); F.spin+=rpm*dt;
   const tk=m.getNode('takim'); if (tk) { const kpk=m._kpk??(m._kpk=!!(UCAK[F.P.id]?.har||[]).some(h=>h[1].startsWith('kapak'))), gp=!F.tk?1:kpk?clamp((F.gp-.2)/.8,0,1):F.gp; tk.show=gp>.04; if (F.tk&&m._tkp!==gp) { m._tkp=gp; const s=Math.max(.04,gp), y=tekerOlc(F.b).tku*(1-s); tk.matrix=gp>=1?C.Matrix4.IDENTITY:new C.Matrix4(1,0,0,0, 0,s,0,y, 0,0,1,0, 0,0,0,1); } }   // teker gövdeye doğru toplanır; kapaklı uçakta önce kapak açılır, en son kapanır
-  if (m._gercek) { const g=m.getNode('golge'), y=F.alt-F.gs; if (g) { g.show=y<90&&!isG(); if (g.show) { const R=C.Matrix3.multiply(C.Matrix3.fromRotationX(F.pit),C.Matrix3.fromRotationZ(-F.roll),new C.Matrix3()); g.matrix=C.Matrix4.fromRotationTranslation(R,C.Matrix3.multiplyByVector(R,new C.Cartesian3(0,-y+.06,0),new C.Cartesian3())); } } m._boya.setUniform('u_gece',smooth(.25,.75,NIGHT.d)); }
+  if (m._gercek) { const g=m.getNode('golge'), y=F.alt-F.gs; if (g) { g.show=y<90&&!isG(); if (g.show) { const R=C.Matrix3.multiply(C.Matrix3.fromRotationX(F.pit+F.egp-(F.egz?F.egz[0]:0)),C.Matrix3.fromRotationZ(-(F.roll+F.egr-(F.egz?F.egz[1]:0))),new C.Matrix3()); g.matrix=C.Matrix4.fromRotationTranslation(R,C.Matrix3.multiplyByVector(R,new C.Cartesian3(0,-y+.06,0),new C.Cartesian3())); } } m._boya.setUniform('u_gece',smooth(.25,.75,NIGHT.d)); }
   for (const p of F.b.parts) { const n=m.getNode(p.name); if (n&&!(F.acil&&F.acil.yan&&!F.P.heli&&p.pos[0]*F.acil.yan>.5)) n.matrix=C.Matrix4.fromRotationTranslation(p.axis==='z'?C.Matrix3.fromRotationZ(F.spin):p.axis==='y'?C.Matrix3.fromRotationY(F.spin):C.Matrix3.fromRotationX(F.spin*3),new C.Cartesian3(...p.pos)); }
 }
 const TKKAM={dargovde:[-2.45,-4.4],isjeti:[-1.22,-3.4],turboprop:[-1.92,-2.7],deniz:[-2.05,-3.6],planor:[-.5,-2.4]};   // teker kamerasının yeri (yükseklik, boy); yoksa eski kameranın tekerin arkasındaki eşi
