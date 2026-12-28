@@ -80,7 +80,7 @@ function turKur(T){
   T.D.forEach((d,i)=>{ d.l=TUR.lab.add({position:v3(d,d.boy+hOff(d)),text:d.ad,font:'600 15px Barlow, Arial, sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.fromCssColorString('#04121e'),outlineWidth:4,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-6),horizontalOrigin:C.HorizontalOrigin.CENTER,verticalOrigin:C.VerticalOrigin.BOTTOM,disableDepthTestDistance:Infinity,show:false}); d.z=undefined; d.no=i; });
   if (T.balon) turBalon(T).catch(e=>console.warn('balon',e)); paintHud(); toast(`${T.ad} turu başladı. Yaklaşık ${turDk(T)} dakika.`,4200);
 }
-function turSil(){ TUR.yuk++; if (TUR.lab) TUR.lab.removeAll(); if (TUR.bal) { TUR.bal.forEach(b=>scene.primitives.remove(b.m)); TUR.bal=null; } if (TUR.eski) { Object.assign(opt,TUR.eski); TUR.eski=TUR.ger=null; NIGHT.t=0; } if (F) F.tur=null; zorSil(); gorSil(); }
+function turSil(){ TUR.yuk++; if (TUR.lab) TUR.lab.removeAll(); if (TUR.bal) { TUR.bal.forEach(b=>scene.primitives.remove(b.m)); TUR.bal=null; } if (TUR.eski) { Object.assign(opt,TUR.eski); TUR.eski=TUR.ger=null; NIGHT.t=0; } if (F) F.tur=null; zorSil(); gorSil(); gemSil(); akrSil(); }
 /* yolda en yakın yer: geriye gitmez, ileride en çok 4 km arar */
 function turIlerle(){ const R=F.tur, P=R.T.P; let e=1e12, s=R.s; for (const p of P) { if (p[3]<R.s-60||p[3]>R.s+4000) continue; const x=(p[1]-F.lon)*Math.cos(p[0]), y=p[0]-F.lat, d=x*x+y*y; if (d<e) { e=d; s=p[3]; } } R.yan=Math.sqrt(e)*RE; if (R.yan<2500) R.s=Math.max(R.s,s); }
 function turPilot(dt,o){

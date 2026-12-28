@@ -3,7 +3,7 @@
    Kod adresin # parçasında taşınır, hiçbir sunucuya gitmez. Bağlantıyı açan oyuncu aynı uçakla aynı pistten kalkar; gönderenin uçağı onun oyun saatiyle yarı saydam uçar (hayTick).
    Kod: sürüm, ad, kalkış, iniş, uçak (yazı), renk 3 bayt, gün, havada mı başladı, zemin m, teker kesme ve koyma sn/10, nokta sayısı, noktalar (dt sn/10, enlem ve boylam 1e-5 derece, yükseklik m; hepsi fark), denetim baytı. */
 const HAY={K:[],F:null,uz:1800,bek:null,gel:null,m:null,yuk:0,lab:null,nok:null,y:0,r:0,g:0,gt:0,yer:null}, HAY_N=20;
-const hayVar=()=>!window.LOCAL_TILES&&!!F&&!F.ok&&!F.uzay&&!F.tur&&!F.zor&&!F.gor;
+const hayVar=()=>!window.LOCAL_TILES&&!!F&&!F.ok&&!F.uzay&&!F.tur&&!F.zor&&!F.gor&&!gosVar();
 /* ---------- kayıt ---------- */
 function hayKay(son){
   if (!hayVar()) return; if (HAY.F!==F) { HAY.F=F; HAY.K=[]; } const K=HAY.K, a=K[K.length-1], agl=F.alt-F.gs, dt=a?F.t-a.t:9;

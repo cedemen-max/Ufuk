@@ -31,11 +31,11 @@ function rzSurukle(dt){ const w=rzGuc(), c=w&&F.auto&&F.phase==='final'&&F.plan&
   F.lat=clamp(F.lat-Math.cos(RZ.y)*w*dt/RE,-1.55,1.55); F.lon=wrap(F.lon-Math.sin(RZ.y)*w*dt/(RE*Math.cos(F.lat))); }
 /* ---------- alet göstergesi: elle uçarken seçili pistin ekseni ve süzülüşü ---------- */
 function ilsVeri(){   // x: sağa git (+), y: yüksel (+); 1 tam sapma
-  const p=F&&F.plan; if (!p||F.uzay||F.P.heli||F.ground||F.landed||!F.to) return null; if (F.zor&&F.zor.L-F.zor.s>900&&F.zor.yan<2500) return zorIls(); const d=dist(F,p), eg=p.egim||.0524; if (d>22000) return null; const b=wrap(course(p,F)-(p.hdg+Math.PI)), al=d*Math.cos(b), cr=d*Math.sin(b); if (al<-200||Math.abs(wrap(F.hdg-p.hdg))>1.3||Math.abs(cr)>al*.6+500) return null;
+  if (F&&F.gemi) return gemIls(); const p=F&&F.plan; if (!p||F.uzay||F.P.heli||F.ground||F.landed||!F.to) return null; if (F.zor&&F.zor.L-F.zor.s>900&&F.zor.yan<2500) return zorIls(); const d=dist(F,p), eg=p.egim||.0524; if (d>22000) return null; const b=wrap(course(p,F)-(p.hdg+Math.PI)), al=d*Math.cos(b), cr=d*Math.sin(b); if (al<-200||Math.abs(wrap(F.hdg-p.hdg))>1.3||Math.abs(cr)>al*.6+500) return null;
   return {x:clamp(cr/(al*.05+60),-1,1),y:clamp((p.el+Math.max(0,al)*eg-(F.alt-F.b.ground))/(Math.max(0,al)*.014+14),-1,1),al,id:p.id||'',d:p};
 }
 function rzHud(){
-  const e=$('ils'), v=F.auto||F.over||view.mode===2||view.mode===8?null:ilsVeri(); e.hidden=!v; if (v) { const w=RZ.v>.7?`<i style="transform:rotate(${Math.round((RZ.y+Math.PI-F.hdg)*R2D)}deg)">↑</i>${opt.unit==='kt'?n0(RZ.v/KT):n0(RZ.v*3.6)}`:'', s=(v.id?'Pist '+v.id+' · ':'')+km(Math.max(0,v.al)); e.children[0].style.transform=`translateX(${(v.x*32).toFixed(1)}px)`; e.children[1].style.transform=`translateY(${(-v.y*32).toFixed(1)}px)`; if (RZ.il!==s+w) { RZ.il=s+w; e.children[3].innerHTML=esc(s)+(w?'<br>Rüzgâr '+w:''); } e.classList.toggle('iyi',Math.abs(v.x)<.25&&Math.abs(v.y)<.35); }
+  const e=$('ils'), v=F.auto||F.over||F.gemi||view.mode===2||view.mode===8?null:ilsVeri(); e.hidden=!v; if (v) { const w=RZ.v>.7?`<i style="transform:rotate(${Math.round((RZ.y+Math.PI-F.hdg)*R2D)}deg)">↑</i>${opt.unit==='kt'?n0(RZ.v/KT):n0(RZ.v*3.6)}`:'', s=(v.id?'Pist '+v.id+' · ':'')+km(Math.max(0,v.al)); e.children[0].style.transform=`translateX(${(v.x*32).toFixed(1)}px)`; e.children[1].style.transform=`translateY(${(-v.y*32).toFixed(1)}px)`; if (RZ.il!==s+w) { RZ.il=s+w; e.children[3].innerHTML=esc(s)+(w?'<br>Rüzgâr '+w:''); } e.classList.toggle('iyi',Math.abs(v.x)<.25&&Math.abs(v.y)<.35); }
   /* görüş kısayken karar yüksekliği */
   const agl=F.alt-F.gs-F.b.ground, o=F.kaY; F.kaY=agl; if (!F.auto&&v&&HV.d&&HV.d.s>1/1500&&o>75&&agl<=75&&F.vs<0) toast('Karar yüksekliği: pisti görmüyorsan pas geç',4500);
 }

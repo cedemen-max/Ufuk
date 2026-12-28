@@ -4,7 +4,7 @@
    Cisim ekseni (a burun, b sol, c yukarı), dünya ekseni çarpma yerinde (doğu, kuzey, yukarı), metre. Dört bölge kopabilir: 0 ön gövde, 1 arka gövde ve kuyruk, 2 sol kanat, 3 sağ kanat.
    Kopan parça aynı GLB'nin kopyasıdır, öbür bölgeleri boya gölgelendiricisi gizler (u_km, u_kb). Patlama (kzPatla) yalnız depoda yakıt varken, karada ve ağır çarpmadadır. Kan ve yaralı yoktur (çocuklar da oynuyor); puan ve ceza ekleme. Binalara çarpma yoktur. */
 const KZ={F:null,iz:[],it:0,mod:null,b:null,p:[],n:0,y:null,no:0}, KZ_AD=['burun','kuyruk','sol kanat','sağ kanat'], KZ_D=46, KZ_K=30, KZ_A=30;   // duman, kıvılcım, alev sayısı
-const kazaAcik=()=>opt.kaza!=='0'&&!!F&&!F.ok, kzL=P=>clamp(P.climb*.75,6,11);
+const kazaAcik=()=>opt.kaza!=='0'&&!!F&&!F.ok&&!gosVar(), kzL=P=>clamp(P.climb*.75,6,11);
 const vtop=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], vnok=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], vboy=a=>Math.hypot(a[0],a[1],a[2]);
 /* deniz mi: yükseklik sıfır, pist ve havaalanı çevresi değil */
 function kzSu(p=F){ if (!ELEV.on||isG()||flatAt(p,0,true)!==undefined) return false; const h=groundAt(p); return h!==undefined&&h<.7&&(elevAt(p,12)??1)<=.3&&(p!==F||!nearAir(p,2.5,a=>a.t!=='H'&&a.t!=='W').length); }
