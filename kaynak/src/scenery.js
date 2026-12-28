@@ -108,7 +108,7 @@ function nightTick(dt,p,agl){
   NIGHT.d=d; const gl=scene.globe; if (d>.02) { W.clock.currentTime=C.JulianDate.fromDate(new Date(ms)); scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.SUNLIGHT; } else scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.NONE;
   renkAyar(d); for (const I of shown) if (I.layer) I.layer.brightness=lerp(1,.45,d);
   gl.atmosphereBrightnessShift=-.95*smooth(.3,1,d); gl.atmosphereSaturationShift=-.2*d; gl.showGroundAtmosphere=d<.8; scene.fog.enabled=d<.8; { const k=C.Color.fromCssColorString; scene.backgroundColor=d>.02?C.Color.lerp(k('#2c3d63'),k('#040915'),smooth(.45,.92,d),new C.Color()):k('#071a2b'); } if (sk) { const q=smooth(0,.42,d); sk.atmosphereLightIntensity=lerp(50,10,q); sk.saturationShift=.22*q-.75*HV.gok; sk.brightnessShift=-.12*HV.gok; }
-  if (d>.92&&live&&!scene.skyBox) { try { scene.skyBox=C.SkyBox.createEarthSkyBox(); } catch {} } if (scene.skyBox) scene.skyBox.show=d>.92;
+  gokTick(p,d);
   for (const I of shown) if (d>.3&&F&&dist(F,I.a)<9e4) lampsOn(I); else if (I.lamps&&d<=.3) { scene.primitives.remove(I.lamps); I.lamps=null; }
   if (F&&F.model&&F.model._u) ambient(F.model); if (KOK.m&&KOK.mhazir) ambient(KOK.m);
 }

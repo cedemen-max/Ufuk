@@ -46,7 +46,7 @@ function rehBul(hepsi,uzak){
     S.push({o,d,yer:alt?'alt':on?'on':r>0?'sag':'sol',s:o.o*(1-.55*d/uz)+(!alt&&a>=25&&a<100?6:0)-(on&&d>uz*.5?12:0)-(ic?8:0)-(uzak||rehYaz(o,L)?0:18)}); }
   return S.sort((a,b)=>b.s-a.s);
 }
-function rehMetin(e){ const L=rehDil(), T=REH_L[L], ad=rehAd(e.o,L), m=rehYaz(e.o,L), v=e.o.d; let ek=m||''; if (e.o.t==='m'&&v>0) { const ft=opt.unit==='kt', s=`${Math.round(ft?v/.3048:v).toLocaleString(T.k)} ${ft?T.ft:T.m}`; if (ft||!ek.replace(/[.,\s]/g,'').includes(String(Math.round(v)))) ek=T.y(s)+(ek?' '+ek:''); } else if (e.o.t==='s'&&v>0&&!ek) ek=T.n(v); return {bas:`${T[e.yer]} ${ad}.`,ek,vik:!!m}; }
+function rehMetin(e){ if (e.gok) return {...e.gok,vik:false}; const L=rehDil(), T=REH_L[L], ad=rehAd(e.o,L), m=rehYaz(e.o,L), v=e.o.d; let ek=m||''; if (e.o.t==='m'&&v>0) { const ft=opt.unit==='kt', s=`${Math.round(ft?v/.3048:v).toLocaleString(T.k)} ${ft?T.ft:T.m}`; if (ft||!ek.replace(/[.,\s]/g,'').includes(String(Math.round(v)))) ek=T.y(s)+(ek?' '+ek:''); } else if (e.o.t==='s'&&v>0&&!ek) ek=T.n(v); return {bas:`${T[e.yer]} ${ad}.`,ek,vik:!!m}; }
 function rehGizle(sus){ const b=$('rehber'); if (b&&!b.hidden) b.hidden=true; if (sus&&REH.ko&&window.speechSynthesis) try { speechSynthesis.cancel(); } catch {} REH.son=null; REH.ko=0; }
 function rehAnlat(e){
   const L=rehDil(), T=REH_L[L], m=rehMetin(e), t=performance.now(); REH.soy.add(e.o.q); rehGizle(true); REH.son=e; REH.sus=t; REH.bit=t+Math.max(5000,2200+(m.bas+m.ek).length*62);
@@ -59,13 +59,14 @@ function rehTick(dt){
   if (F.over) { if (REH.son) rehGizle(true); return; } if (REH.son&&(t>REH.bit||opt.rehG==='0'||TEL.son&&!REH.ko)) rehGizle(true); if (F.paused) { if (REH.ko) rehGizle(true); return; }
   if ((REH.t-=dt)>0||opt.rehG==='0') return; REH.t=1; rehListe(); if (!F.ground||F.v>30) rehHazirla();
   const agl=F.alt-F.gs, p=F.plan; if (REH.son||TEL.son||TEL.q.length||F.acil||F.ground||agl<250||F.phase==='final'||F.to&&p&&p.D&&dist(F,F.to)<p.D*1.6||t-REH.sus<3e4) return;
+  const gk=gokBul()[0]; if (gk&&(REH.n=(REH.n||0)+1)%2&&t-REH.sus>4e4) { rehAnlat(gk); return; }
   const e=rehBul()[0], es=Math.max(8,58-(t-REH.sus-3e4)/1000*.45); if (e&&e.s>es) rehAnlat(e);
 }
 /* uçuştaki menü */
 const REH_G=[['3','Yazı ve ses'],['1','Yalnız yazı'],['2','Yalnız ses'],['0','Kapalı']], REH_D=[['tr','Türkçe'],['en','English'],['nl','Nederlands']];
-function rehMenu(on){ const m=$('rehM'); if (on) { viewMenu(false); warpMenu(false); const S=(L,k)=>`<div>${L.map(([v,a])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${opt[k]===v}">${a}</button>`).join('')}</div>`; m.innerHTML=`<button data-k="ne">Ne görüyorum?</button>${S(REH_G,'rehG')}${S(REH_D,'reh')}`; } m.hidden=!on; $('bRehber').setAttribute('aria-expanded',!!on); }
+function rehMenu(on){ const m=$('rehM'); if (on) { viewMenu(false); warpMenu(false); const S=(L,k)=>`<div>${L.map(([v,a])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${opt[k]===v}">${a}</button>`).join('')}</div>`; m.innerHTML=`<button data-k="ne">Ne görüyorum?</button>${NIGHT.d>.6?`<button data-k="gok" aria-pressed="${opt.gok==='2'}">Takımyıldızları göster</button>`:''}${S(REH_G,'rehG')}${S(REH_D,'reh')}`; } m.hidden=!on; $('bRehber').setAttribute('aria-expanded',!!on); }
 function rehSec(k,v){ opt[k]=v; optYaz(); rehGizle(true); REH.uyar=0; if (opt.rehG!=='0') { rehListe(); REH.sus=Math.min(REH.sus,performance.now()-2.4e4); } }
-function rehSor(){ if (opt.rehG==='0') rehSec('rehG','3'); if (!REH.v) { rehListe(); toast('Rehber hazırlanıyor, birazdan yine dokun.'); return; } const S=rehBul(true), e=S.find(q=>!REH.soy.has(q.o.q))||S[0]; if (!e) { toast(F.alt-F.gs<250?'Biraz yükselince anlatacak yer çıkar.':'Yakında anlatacak bir yer yok.'); return; } telGizle(true); rehAnlat(e); }
-function rehOlaylar(){ $('bRehber').onclick=()=>rehMenu($('rehM').hidden); $('rehX').onclick=()=>rehGizle(true); $('rehM').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; const {k,v}=b.dataset; if (k==='ne') { rehMenu(false); rehSor(); return; } rehSec(k,v); rehMenu(true); };
+function rehSor(){ if (opt.rehG==='0') rehSec('rehG','3'); if (!REH.v&&!gokGorunur()) { rehListe(); toast('Rehber hazırlanıyor, birazdan yine dokun.'); return; } const S=[...gokBul(true).slice(0,4),...rehBul(true)], y=S.filter(q=>!REH.soy.has(q.o.q)), e=y.find(q=>!!q.gok!==REH.gs)||y[0]||S[0]; REH.gs=!!(e&&e.gok); if (!e) { toast(F.alt-F.gs<250?'Biraz yükselince anlatacak yer çıkar.':'Yakında anlatacak bir yer yok.'); return; } telGizle(true); rehAnlat(e); }
+function rehOlaylar(){ $('bRehber').onclick=()=>rehMenu($('rehM').hidden); $('rehX').onclick=()=>rehGizle(true); $('rehM').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; const {k,v}=b.dataset; if (k==='ne') { rehMenu(false); rehSor(); return; } if (k==='gok') { opt.gok=opt.gok==='2'?'1':'2'; optYaz(); rehMenu(true); return; } rehSec(k,v); rehMenu(true); };
   /* iOS konuşmayı ancak bir dokunuşun içinde açar: ilk dokunuşta sessiz bir söz */
   const ac=()=>{ if (REH.ac||!window.speechSynthesis||!window.SpeechSynthesisUtterance) return; REH.ac=true; try { const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } catch {} }; addEventListener('click',ac,true); addEventListener('touchend',ac,true); }

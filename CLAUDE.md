@@ -54,6 +54,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ araclar/kabin/       ← Blender yolcu kabini üreticisi (kabin.py, kabin_paket.py, bak.py)
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
    ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
+   ├─ araclar/gokyuzu/     ← yıldız verisi üreticisi (yaz.py → veri/gok.json)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
    ├─ sunucu/              ← uçak verisi ara sunucusu (Cloudflare Worker, §7.23)
    ├─ test/                ← Playwright test düzeneği (harness.py, mock.js) ve testler
@@ -97,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -143,6 +144,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
 | `hayalet.js` | Hayalet uçuş: uçuşun kaydı, bağlantıyla gönderme, yanında uçan yarı saydam uçak (§7.24) |
 | `efekt.js` | Motor izi, teker dumanı, gövde yansımasının renkleri (gün zamanı, güneş yönü, yerin rengi) |
+| `gokyuzu.js` | Gerçek gece gökyüzü: yıldızlar, takımyıldızlar, gezegenler, ay, kutup ışığı (§7.30) |
 | `uzay.js` | Uluslararası Uzay İstasyonu: gerçek zamanlı yörünge, sahne, görünümler, göstergeler (§7.8) |
 | `boya.js` | Gerçek uçak GLB'lerini yükler; CustomShader ile CinAir boyası, sac çizgileri, kirlenme |
 | `ses.js` | Motor, rüzgâr, teker, uyarı sesleri. Hepsi WebAudio ile anında sentezlenir, dosya yok |
@@ -482,6 +484,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Elle uçarken `#ils` göstergesi yolu gösterir (`zorIls`), gökyüzünde kapılar çizilir (`zorKapi`). Pas geçme, yoldan uzaklaşıp otopilotu açma ve moladaki tuş `zorSar` ile baştan başlatır.
 - Hava ve saat `TUR.eski` ile geçici değişir. Acil durum, rehber, hayalet, defter ve yarım uçuş kaydı yoktur. Puan ve sıralama ekleme; kartta yalnız inişin yumuşaklığı, pist başından ve orta çizgiden uzaklık yazar.
 
+### 7.30 Gece gökyüzü (`gokyuzu.js`)
+- Yıldızlar (5,35 kadire kadar 2416) ve takımyıldız çizgileri `veri/gok.json`'dadır; `araclar/gokyuzu/yaz.py` d3-celestial'dan (BSD-3, atfı Ayarlar > Kaynaklar'da, kaldırma) üretir. Gezegenler ve ay `gokCisim`, dünyanın dönüşü `gokDon` ile hesaplanır (gerçeğe 0,1 dereceden yakın). Doku indirilmez, eski yıldız fotoğrafı uçuşta kullanılmaz.
+- Hepsi tek `DrawCommand`'dır ve `scene.skyBox` yerine geçer; bu yüzden arazi, kabin ve kokpit önünü kapatır. Her köşenin türü `a_k.z`'dedir (0 yıldız, 1 çizgi, 2 samanyolu, 3 gezegen, 4 ay, 5 kutup ışığı, 6 ad). Çizgi ve adlar tamponun sonundadır, `opt.gok` `'2'` değilse çizilmez.
+- Saat (`gokMs`): "Şu an"da gerçek an; "Akşam" ve "Gece"de bugünün o yerdeki akşamı ve gece yarısı. "Gündüz"de ve kapalı havada (`HV.gok`) gökyüzü görünmez.
+- Kutup ışığı oyunun canlandırmasıdır, gerçek uyarılara bağlı değildir; ekrandaki açıklamayı kaldırma. Manyetik enleme göre çıkar, "Akıcı"da yoktur. Ay 2,5 kat büyük çizilir.
+- Güneş diski Cesium'unkidir, yalnız güneş alçakken açılır. `uzSahne` önce `gokBirak` çağırır: uzay kendi yıldız dokusunu kullanır.
+- Rehber gök cisimlerini `gokBul` ile anlatır (`GOK_SOZ`, üç dilde); yolcu yalnız kendi penceresinin yanını duyar. Yeni metni üç dilde de yaz.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -531,6 +541,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t133.py akis\|son\|bak [uçak] [gece]\|ekran` | Yolcu olarak uçma: koltuk, binme, kemer, anons, ikram, koltuk değiştirme; `son` kısa uçuş ve canlı uçuş; `bak` → `yl_<uçak>.png`, `ekran` → `yl_ekran1..3.png` | akis: `sorunsuz 27`, son: `sorunsuz 8` |
 | `t134.py akis\|bak` | Üstümden geçen uçak: pusula ve eğim hesabı, izin yokken, yuvarlanan konum, seçme, süre dolması, binme; `bak` → `us_bak.png` | akis: `sorunsuz 25` |
 | `t135.py akis\|inis [id,id]\|elle [id,id]\|bak` | Zor inişler: liste, kapılar, baştan alma, kart, ayarların geri gelmesi; `inis` otopilotla sekiz iniş (`GERCEK=1` gerçek arazi ve pistlerle, ağ ister), `elle` göstergeyi izleyen oyuncu; `bak` → `zi_bak.png` | akis `sorunsuz 19`, inis `8`, elle `4` |
+| `t136.py akis\|bak [masa]` | Gece gökyüzü: yıldızların yeri, ayın evresi, kutup ışığı, rehber, bulut, gündüz ve uzay geçişi; `bak` → `gk_bak.png` | akis: `sorunsuz 22` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
