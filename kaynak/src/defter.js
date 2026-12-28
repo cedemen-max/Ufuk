@@ -30,7 +30,7 @@ function kisiSor(){ const n=kisiler().length; if (n>1||!n&&!store.get('oyuncuGec
 
 /* ---------- kayıt ---------- */
 function defYaz(){
-  const me=F; if (!me||me.ok||me.uzay||me.def||!(me.landed&&me.ground||me.defTur)) return; const d=me.dist-(me.def0||0), s=me.t-(me.defT||0), a=me.defA||me.from; if (!a||d<500) return;
+  const me=F; if (!me||me.ok||me.zor||me.uzay||me.def||!(me.landed&&me.ground||me.defTur)) return; const d=me.dist-(me.def0||0), s=me.t-(me.defT||0), a=me.defA||me.from; if (!a||d<500) return;
   const yk=x=>x&&dist(x,me)<8000, b=me.landed&&me.ground?yk(me.to)?me.to:yk(a)?a:(nearAir(me,6)[0]||[])[1]||null:null; const k={t:Date.now(),a:a.icao,b:b?b.icao:null,p:me.P.id,d:Math.round(d),s:Math.round(s)};
   if (!b) k.y=[+(me.lat*R2D).toFixed(3),+(me.lon*R2D).toFixed(3)]; if (me.landed&&me.defEl) k.e=1; if (me.defTur) k.tur=me.defTur; me.def=1; me.defTur=null; me.defSon=b||a;
   if (!k.tur) hayBitir(k,a,b); const L=defter(); L.push(k); if (L.length>DEF_EN) L.splice(0,L.length-DEF_EN); if (!store.set('defter',L)) toast('Uçuş deftere yazılamadı, bu cihazda yer kalmamış olabilir.',5000);

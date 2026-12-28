@@ -59,7 +59,7 @@ function suzPilot(dt,o){
   const hz=F.alt-b-(al<pl.esik+60?F.gs:Math.max(pl.el,Math.min(F.gs,pl.el+60))), fl=Math.max(5,v*.17); S.fr=clamp((v-vt)*.35,0,2.4); o.gam=Math.atan2(-h,Math.max(al,60)); o.gam=clamp(o.gam,-2.9/LD,-.75/LD); if (hz<fl) { F.flare=true; F.left=Math.min(F.left,400); S.fr=1; o.gam=Math.asin(clamp(-(.5+hz*.2)/v,-.3,.1)); } return o;
 }
 function acilTick(dt){ if (F&&F.yol) return;
-  if (!F||F.tur||F.uzay||F.over||F.paused) return; if (opt.acil!=='1') { if (F.acil&&!F.landed) { acilBitir(); toast('Acil durum kapatıldı, uçak yeniden normal',3000); } F.acilP=F.acil?F.acilP:null; return; }
+  if (!F||F.tur||F.zor||F.uzay||F.over||F.paused) return; if (opt.acil!=='1') { if (F.acil&&!F.landed) { acilBitir(); toast('Acil durum kapatıldı, uçak yeniden normal',3000); } F.acilP=F.acil?F.acilP:null; return; }
   if (F.acil) { const A=F.acil; A.t+=dt; if (F.landed&&F.ground) { if (!A.bil&&F.v<28) { A.bil=1; telSoyle('acilSon',{yer:F.to},40); } if (A.suz&&F.v<.4) { if (dist(F,F.to)<6000&&rwAt(F)) arrived(); else { F.over=true; card('Güvenle indin','Piste yetişemedin ama uçağı düz bir yere sağ salim indirdin. Herkes iyi.',[['Uçulan yol',km(F.dist)]],[['Ana ekran',goHome],['Etrafa bak',()=>{}]]); } } } return; }
   if (F.landed) return; if (!F.acilP) acilSec(); const p=F.acilP; if (F.ground||F.phase==='roll'||!p.tip) return; if (p.tip==='kus'&&F.alt-F.gs>1500) { ACIL.son='kus'; acilSec(); return; } if ((p.t-=dt)>0||(p.w=(p.w||0)-dt)>0) return; p.w=.7; if (acilUygun(p.tip)) acilBaslat(p.tip);
 }

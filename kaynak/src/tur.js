@@ -80,7 +80,7 @@ function turKur(T){
   T.D.forEach((d,i)=>{ d.l=TUR.lab.add({position:v3(d,d.boy+hOff(d)),text:d.ad,font:'600 15px Barlow, Arial, sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.fromCssColorString('#04121e'),outlineWidth:4,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-6),horizontalOrigin:C.HorizontalOrigin.CENTER,verticalOrigin:C.VerticalOrigin.BOTTOM,disableDepthTestDistance:Infinity,show:false}); d.z=undefined; d.no=i; });
   if (T.balon) turBalon(T).catch(e=>console.warn('balon',e)); paintHud(); toast(`${T.ad} turu başladı. Yaklaşık ${turDk(T)} dakika.`,4200);
 }
-function turSil(){ TUR.yuk++; if (TUR.lab) TUR.lab.removeAll(); if (TUR.bal) { TUR.bal.forEach(b=>scene.primitives.remove(b.m)); TUR.bal=null; } if (TUR.eski) { Object.assign(opt,TUR.eski); TUR.eski=TUR.ger=null; NIGHT.t=0; } if (F) F.tur=null; }
+function turSil(){ TUR.yuk++; if (TUR.lab) TUR.lab.removeAll(); if (TUR.bal) { TUR.bal.forEach(b=>scene.primitives.remove(b.m)); TUR.bal=null; } if (TUR.eski) { Object.assign(opt,TUR.eski); TUR.eski=TUR.ger=null; NIGHT.t=0; } if (F) F.tur=null; zorSil(); }
 /* yolda en yakın yer: geriye gitmez, ileride en çok 4 km arar */
 function turIlerle(){ const R=F.tur, P=R.T.P; let e=1e12, s=R.s; for (const p of P) { if (p[3]<R.s-60||p[3]>R.s+4000) continue; const x=(p[1]-F.lon)*Math.cos(p[0]), y=p[0]-F.lat, d=x*x+y*y; if (d<e) { e=d; s=p[3]; } } R.yan=Math.sqrt(e)*RE; if (R.yan<2500) R.s=Math.max(R.s,s); }
 function turPilot(dt,o){
@@ -105,7 +105,7 @@ function turHud(){ const R=F.tur, d=R.sir, f=clamp(R.s/R.T.L,0,1); $('pD').textC
 function turAtla(){ const R=F.tur, d=R.sir, me=F; if (!d) return; $('fade').style.opacity=1; setTimeout(()=>{ if (F===me&&F.tur===R) { R.s=Math.max(R.s,d.s-1700); const n=turNokta(R.T,R.s); Object.assign(F,{lat:n.lat,lon:n.lon,alt:n.alt,hdg:n.hdg,roll:0,gam:0,v:R.T.v,gNow:undefined}); view.hdg=F.hdg; nearT=0; } setTimeout(()=>{ $('fade').style.opacity=0; },500); },380); }
 function turBitti(){
   const T=F.tur.T, a=F.from; F.paused=true; F.tur.son=1; F.defTur=T.id;
-  card('Tur bitti',`${T.ad} turunu tamamladın.`,[['Uçulan yol',km(F.dist)],['Süre',eta(F.t)]],[['Başka tur seç',()=>{ goHome(); turListe(); openSheet('turlar'); }],['Serbest uçmaya devam et',()=>{ const me=F; turSil(); F.paused=false; $('pF').textContent=a.code; $('pT').textContent='Serbest'; setAuto(false); if (F===me) F.thr=Math.max(F.thr,.45); paintHud(); }],[`${cityOf(a).split(/[,(]/)[0]} havaalanına in`,()=>{ const me=F; turSil(); F.paused=false; turIn(me,a); }],['Ana ekran',goHome]]);
+  card('Tur bitti',`${T.ad} turunu tamamladın.`,[['Uçulan yol',km(F.dist)],['Süre',eta(F.t)]],[['Başka tur seç',()=>{ goHome(); turListe(); openSheet('turlar'); turSekme('tur'); }],['Serbest uçmaya devam et',()=>{ const me=F; turSil(); F.paused=false; $('pF').textContent=a.code; $('pT').textContent='Serbest'; setAuto(false); if (F===me) F.thr=Math.max(F.thr,.45); paintHud(); }],[`${cityOf(a).split(/[,(]/)[0]} havaalanına in`,()=>{ const me=F; turSil(); F.paused=false; turIn(me,a); }],['Ana ekran',goHome]]);
 }
 async function turIn(me,a){ me.org={lat:me.lat,lon:me.lon}; me.to=a; me.free=false; me.total=Math.max(1000,dist(me,a)); me.auto=true; me.phase='nav'; $('pF').textContent='Tur'; $('pT').textContent=a.code; setPlan(); paintHud(); toast('Otopilot inişe gidiyor'); try { const J=await apInfo(a); if (F===me) { runwayLayer(J); if (me.phase!=='final'&&!me.ground) setPlan(); } } catch {} }
 /* Kapadokya balonları: kodla çizilir, dört parça halinde yavaşça yükselip alçalır */

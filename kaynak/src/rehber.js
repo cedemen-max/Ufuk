@@ -7,7 +7,7 @@ const REH_L={ tr:{ad:'Rehber',alt:'Altımızda',sag:'Sağımızda',sol:'Solumuzd
   en:{ad:'Guide',alt:'Below us',sag:'On our right',sol:'On our left',on:'Ahead of us',m:'metres',ft:'feet',n:q=>q>=1e6?`About ${rehSay(q/1e6,'en-GB')} million people live here.`:`About ${rehSay(q/1e3,'en-GB')} thousand people live here.`,y:s=>`It is ${s} high.`,k:'en-GB'},
   nl:{ad:'Gids',alt:'Onder ons',sag:'Rechts van ons',sol:'Links van ons',on:'Voor ons',m:'meter',ft:'voet',n:q=>q>=1e6?`Er wonen ongeveer ${rehSay(q/1e6,'nl-NL')} miljoen mensen.`:`Er wonen ongeveer ${rehSay(q/1e3,'nl-NL')} duizend mensen.`,y:s=>`De hoogte is ${s}.`,k:'nl-NL'} };
 const rehSay=(x,k)=>(x<10?Math.round(x*10)/10:Math.round(x)).toLocaleString(k);
-const rehDil=()=>REH_L[opt.reh]?opt.reh:'tr', rehYazi=()=>opt.rehG==='1'||opt.rehG==='3', rehSes=()=>opt.rehG==='2'||opt.rehG==='3', rehVar=()=>!window.LOCAL_TILES&&!!F&&!F.uzay&&!F.ok&&!F.tur, rehAcik=()=>rehVar()&&opt.rehG!=='0';
+const rehDil=()=>REH_L[opt.reh]?opt.reh:'tr', rehYazi=()=>opt.rehG==='1'||opt.rehG==='3', rehSes=()=>opt.rehG==='2'||opt.rehG==='3', rehVar=()=>!window.LOCAL_TILES&&!!F&&!F.uzay&&!F.ok&&!F.tur&&!F.zor, rehAcik=()=>rehVar()&&opt.rehG!=='0';
 /* yer türleri: en uzak anlatım mesafesi (km) */
 const REH_UZ={m:90,s:45,l:50,i:60,y:30,u:35,b:20,v:25,c:35,R:9,k:35};
 function rehListe(){ if (REH.v||REH.ist===2||performance.now()<REH.bekle) return; REH.ist=2; fetch('u/rehber.json').then(r=>{ if (!r.ok) throw 0; return r.json(); }).then(d=>{ REH.v=rehKur(d); }).catch(()=>{ REH.bekle=performance.now()+6e4; }).finally(()=>{ REH.ist=0; }); }

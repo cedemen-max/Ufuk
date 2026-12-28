@@ -97,7 +97,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + hayalet.js + kabin.js + yolcu.js + efekt.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -137,6 +137,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
 | `tur.js` | Manzara turları: rehberli hazır geziler (§7.16) |
+| `inis.js` | Zor inişler: zor havaalanlarına kısa yaklaşma denemeleri (§7.29) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
@@ -475,6 +476,12 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Uçaklar gecikmesizdir (`ustKonum`, `gzGec()` düşülmez). Sorgu 20 sn'de bir, hak azalınca 45; 4 dakikada ya da günlük 60, saatlik 25 kalınca durur. Bu sınırları gevşetme. Rota yalnız seçilen uçak için aranır.
 - Telefonda bu ekran açıkken dünya çizilmez (`ustDunya`); kapanan her yol `ustKapat`'tan geçmelidir.
 
+### 7.29 Zor inişler (`inis.js`)
+- "Turlar ve zor inişler" ekranının ikinci sekmesi (`turSekme('zor')`). `ZORLAR` tablosu: havaalanı, pist yönü, uçak, hava, rüzgâr, süzülüş eğimi (`eg`), yol noktaları, son düzlük (`son`). Yeni iniş ya da yol değişikliğinden sonra `node test/zor_yol.mjs [id]` (gerçek arazi indirir) ve `t135.py inis` çalıştır.
+- Uçuş tur gibi başlar (`startFlight(...,T)`), sonra `zorKur` varışı aynı havaalanı yapar. `F.zor` doluyken evre `nav` iken `zorPilot` yolu izler, son düzlükte oyunun kendi `final` evresi indirir; eğim `F.plan.egim`'dir. Süzülüşe .0524 yazan yeni kod eklersen onu kullan.
+- Elle uçarken `#ils` göstergesi yolu gösterir (`zorIls`), gökyüzünde kapılar çizilir (`zorKapi`). Pas geçme, yoldan uzaklaşıp otopilotu açma ve moladaki tuş `zorSar` ile baştan başlatır.
+- Hava ve saat `TUR.eski` ile geçici değişir. Acil durum, rehber, hayalet, defter ve yarım uçuş kaydı yoktur. Puan ve sıralama ekleme; kartta yalnız inişin yumuşaklığı, pist başından ve orta çizgiden uzaklık yazar.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -523,6 +530,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t132.py akis\|bak` | Uçuşlarım: ekleme, ad değiştirme, silme, arama, istek sayısı, kuleye ve uçağa geçiş; `bak` → `uc_bak.png` | akis: `sorunsuz 21` |
 | `t133.py akis\|son\|bak [uçak] [gece]\|ekran` | Yolcu olarak uçma: koltuk, binme, kemer, anons, ikram, koltuk değiştirme; `son` kısa uçuş ve canlı uçuş; `bak` → `yl_<uçak>.png`, `ekran` → `yl_ekran1..3.png` | akis: `sorunsuz 27`, son: `sorunsuz 8` |
 | `t134.py akis\|bak` | Üstümden geçen uçak: pusula ve eğim hesabı, izin yokken, yuvarlanan konum, seçme, süre dolması, binme; `bak` → `us_bak.png` | akis: `sorunsuz 25` |
+| `t135.py akis\|inis [id,id]\|elle [id,id]\|bak` | Zor inişler: liste, kapılar, baştan alma, kart, ayarların geri gelmesi; `inis` otopilotla sekiz iniş (`GERCEK=1` gerçek arazi ve pistlerle, ağ ister), `elle` göstergeyi izleyen oyuncu; `bak` → `zi_bak.png` | akis `sorunsuz 19`, inis `8`, elle `4` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
