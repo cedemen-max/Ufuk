@@ -309,7 +309,7 @@ async function startFlight(from,to,P,mode,dv,tur){
   kayT=5; ipucuIlk();
   if (I) runwayLayer(I); setPlan(); if (F.to) { const me=F; apInfo(F.to).then(J=>{ if (F!==me) return; runwayLayer(J); if (F.phase!=='final'&&F.phase!=='stop'&&!(F.ground&&F.landed)) setPlan(); }).catch(()=>{}); }
   view.mode=0; view.yaw=0; view.pitch=0; view.zoom=1; view.hdg=F.hdg; home.spin=false; const yolcu=!tur&&!OKS.ders&&yolKur(dv,F.ground); MM.z=0; warpMenu(false); viewMenu(false); SES.sonFt=undefined; NIGHT.t=0;
-  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('card').hidden=true;
+  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.remove('kule','uzay','okul','okucus','okdur'); $('card').hidden=true;
   homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); nearT=0; W.resize(); showGuide();
   $('pF').textContent=from.code; $('pT').textContent=F.to?F.to.code:'Serbest'; $('planeIcon').innerHTML=silhouette(kaba); if (F.to) drawRoute();
   scene.globe.tileCacheSize=DOKUNMA?(Math.min(screen.width,screen.height)>=700?400:320):opt.q==='1'?300:700; paintHud(); snd();

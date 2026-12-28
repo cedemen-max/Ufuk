@@ -3914,7 +3914,7 @@ function okKur(){
   const D=OKS.ders; OKS.basladi=1; F.free=true; F.auto=false; F.hold=0; F.phase='yer'; for (const k in OV) delete OV[k]; const S=F.ok=okYeni(D.yer!=='park'||D.cal); S.el=F.gs; if (D.ruz) S.w={v:D.ruz[0]*KN,y:wrap(F.rwy.hdg+D.ruz[1]*D2R)}; if (D.yer==='park') S.park=1; F.thr=D.yer!=='park'||D.cal?.05:0; for (const k in okEk) delete okEk[k]; OKK.b=null; OKK.g=0;
   if (D.yer!=='park') okYerles(D.yer,{alt:D.alt0}); if (F.rwy.none||!F.rwy.len) F.rwy.len=1600; $('pF').textContent='Okul'; $('pT').textContent=''; F.ucSn=0; $('hud').classList.add('okul'); $('okul').hidden=false; document.body.classList.add('okulda'); setTimeout(()=>{ if (F&&F.ok===S&&view.mode===0&&D.id!=='dis') setView(1); okBolgeBoya(); },0); OKS.i=-1; okAdim(0);
 }
-function okSil(){ okCizgiler(null); OKS.ders=null; OKK.b=null; OKK.isa=null; OKK.kam=null; $('hud').classList.remove('okul'); $('okul').hidden=true; for (const i of ['okPop','okBol','okIsaret','okYer']) $(i).hidden=true; document.body.classList.remove('okulda'); okSus(); }
+function okSil(){ okCizgiler(null); OKS.ders=null; OKK.b=null; OKK.isa=null; OKK.kam=null; $('hud').classList.remove('okul','okucus','okdur'); $('okul').hidden=true; for (const i of ['okPop','okBol','okIsaret','okYer']) $(i).hidden=true; document.body.classList.remove('okulda'); okSus(); }
 const okSus=()=>{ try { if (OKS.ko) speechSynthesis.cancel(); } catch {} OKS.ko=0; };
 function okSoyle(s){ okSus(); if (opt.tel==='0'||opt.snd!=='1'||!window.speechSynthesis||!window.SpeechSynthesisUtterance) return; try { const v=telSes('tr','R'); if (!v) return; const u=new SpeechSynthesisUtterance(s); u.voice=v; u.lang=v.lang; u.rate=1.06; OKS.ko=1; OKS.u=u; speechSynthesis.speak(u); } catch {} }
 const okYazi=a=>typeof a.y==='function'?a.y():a.y, okSt=()=>OKS.ders&&OKS.ders.m[OKS.i];
@@ -5137,7 +5137,7 @@ async function startFlight(from,to,P,mode,dv,tur){
   kayT=5; ipucuIlk();
   if (I) runwayLayer(I); setPlan(); if (F.to) { const me=F; apInfo(F.to).then(J=>{ if (F!==me) return; runwayLayer(J); if (F.phase!=='final'&&F.phase!=='stop'&&!(F.ground&&F.landed)) setPlan(); }).catch(()=>{}); }
   view.mode=0; view.yaw=0; view.pitch=0; view.zoom=1; view.hdg=F.hdg; home.spin=false; const yolcu=!tur&&!OKS.ders&&yolKur(dv,F.ground); MM.z=0; warpMenu(false); viewMenu(false); SES.sonFt=undefined; NIGHT.t=0;
-  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('card').hidden=true;
+  document.body.classList.remove('home'); $('home').hidden=true; $('hud').hidden=false; $('hud').classList.remove('kule','uzay','okul','okucus','okdur'); $('card').hidden=true;
   homePts.show=false; pts.removeAll(); labs.removeAll(); arc.removeAll(); nearT=0; W.resize(); showGuide();
   $('pF').textContent=from.code; $('pT').textContent=F.to?F.to.code:'Serbest'; $('planeIcon').innerHTML=silhouette(kaba); if (F.to) drawRoute();
   scene.globe.tileCacheSize=DOKUNMA?(Math.min(screen.width,screen.height)>=700?400:320):opt.q==='1'?300:700; paintHud(); snd();

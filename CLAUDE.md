@@ -402,6 +402,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Dersler:** her adım bir satırdır (alanlar `okders.js` başında). Uçulan her adımın `o`'su öğretmenin uçuşudur ("Öğretmen göstersin"); yeni adıma da yaz, `t123.py ders` onunla bütün dersleri uçurur. Metinde hız ve yükseklik değiştirirsen hedefi de değiştir.
 - Okul havaalanı `OK_YER` (LTBU, Çorlu: düz çevre, uzun pist). Geri sarma saniyede bir kayıttır (`okKay`, `okSar`, 90 sn). Derste hava, saat ve birim geçici değişir; `okSil()` geri alır.
 - Anlatım kartı (`#okul`) `okSigdir` ile altındaki tuşlara kadar uzar, sığmayan yazı kartın içinde kayar. Yeni tuş eklersen oradaki listeye yaz. iPhone'da Safari'nin çubukları yüzünden kalan alan 844 değil ≈659'dur; düzeni 393×659, 375×553, 734×343 ve 667×325'te de dene.
+- `#hud`'a eklenen okul işaretleri (`okul`, `okucus`, `okdur`) `okSil`'de silinmeli; `okdur` kalırsa sonraki uçuşlarda kol ve gaz görünmez.
 - `okStep` sabitlerini (`OKM`), `okTut`, `okInis`, `okSuz`'u değiştirirsen `t123.py ders` çalıştır (dörde bölüp aynı anda; `GERCEK=1` gerçek araziyle, ağ ister).
 
 ### 7.19 Oyuncular ve uçuş defteri (`defter.js`)
@@ -544,6 +545,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t134.py akis\|bak` | Üstümden geçen uçak: pusula ve eğim hesabı, izin yokken, yuvarlanan konum, seçme, süre dolması, binme; `bak` → `us_bak.png` | akis: `sorunsuz 25` |
 | `t135.py akis\|inis [id,id]\|elle [id,id]\|bak` | Zor inişler: liste, kapılar, baştan alma, kart, ayarların geri gelmesi; `inis` otopilotla sekiz iniş (`GERCEK=1` gerçek arazi ve pistlerle, ağ ister), `elle` göstergeyi izleyen oyuncu; `bak` → `zi_bak.png` | akis `sorunsuz 19`, inis `8`, elle `4` |
 | `t136.py akis\|bak [masa]` | Gece gökyüzü: yıldızların yeri, ayın evresi, kutup ışığı, rehber, bulut, gündüz ve uzay geçişi; `bak` → `gk_bak.png` | akis: `sorunsuz 22` |
+| `t137.py` | Otopilottan çıkınca kol ve gaz görünür: her görünümde, okul, uzay, tur ve yolculuktan sonra | `sorunsuz 32` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
