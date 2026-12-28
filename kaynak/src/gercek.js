@@ -78,7 +78,7 @@ function gerOrtam(v){
   opt.tod=opt.gerS==='1'?'simdi':opt.tod==='simdi'?'gun':opt.tod; opt.hava=opt.gerH==='1'?'gercek':opt.hava==='gercek'?'0':opt.hava; NIGHT.t=0;
 }
 function gerBasla(q){
-  const a=q.a, s=gerSimdi(a), P=q.P, o=q.o===undefined?GER.onb.get(GER.yer):q.o; closeSheets(); sel.from=q.A; sel.to=q.B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste();
+  const a=q.a, s=gerSimdi(a), P=q.P, o=q.o===undefined?GER.onb.get(GER.yer):q.o; closeSheets(); sel.from=q.A; sel.to=q.B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim'&&!YLC.bek) egimIste();
   /* listedeki öbür uçaklar da gerçek: radar yeni bir istek yapmadan onları gösterir */
   if (!o) { RDR.trf=null; RDR.tl=0; } else { RDR.trf=o.T.filter(x=>x.id!==a.id); RDR.tl=o.t; RDR.thata=0; }
   return startFlight(q.A,q.B,P,'hava',{canli:a,lat:s.lat,lon:s.lon,hdg:course(s,q.B),alt:s.h,gs:0,v:a.v,thr:.6,total:q.D,ger:{id:a.id,ad:a.ad,h:Math.abs(a.vs)<3||a.vs<0?a.h:0}}).then(()=>{ if (F&&F.ger&&F.ger.id===a.id) { RDR.f=F; if (o) RDR.tt=o.t; gzBaslat({t:a.t,lat:a.lat,lon:a.lon,h:a.h,v:a.v,y:a.y,vs:a.vs}); if (q.N) GZ.N=q.N; } });
@@ -89,8 +89,8 @@ function gerOlaylar(){
   $('ksFi').hidden=!ARA;
   if (window.LOCAL_TILES) $('bGercek').hidden=true;
   $('bGercek').onclick=()=>{ if (!ready) return; openSheet('gercekS'); GER.ac=performance.now(); kulSekme(KUL.mod); }; $('gercekY').onclick=e=>{ const b=e.target.closest('button'); if (!b) return; if (KUL.mod==='kule') { if (b.dataset.y===KUL.yer&&!GER.ara) return; KUL.yer=b.dataset.y; $('gercekN').value=''; const x=$('gercekY').scrollLeft; kulListe(); $('gercekY').scrollLeft=x; return; } if (b.dataset.y===GER.yer&&!GER.ara) return; GER.yer=b.dataset.y; const x=$('gercekY').scrollLeft; gerListe(); $('gercekY').scrollLeft=x; };
-  for (const k of ['gerS','gerH']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
+  for (const k of ['gerS','gerH','gerY']) { const e=$(k); e.checked=opt[k]==='1'; e.onchange=()=>{ opt[k]=e.checked?'1':'0'; optYaz(); }; }
   $('gercekF').onsubmit=e=>{ e.preventDefault(); KUL.mod==='kule'?kulBul(1):KUL.mod==='kayit'?kayEkle():gerAra(); };
-  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450||kayDokun(b)) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (q) q.yer?kkBasla(q):gerBasla(q); };
+  $('gercekL').onclick=e=>{ const b=e.target.closest('button'); if (!b||performance.now()-GER.ac<450||kayDokun(b)) return; if (b.dataset.h) { kulSecYer(AIR[+b.dataset.h]); return; } if (b.dataset.k) { kulBasla(byCode.get(KUL.yer)); return; } if (b.dataset.t) { KUL.mod==='kule'?kulListe():GER.ara?gerAra():gerListe(); return; } const q=GER.L[+b.dataset.i]; if (!q) return; const go=()=>q.yer?kkBasla(q):gerBasla(q); opt.gerY==='1'?yolUc(q.P,go):go(); };
   kulOlaylar();
 }

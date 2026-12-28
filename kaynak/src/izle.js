@@ -179,7 +179,7 @@ function gzTick(){
 /* ---------- kapıdan canlı kalkış: yerdeki gerçek uçağın taksisi, kalkış koşusu ve ilk tırmanışı ----------
    Uçak 16 saniye geriden, gerçeğinin geçtiği yoldadır; 130 m'ye çıkınca gzStep sürdürür. Çevresi (8 deniz mili) birlikte sorulur, öbür gerçek uçaklar da görünür (kule.js). */
 function kkBasla(q){
-  const {a,A,B,P,o}=q; closeSheets(); if (F&&F.kule) kulBitir(); sel.from=A; sel.to=B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim') egimIste(); RDR.trf=o?o.T.filter(x=>x.id!==a.id):null; RDR.tl=o?o.t:0; RDR.thata=0;
+  const {a,A,B,P,o}=q; closeSheets(); if (F&&F.kule) kulBitir(); sel.from=A; sel.to=B; sel.plane=P; paintHome(); SES.n1=0; sesAc(); if (opt.ctl==='egim'&&!YLC.bek) egimIste(); RDR.trf=o?o.T.filter(x=>x.id!==a.id):null; RDR.tl=o?o.t:0; RDR.thata=0;
   return startFlight(A,B,P,'pist',{yer:{lat:q.lat,lon:q.lon,hdg:q.hdg},total:q.D,ger:{id:a.id,ad:a.ad,h:0}}).then(()=>{ if (!F||!F.ger||F.ger.id!==a.id) return; const I=info(A); RDR.f=F; if (o) RDR.tt=o.t; gzBaslat(null); GZ.kk=1; Object.assign(GZ,{N:q.N,t:performance.now()-gzGec(),I,b0:performance.now(),bek:0}); if (I) { kulAc(I); if (q.by) F.hdg=GZ.N[0].y=kulKapi(GZ.N[0]); } mdBosalt(GZ.N); hudT=0; }); }
 const kkYerde=()=>GZ.N[GZ.N.length-1].yer;
 function kkAra(){ const s=GZ.N[GZ.N.length-1], az=araVar()?UCK.gk<200||UCK.sk<70?1.8:1:2; return (!s.yer?5:s.v>18||rwAt(s,60)?5:GZ.bek>60?28:9)*az; }
