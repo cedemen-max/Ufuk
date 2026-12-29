@@ -39,7 +39,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
 ├─ wrangler.jsonc          ← ara sunucunun Cloudflare ayarı (kökte kalmalı, §7.23)
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), gemiler (gemiler.bin, g_<id>.bin), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), gemiler (gemiler.bin, g_<id>.bin), ünlü yapılar (y_<id>.bin), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -54,6 +54,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ araclar/kabin/       ← Blender yolcu kabini üreticisi (kabin.py, kabin_paket.py, bak.py)
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
    ├─ araclar/gemi/        ← Blender gemi modeli üreticisi (gemi.py, §7.39)
+   ├─ araclar/yapi/        ← Blender ünlü yapı üreticisi (yapi.py, iz.json, §7.40)
    ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
    ├─ araclar/gokyuzu/     ← yıldız verisi üreticisi (yaz.py → veri/gok.json)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
@@ -99,7 +100,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + unlu.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -138,6 +139,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kulgor.js` | Kule görevlisi: iniş ve kalkış iznini oyuncu verir (§7.37) |
 | `gez.js` | İstediğin yere git: adı yazılan ya da haritada dokunulan yerin üstünde başlayan uçuş (§7.38) |
 | `deniz.js`, `dzgeo.js` | Canlı deniz: gerçek gemiler, rotaları, gemiyi izleme; gemi modelleri ve boyası (§7.39) |
+| `unlu.js` | Ünlü yapılar: Ayasofya, Galata Kulesi, piramitler, Big Ben ve ötekiler (§7.40) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
@@ -579,6 +581,13 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **İzleme:** "Gerçek uçuşlar" ekranının "Gemiler" bölümü ya da gemi kartındaki tuş (`dzBasla`). Helikopter geminin başında döner (`F.gez.gem`, `gezPilot`); gemi ayrı modeldir (`DNZ.T`) ve kameradan önce yürütülmelidir (`dzOnce`), yoksa görüntü titrer. Yarım uçuş kaydına yazılmaz.
 - **Kıyı dalgası:** `yer.js` su gölgelendiricisinde, su maskesinin kıyı şeridinde (`elevGrid`) yürüyen köpüktür.
 
+### 7.40 Ünlü yapılar (`unlu.js`)
+- 14 yapı: Ayasofya, Sultanahmet, Süleymaniye, Galata, Kız Kulesi, Anıtkabir, Giza piramitleri, Kolezyum, Pisa, Tac Mahal, Özgürlük Heykeli, Empire State, Burj Khalifa, Big Ben. Eyfel ve köprüler `yapi.js`'dedir.
+- **Tablolar:** `UNY` (app.js, `elevTile`'ın içinde kalmalı, işçi de kullanır): enlem, boylam, yön, zemin yüksekliği, altı düzlenecek daireler. `UNSIL` aynı yerdeki harita binalarını kaldırır. `UN_IS` gece ışığı ve görünme uzaklığı. `UN_AD` "İstediğin yere git" ekranındaki hazır liste. `UNY` sonra tanımlandığı için `unlu.js`'in üst düzeyinde kullanılamaz, `unKur` ilk karede okur.
+- **Yükleme:** 14 km (piramitler 20) yaklaşınca `u/y_<id>.bin` iner; yakın ve uzak hal birlikte gelir, bellekte biri durur. Uzaklaşınca, "Binalar" kapanınca, uzayda ve ana ekranda silinir.
+- **Modeller:** `araclar/yapi/yapi.py` (bpy, CinAir'in kendi çizimi, GPL değil; `gemi.py`'nin yardımcılarını kullanır). Üret: `cd kaynak && .bvenv/bin/python araclar/yapi/yapi.py [id,id]`, sonra `yapi.py paket [id,id]`; dörde bölüp aynı anda ≈1–2 dk. `iz.json` ayak izleri OpenStreetMap'tendir (ODbL). Doku yoktur: malzeme ve renk numarası köşededir, `UN_FS` çizer; numaralar iki dosyada aynı olmalı.
+- Big Ben'in saati Londra'nın gerçek saatini gösterir (`unSaat`). Yeni yakın zaman binalarında (Burj Khalifa gibi) ticari kullanımda görüntü izni gerekebilir.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -642,6 +651,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t147.py akis\|oyna [AYT,IST] [sakin,yogun]\|bak` | Kule görevlisi: komutlar, izinsiz ve dolu pist, yaklaşan uçaklar, gerçek uçaklar, temizlik; `oyna` düzgün izin veren oyuncuyla 40 dakika (`GERCEK=1` gerçek haritalarla, ağ ister; `SN` saniye); `bak` → `kg_bak.png` | akis: `sorunsuz 32`, oyna: havaalanı ve kip başına bir |
 | `t148.py akis\|don [id,id]\|bak` | İstediğin yere git: arama, istek sayısı, harita, dolanma, iniş, kayıt; `don` 13 uçakla yerin çevresinde dönme; `bak` → `gz_bak.png` (`GERCEK=1` gerçek araziyle, ağ ister) | akis: `sorunsuz 32`, don: uçak başına bir ve `hata yok` |
 | `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip [i=0,1,2,3] [yw=açı] [gece]` 16 gemi çizimi (dörde bölüp aynı anda çalıştır), `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 42` |
+| `t150.py akis\|bak <id,id> [gece] [uz=2.4] [yon=30,-130]` | Ünlü yapılar: hazır liste, yaklaşınca yükleme, yakın ve uzak hal, düz zemin, gece ışığı, ayar, dosya gelmezse, Big Ben'in saati, temizlik; `bak` → `un_<id>.png` (`GERCEK=1` gerçek arazi ve şehirle, ağ ister) | akis: `sorunsuz 31` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

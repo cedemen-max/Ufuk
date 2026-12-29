@@ -92,10 +92,22 @@ async function elevTile(z,x,y){
     if (!decCtx) { const c=document.createElement('canvas'); c.width=c.height=256; decCtx=c.getContext('2d',{willReadFrequently:true}); }
     decCtx.drawImage(bmp,0,0); const d=decCtx.getImageData(0,0,256,256).data, f=new Float32Array(65536);
     for (let i=0;i<65536;i++) { const e=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768; f[i]=e<-12e3?0:e; }
-    const g=yukDuz(f,z); for (let i=0;i<65536;i++) if (g[i]<-5) g[i]=-5; return job.data=g;   // çukurlar önce kırpılırsa süzgeç yanlarındaki dikiti kaçırır
+    const g=unDuz(yukDuz(f,z),z,x,y); for (let i=0;i<65536;i++) if (g[i]<-5) g[i]=-5; return job.data=g;   // çukurlar önce kırpılırsa süzgeç yanlarındaki dikiti kaçırır
   })();
   ELEV.cache.set(k,job); ELEV.order.push(k); if (ELEV.order.length>320) ELEV.cache.delete(ELEV.order.shift());
   job.catch(() => ELEV.cache.delete(k)); return job;
+}
+/* Ünlü yapıların yeri (unlu.js): [enlem, boylam, önünün yönü, yer yüksekliği, düzlenecek daireler [x sol, z ön, yarıçap, yükseklik]]. Yükseklik verisi yapının kendisini de tepe sayar; yapı gömülmesin diye altı düzlenir. */
+const UNY={
+  ayasofya:[41.008527,28.980049,122.7,43,[[0,0,72]]], sultanahmet:[41.005251,28.976882,133,38.5,[[0,-24,78]]], suleymaniye:[41.016041,28.964035,138,58.5,[[0,-20,76]]], galata:[41.025634,28.974213,0,49,[[0,0,16]]], kizkulesi:[41.021059,29.004089,99,0,[]],
+  anitkabir:[39.925637,32.838014,52.5,906,[[0,0,60],[0,-115,95]]], piramit:[29.9773,31.1325,0,60,[[-165,208,166],[170,-146,158,70],[408.7,-533,80,71],[-357,64,34],[-358,116,34],[-358,175,34],[368,-640,26,66],[408,-640,26,66],[452,-640,32,66],[-478,-226,46,22]]],
+  kolezyum:[41.890195,12.492334,108,30.5,[[0,0,106]]], pisa:[43.723007,10.396632,0,5.5,[[0,0,30],[78,30,55],[212,22,34]]], tacmahal:[27.175037,78.042081,0,162,[[0,0,100],[-105,0,72],[105,0,72]]],
+  ozgurluk:[40.689253,-74.044531,147,4.5,[[0,0,60]]], empire:[40.748423,-73.985674,29,15,[[0,0,75]]], burj:[25.197209,55.274574,0,5,[[0,0,80]]], bigben:[51.499401,-.12465,2,4,[[4,130,34],[14,60,60],[8,0,60],[8,-60,60],[14,-110,50]]]};
+const unEk=(q,x,z)=>{ const h=q[2]*Math.PI/180, E=-x*Math.cos(h)+z*Math.sin(h), N=x*Math.sin(h)+z*Math.cos(h); return [q[0]*Math.PI/180+N/6378137,q[1]*Math.PI/180+E/(6378137*Math.cos(q[0]*Math.PI/180))]; };
+function unDuz(f,z,x,y){
+  if (z<10) return f; const n=2**z; for (const q of Object.values(UNY)) { const X=(q[1]/360+.5)*n-x, Y=mercY(q[0]*Math.PI/180)*n-y; if (X<-.3||Y<-.3||X>1.3||Y>1.3) continue; const px=2*Math.PI*6378137*Math.cos(q[0]*Math.PI/180)/n/256;
+    for (const [a,b,r,h=q[3]] of q[4]) { const [la,lo]=unEk(q,a,b), cx=((lo/(2*Math.PI)+.5)*n-x)*256, cy=(mercY(la)*n-y)*256, R0=(r+px*.8)/px, R1=R0+2+r*.35/px; for (let j=Math.max(0,Math.floor(cy-R1));j<=Math.min(255,cy+R1);j++) for (let i=Math.max(0,Math.floor(cx-R1));i<=Math.min(255,cx+R1);i++) { const d=Math.hypot(i+.5-cx,j+.5-cy); if (d<R1) { const t=clamp((R1-d)/(R1-R0),0,1), o=j*256+i; f[o]=lerp(f[o],h,t*t*(3-2*t)); } } } }
+  return f;
 }
 /* Kaynağın verisinde bozuk yerler var (Tokyo Körfezi, Hong Kong, Nagazaki…): kilometrelerce sahte dikitler ve çukurlar. İki piksel içinde dört yana birden gerçek dağdan dik düşen (ya da çukurlaşan) yer bozuktur; çevresinin sınırlarına indirilir, sonra yakınındaki küçük artıklar da temizlenir. */
 function yukDuz(f,z){

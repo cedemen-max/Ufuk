@@ -29,9 +29,10 @@ function gezSonuc(){ rehListe(); if (!REH.v&&!GEZ.bk) { GEZ.bk=setInterval(()=>{
 function gezCiz(){
   const q=$('q').value.trim(), b=$('res'), ko=gezKoor(q); let h='', L=[];
   if (!q) { L=gezSon(); h=`<div class="gzT"><button data-gez="harita">Haritadan seç</button><button data-gez="konum">Bulunduğum yer</button></div><p>Şehir, köy, ada, dağ ya da ünlü bir yer yaz. Uçuş tam üstünde başlar. Sokak adresi aranmaz.</p>${L.length?'<p><b>Son yerlerin</b></p>':''}`; }
-  else if (ko) L=[ko]; else { L=gezListede(q); for (const x of GEZ.S.get(fold(q))||[]) if (!L.some(y=>fold(y.ad)===fold(x.ad)&&dist(x,y)<15e3)) L.push(x); }
+  const son=L.length; if (!q&&!window.LOCAL_TILES&&opt.bina!=='0') L=L.concat(unYerler().filter(u=>!L.some(y=>dist(y,u)<60)));
+  if (ko) L=[ko]; else if (q) { L=gezListede(q); for (const x of GEZ.S.get(fold(q))||[]) if (!L.some(y=>fold(y.ad)===fold(x.ad)&&dist(x,y)<15e3)) L.push(x); }
   if (q&&!ko&&!L.length&&!GEZ.yaz&&q.length>2&&GEZ.S.has(fold(q))) h='<p>Bu adla bir yer bulunamadı. Yazımı denetle ya da haritadan seç.</p>'; if (q&&GEZ.yaz) h=`<p role="status">${GEZ.yaz}</p>`;
-  GEZ.L=L; b.innerHTML=h+L.map((x,i)=>`<button data-gez="${i}"><b class="l">${GEZ_IK}</b><span>${esc(x.ad)}<small>${esc(x.alt||'')}</small></span></button>`).join('')+(q&&L.length&&!ko?'<p><small>Yer bilgisi: Wikidata (CC0), Natural Earth</small></p>':'');
+  GEZ.L=L; b.innerHTML=h+L.map((x,i)=>(!q&&i===son?'<p><b>Ünlü yapılar</b></p>':'')+`<button data-gez="${i}"><b class="l">${GEZ_IK}</b><span>${esc(x.ad)}<small>${esc(x.alt||'')}</small></span></button>`).join('')+(q&&L.length&&!ko?'<p><small>Yer bilgisi: Wikidata (CC0), Natural Earth</small></p>':'');
 }
 /* ---- seçim ---- */
 function gezSec(y,sakla){

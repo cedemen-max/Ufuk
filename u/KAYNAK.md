@@ -29,3 +29,5 @@ Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve 
 `t_*.glb` (hava trafiğindeki uçaklar) aynı adlı `<id>.glb` modellerinin `kaynak/araclar/ucak/trafik.mjs` ile sadeleştirilmiş halidir; aynı kaynaklara ve GPLv2'ye tabidir.
 
 `gemiler.bin` ve `g_*.bin` (gemiler) CinAir'in kendi çizimidir; `kaynak/araclar/gemi/gemi.py` üretir, dışarıdan model ya da doku içermez ve GPL kapsamında değildir.
+
+`y_*.bin` (ünlü yapılar) CinAir'in kendi çizimidir; `kaynak/araclar/yapi/yapi.py` üretir, GPL kapsamında değildir. Bazı ayak izleri © OpenStreetMap katkıcıları (ODbL) verisinden ölçülmüştür.
