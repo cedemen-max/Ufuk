@@ -18,7 +18,7 @@ if B:
         return open(f,'rb').read()
     harness.ter=lambda z,x,y:al(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png') or T0(z,x,y)
 # tekerlerin yerden yüksekliği: modelin yerel (sol, yukarı, burun) noktası dünyaya çevrilir
-OLC="""window.OLC=()=>{const m=F.model.modelMatrix,g=F.b.ground,P=F.P,R=[];for(const [l,z] of [[0,P.len*.35],[0,-P.len*.35],[P.span*.1,0],[-P.span*.1,0]]){const q=C.Matrix4.multiplyByPoint(m,new C.Cartesian3(z,l,-g),new C.Cartesian3()),k=C.Cartographic.fromCartesian(q),h=groundAt({lat:k.latitude,lon:k.longitude});R.push(+(k.height-hOff({lat:k.latitude,lon:k.longitude})-visAlt(h)).toFixed(2))}return R}"""
+OLC="""window.OLC=()=>{const m=F.model.modelMatrix,g=F.b.ground,P=F.P,R=[];for(const [l,z] of [[0,P.len*.35],[0,-P.len*.35],[P.span*.1,0],[-P.span*.1,0]]){const q=C.Matrix4.multiplyByPoint(m,new C.Cartesian3(z,l,-g),new C.Cartesian3()),k=C.Cartographic.fromCartesian(q),h=groundAt({lat:k.latitude,lon:k.longitude});R.push(+(k.height-hOff({lat:k.latitude,lon:k.longitude})-visAlt(h)-(F.yz||0)*(F.egw||0)).toFixed(2))}return R}"""
 with sync_playwright() as p:
     b,g=open_page(p,w=1000,h=700,init="localStorage.setItem('ufuk.opt',JSON.stringify({q:'%s',v2:1,v3:1,snd:'0',trf:'0',tel:'0',yer:'%s',hava:'0',tod:'gun',rehG:'0'}))"%(('2','1') if B else ('1','0'))); g.on('pageerror',lambda e:hata.append(str(e)[:200])); E=g.evaluate; g.set_default_timeout(60000)
     if B:
@@ -36,6 +36,11 @@ with sync_playwright() as p:
              F.egz&&(F.egz=[.11,0],F.egh=[.11,0]);r.hA=100-.117*r.len/2;r.hB=100+.117*r.len/2;for(let i=0;i<40;i++)place(.1);const e0=F.egp;F.ground=false;F.alt+=100;for(let i=0;i<50;i++)place(.1);return [L,e0,F.egp]}""".replace("ptOn(r)","frM(I.a,V2.add(r.A,r.u,r.len*.5))").replace("async u=>{","async u=>{%s;"%OLC),u)
             T(u,all(abs(x[0]-x[1])<.004 and max(map(abs,x[2]))<.22 for x in r[0]) and r[1]>.1 and abs(r[2])<.002,r)
         r=E("""()=>{const g=mdGeo();mdKutu(g,[0,0,10],[.1,.1,.1],2,[1,1,1]);const h=yerEgim((f,s)=>f*.1-s*.05,30,30);return h}"""); T('yan egim',abs(r[0]-.0997)<.002 and abs(r[1]-.05)<.002,r)
+        # kaba karoda da pist düz kalır; yoksa üçgenler pistin içinden geçer, uçak gömülür
+        r=E("""async()=>{const a=byCode.get('IST'),I=await apInfo(a),O=[];for(const L of [11,12,13,14]){const n=2**L,T={};let m=0;for(const r of I.rws)for(let t=5;t<r.len;t+=25)for(const y of [-.4*r.w,.4*r.w]){const q=frM(I.a,V2.add(V2.add(r.A,r.u,t),[-r.u[1],r.u[0]],y)),fx=(q.lon/(2*Math.PI)+.5)*n,fy=mercY(q.lat)*n,x=fx|0,yy=fy|0,g=T[x+'/'+yy]||(T[x+'/'+yy]=await elevGrid(x,yy,L)),X=(fx-x)*63,Y=(fy-yy)*63,i=Math.min(62,X|0),j=Math.min(62,Y|0),u=X-i,v=Y-j,o=j*64+i;m=Math.max(m,Math.abs((g[o]*(1-u)+g[o+1]*u)*(1-v)+(g[o+64]*(1-u)+g[o+65]*u)*v-flatAt(q,0,true)))}O.push(+m.toFixed(2))}return O}"""); T('kaba karoda pist duz',max(r)<.05,r)
+        # çizilen yüzey pistten farklıysa uçak görünen yüzeye çıkar, havalanınca düzelir
+        r=E("""()=>{const G=scene.globe,h0=G.getHeight;F.ground=true;F.gs=groundAt(F);F.alt=F.gs+F.b.ground;for(let i=0;i<40;i++)place(.1);const z=()=>C.Cartographic.fromCartesian(F.pos).height-F.alt,g=flatAt(F,0,true);G.getHeight=()=>g+2.2;for(let i=0;i<40;i++)place(.1);const a=z();F.ground=false;F.alt+=300;for(let i=0;i<60;i++)place(.1);const b=z();G.getHeight=h0;return [g===undefined?null:1,+a.toFixed(2),+b.toFixed(2)]}"""); T('gorunen yuzeye oturur',r[0]==1 and abs(r[1]-2.28)<.1 and abs(r[2]-.08)<.05,r)
+        r=E("""()=>{const d=new C.HeightmapTerrainData({buffer:new Float32Array(4),width:2,height:2});d._skirtHeight=10;const z={a:F,b:[9,9],lo:0,dl:0,rws:[]};let n=0;const s=scene.globe._surface,f=s.invalidateAllTiles;s.invalidateAllTiles=()=>n++;duzYeni();const n0=n;FLAT.push(z);duzYeni();duzYeni();FLAT.pop();s.invalidateAllTiles=f;return [d._skirtHeight,n-n0]}"""); T('karo etegi uzun, gec gelen duzluk araziyi bir kez yeniler',r==[60,1],r)
         T('hata yok',not hata,hata)
     b.close()
 print('hata',hata); print('sorunsuz',ok,*kotu)

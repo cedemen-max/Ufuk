@@ -19,8 +19,10 @@ const q0=(a,b,n)=>a*n+b;
 function denizli(prov,S,U){ const f=prov.requestImage; prov.requestImage=function(x,y,z,r){
   if (HI.hz===null) return undefined; if (HI.hz) { if (HI.karo>=26) return undefined; HI.karo++; return isle(HI.w.length>1?((x>>2)+(y>>2))&1:0,{t:'karo',u:U(z,x,y),x,y,z,S,bmp:HI.bmp}).finally(()=>HI.karo--); }   // iki işçiye paylaştır
   const p=f.call(this,x,y,z,r); return p&&p.then(im=>denizDuzelt(im,x,y,z,S).catch(()=>im)); }; return prov; }
-/* arazi + su maskesi */
+/* arazi + su maskesi. Farklı ayrıntıdaki komşu karolar dik dağlarda birbirine değmez, aradan gökyüzü beyaz şerit gibi görünür: karo eteği uzatılır */
+function etekUzat(){ const P=C.HeightmapTerrainData.prototype; if (Object.getOwnPropertyDescriptor(P,'_skirtHeight')) return; Object.defineProperty(P,'_skirtHeight',{configurable:true,get(){ return this._etek; },set(v){ this._etek=v===undefined?v:Math.min(v*6,2500); }}); }
 function araziKur(merc){
+  etekUzat();
   const N=64, tp=new C.CustomHeightmapTerrainProvider({width:N,height:N,tilingScheme:merc,callback:elevGrid}); Object.defineProperty(tp,'hasWaterMask',{get:()=>true});
   tp.requestTileGeometry=(x,y,z)=>elevGrid(x,y,z).then(b=>{ const m=b.su; return new C.HeightmapTerrainData({buffer:b,width:N,height:N,waterMask:m||new Uint8Array([0])}); }); return tp;
 }

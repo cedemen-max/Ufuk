@@ -139,7 +139,6 @@ def yolcu(t):
     # cam çerçeveleri, pusula, güneşlikler
     ust=lambda x:[x,yt,zt]; alt=lambda x:[x,ys+.004,zs-.01]
     direk(alt(xo+.04),ust(xo+.17),.085,.05,'#2c3238'); direk(alt(xr-.04),ust(xr-.17),.085,.05,'#2c3238'); direk(alt(cl),[cl,yt,zt+.05],.05,.045,'#2c3238')
-    if an: direk([xo+.12,.04,zs-.16],[xr-.12,.04,zs-.16],.06,.035,'#363d43')
     kutu([cl,yt+.04,zt+.01],[1,0,0],list(nv([0,-.35,1])),xr-xo-.2,.1,.05,'#262c31',bevel=.012)
     pz=zt+.07; kutu([cl,yt-.06,pz],[1,0,0],[0,1,0],.075,.045,.045,'#151719',bevel=.008); dekal(KD.pusula(.065,.035,'pusula'),[cl-.0325,yt-.0425,pz-.0225],[1,0,0],[0,-1,0],.065,.035)
     for x0 in (cl-.35,cl+.35): kutu([x0,yt-.005,zt-.04],[1,0,0],list(nv([0,-.2,1])),.3,.16,.008,'#3a4046',bevel=.004)

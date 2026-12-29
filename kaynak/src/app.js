@@ -115,7 +115,7 @@ async function elevGrid(x,y,level){
   const w=256/s, ox=(x/s-tx)*256, oy=(y/s-ty)*256;
   for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const e=out[j*N+i]=sampleT(f,ox+i/(N-1)*w,oy+j/(N-1)*w); if (e<1.6) (out.su||(out.su=new Uint8Array(N*N)))[j*N+i]=e<=.3?255:255*(1.6-e)/1.3; }
   if (out.su&&level>11) { const a=out.su, s=a.slice(); for (let j=0;j<N;j++) for (let i=0;i<N;i++) if (s[j*N+i]===255) { let u=3; for (let y=Math.max(0,j-2);y<=Math.min(N-1,j+2);y++) for (let x=Math.max(0,i-2);x<=Math.min(N-1,i+2);x++) if (s[y*N+x]<128) u=Math.min(u,Math.max(Math.abs(x-i),Math.abs(y-j))); if (u<3) a[j*N+i]=u===1?200:232; } }   // kıyı şeridi: köpük burada yürür
-  if (level>8&&FLAT.length) { const n=2**level, la0=mercLat(y/n), la1=mercLat((y+1)/n), lo0=(x/n*2-1)*Math.PI, dl=2*Math.PI/n; if (FLAT.some(q=>q.b[0]<la0&&q.b[1]>la1&&Math.abs(wrap(q.lo-lo0-dl/2))<q.dl+dl/2)) for (let j=0;j<N;j++) { const lat=mercLat((y+j/(N-1))/n); for (let i=0;i<N;i++) out[j*N+i]=flatAt({lat,lon:wrap(lo0+dl*i/(N-1))},out[j*N+i]); } }
+  if (level>8&&FLAT.length) { const n=2**level, la0=mercLat(y/n), la1=mercLat((y+1)/n), lo0=(x/n*2-1)*Math.PI, dl=2*Math.PI/n, ek=clamp(1.5*dl*RE*Math.cos(la0)/(N-1)-28,0,400); if (FLAT.some(q=>q.b[0]<la0&&q.b[1]>la1&&Math.abs(wrap(q.lo-lo0-dl/2))<q.dl+dl/2)) for (let j=0;j<N;j++) { const lat=mercLat((y+j/(N-1))/n); for (let i=0;i<N;i++) out[j*N+i]=flatAt({lat,lon:wrap(lo0+dl*i/(N-1))},out[j*N+i],false,ek); } }
   return out;
 }
 /* eşzamanlı kaba yükseklik: hazır değilse karoyu ister, undefined döner */
@@ -280,7 +280,7 @@ function runwayEnd(a,crs,P,dep){                  // verilen rotaya en uygun pis
 const turnR=P=>clamp(P.len*.5,8,38), wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
 function rwAt(p,ext=20){ for (const I of shown) for (const r of I.rws) { const d=V2.sub(toM(I.a,p),r.A), al=V2.dot(d,r.u), cr=V2.cr(r.u,d); if (al>-ext&&al<r.len+ext&&Math.abs(cr)<r.w/2+8) return {I,r,al,cr}; } return null; }
 let busy=false;
-const F0={n:0,u:0};
+const F0={u:0};
 /* ---------- yarım kalan uçuş: havadayken 5 saniyede bir ve sayfa kapanırken yazılır; iner inmez ya da uçuş bitirilince silinir ---------- */
 let kayT=0;
 function ucusYaz(){ if (!F||F.tur||F.zor||F.gor||gosVar()||F.ok||F.uzay||F.over||F.ground||F.kz||!F.from||dzTakip()) return; store.set('ucus',{t:Date.now(),from:F.from.icao,to:F.to?F.to.icao:null,plane:F.P.id,lat:F.lat,lon:F.lon,hdg:F.hdg,alt:F.alt,gs:F.gs,v:F.v,thr:F.thr,sure:F.t,dist:F.dist,total:F.total,maxAlt:F.maxAlt,ger:F.ger,hayk:hayUcus(),gez:F.gez&&{ad:F.gez.ad,lat:F.gez.lat,lon:F.gez.lon,el:F.gez.el},yk:yakYaz(),dt:F.dt?1:0,yol:F.yol&&{i:F.yol.i,r:F.yol.r,s:F.yol.s}}); }
@@ -293,7 +293,7 @@ addEventListener('pagehide',ucusYaz); document.addEventListener('visibilitychang
 async function startFlight(from,to,P,mode,dv,tur){
   if (busy) return; busy=true; if (!dv||!dv.yeni) gezBirak(); to=yakRota(from,to,P,dv,tur); gerOrtam(dv&&(dv.ger||dv.gez&&dv.gez.gem)); const fb=$('fly'), ft=fb.textContent; fb.textContent='Havaalanı hazırlanıyor'; fb.disabled=$('bYolcu').disabled=true;
   try { const j=[wait(apInfo(from),dv&&dv.canli?1500:7000),wait(glbGet(P.id).catch(()=>{}),12000),wait(rzOnden(from,to),2500)]; if (to&&to!==from) { const q=apInfo(to).catch(()=>{}); if (dist(from,to)<1.5e5) j.push(wait(q,7000)); } await Promise.all(j); } catch {}
-  if (F0.n!==FLAT.length) { if (F0.u) try { scene.globe._surface.invalidateAllTiles(); } catch {} F0.n=FLAT.length; } F0.u=1;   // önceki uçuşta düzlenmeden kurulan arazi yenilensin
+  if (duzGor().length&&F0.u) try { scene.globe._surface.invalidateAllTiles(); } catch {} F0.u=1;   // önceki uçuşta düzlenmeden kurulan arazi yenilensin
   fb.textContent=ft; fb.disabled=$('bYolcu').disabled=false; busy=false;
   kazaSil(); dzSil(); if (F&&F.model) scene.primitives.remove(F.model);
   const kaba=models[P.id]||(models[P.id]=buildPlane(livery(P))), b=GLB[P.id]&&GLB[P.id].veri?UCAK[P.id]:kaba, heli=!!P.heli, crs=to&&to!==from?course(from,to):(from.rw?from.rw.hdg:0), I=info(from);
@@ -510,7 +510,7 @@ function tick(){
     if (F===me&&!F.over&&!F.kz) { yakTick(dt*w); ucusTick(dt); }
   }
   place(dt); dzOnce(dt); camera(dt); okTick(dt); hvTick(dt); gzTick(); hayTick(dt); trTick(dt); dzTick(dt); mdTick(dt); if (KUL.I) kulUcus(dt); turTick(dt); zorTick(dt); gorTick(dt); gemTick(dt); akrTick(dt); telTick(dt); yolTick(dt); rehTick(dt); acilTick(dt); kazaTick(dt); efTick(dt); blend(F.alt-F.gs); nightTick(dt,F,F.alt-F.gs); navLights(F.ax); if (F.kz) nav.show=false; guideTick(); binaTick(dt); if (NIGHT.d>.3||F.ok) papiTick(); sesTick(dt);
-  if ((hudT-=dt)<0) { hudT=.12; hud(); } if ((nearT-=dt)<0) { nearT=1.2; nearby(); } if ((miniT-=dt)<0) { miniT=MM.z>3?.2:.4; mini(); }
+  if ((hudT-=dt)<0) { hudT=.12; hud(); } if ((nearT-=dt)<0) { nearT=1.2; duzYeni(); nearby(); } if ((miniT-=dt)<0) { miniT=MM.z>3?.2:.4; mini(); }
 }
 let izF=60; const A3={};                                     // yeniden kullanılan vektörler
 function axes(lat,lon,hdg,pit,roll){
@@ -529,9 +529,18 @@ function yerDurus(dt){
   if (F.gemi||F.akr) { F.egp=F.egr=0; F.egz=null; return; } const agl=F.alt-F.gs-F.b.ground; if (agl>80) F.egz=null; else if ((F.egt=(F.egt||0)-dt)<0||!F.egz) { F.egt=isG()?.8:.1; F.egh=yerEgim((f,l)=>groundAt(dest(l?dest(F,F.hdg-Math.PI/2,l):F,F.hdg,f)),F.P.len,F.P.span); if (!F.egz) F.egz=[...F.egh]; }
   const Z=F.egz; if (Z) for (let i=0;i<2;i++) Z[i]+=(F.egh[i]-Z[i])*(1-Math.exp(-dt*7)); if (F.egw===undefined) F.egw=F.ground?1:0; F.egw+=((F.ground?1:0)-F.egw)*(1-Math.exp(-dt*(F.ground?5:1.6))); if (!F.ground&&F.egw<.002) F.egw=0; F.egp=Z?Z[0]*F.egw:0; F.egr=Z?Z[1]*F.egw:0;
 }
+/* çizilen arazi karosu kaba ya da eskiyse pist hesaplanandan alçak veya yüksek görünür: uçak görünen yüzeye oturur (F.yz) */
+function yerYuzey(dt){
+  if (F.gemi||F.akr||!ELEV.on||isG()||live===false) { F.yz=0; return; }
+  if ((F.yzt=(F.yzt||0)-dt)<0) { F.yzt=.1; F.yzh=0; if (F.alt-F.gs-F.b.ground<40) { const g=flatAt(F,0,true); if (g!==undefined) { const c=carto(); c.latitude=F.lat; c.longitude=F.lon; const h=scene.globe.getHeight(c); if (h!==undefined&&Math.abs(h-g)<9) F.yzh=h-g; } } }
+  F.yz=F.yz===undefined?F.yzh:F.yz+(F.yzh-F.yz)*(1-Math.exp(-dt*9));
+}
+/* havaalanı düzlüğü uçuş başladıktan sonra hazır olduysa yakındaki eski arazi yenilenir */
+const duzGor=()=>FLAT.filter(z=>!z.gr&&(z.gr=1));
+function duzYeni(){ const yeni=duzGor(); if (F&&yeni.length&&!F.uzay&&yeni.some(z=>dist(F,z.a)<4e4)) try { scene.globe._surface.invalidateAllTiles(); } catch {} }
 function place(dt){
   if (F.kz) return kazaYer(dt);
-  yerDurus(dt); const x=hvSars(axes(F.lat,F.lon,F.hdg,F.pit+F.egp,F.roll+F.egr)), o=v3(F,visAlt(F.alt)+hOff(F)+.08); F.ax=x; F.pos=o;
+  yerDurus(dt); yerYuzey(dt); const x=hvSars(axes(F.lat,F.lon,F.hdg,F.pit+F.egp,F.roll+F.egr)), o=v3(F,visAlt(F.alt)+hOff(F)+.08+(F.yz*F.egw||0)); F.ax=x; F.pos=o;
   sunLight(x);
   const m=F.model; if (!m) return;
   m.modelMatrix=new C.Matrix4(x.f[0],-x.r[0],x.u[0],o.x, x.f[1],-x.r[1],x.u[1],o.y, x.f[2],-x.r[2],x.u[2],o.z, 0,0,0,1);

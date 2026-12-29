@@ -2,15 +2,16 @@
 const FLAT=[];
 /* Havaalanı zemini gerçekteki gibi tesviye edilir. Yükseklik verisi yeni havaalanlarından eski olabilir (İstanbul'da maden çukurları durur),
    bu yüzden yalnız pist değil taksi yolu ve apron da düzlenir. z.k: 40 m aralıklı ızgara; ux çizgilere uzaklık, q pist hizasından fark.
-   core: yalnızca pistin üstü */
-function pistTaban(z,m){                          // en yakın pistlere göre zemin: [yükseklik, piste uzaklık]
-  let t=0,u=0,c=0,cu=0,en=1e9; for (const r of z.rws) { const d=V2.sub(m,r.A), al=V2.dot(d,r.u), cr=Math.abs(V2.cr(r.u,d)), hc=r.w/2+28, x=Math.hypot(Math.max(0,cr-hc),Math.max(0,-al-110,al-r.len-110)), h=lerp(r.hA,r.hB,clamp(al/r.len,-.04,1.04));
+   core: yalnızca pistin üstü. ek (m): kaba arazi karosunda pist düzlüğü bir ızgara aralığı kadar genişler; yoksa üçgenler pistin içinden geçer, uçak piste gömülür */
+function pistTaban(z,m,ek=0){                          // en yakın pistlere göre zemin: [yükseklik, piste uzaklık]
+  let t=0,u=0,c=0,cu=0,en=1e9; for (const r of z.rws) { const d=V2.sub(m,r.A), al=V2.dot(d,r.u), cr=Math.abs(V2.cr(r.u,d)), hc=r.w/2+28, x=Math.hypot(Math.max(0,cr-hc),Math.max(0,-al-110,al-r.len-110)), h=lerp(r.hA,r.hB,clamp(al/r.len,-.04-ek/r.len,1.04+ek/r.len));
     if (x<en) en=x; if (x===0) { const w=1.001-cr/hc; c+=w*h; cu+=w; } else { const w=1/(x*x); t+=w*h; u+=w; } }
   return cu?[c/cu,0]:[t/u,en];
 }
-function flatAt(p,h,core){
-  for (const z of FLAT) { if (p.lat<z.b[0]||p.lat>z.b[1]||Math.abs(wrap(p.lon-z.lo))>z.dl) continue; const m=toM(z.a,p), [b,xr]=pistTaban(z,m); if (core) { if (xr===0) return b; continue; }
+function flatAt(p,h,core,ek=0){
+  for (const z of FLAT) { if (p.lat<z.b[0]||p.lat>z.b[1]||Math.abs(wrap(p.lon-z.lo))>z.dl) continue; const m=toM(z.a,p), [b,xr]=pistTaban(z,m,ek); if (core) { if (xr===0) return b; continue; }
     let x=xr, q=0; const k=z.k; if (k&&xr>0) { const X=(m[0]-k.x)/k.s, Y=(m[1]-k.y)/k.s; if (X>=0&&Y>=0&&X<k.w-1&&Y<k.h-1) { const i=X|0, j=Y|0, u=X-i, v=Y-j, o=j*k.w+i, al=f=>lerp(lerp(f[o],f[o+1],u),lerp(f[o+k.w],f[o+k.w+1],u),v); x=Math.min(x,al(k.ux)); q=al(k.q); } }
+    if (ek) { q*=smooth(ek,ek*2,xr); x=Math.max(0,x-ek); }
     const y=b+q, f=h-y, en=f>0?clamp(f*8,170,450):clamp(-f*5,170,300); if (x<en) h=y+f*smooth(0,en,x); }
   return core?undefined:h;
 }
