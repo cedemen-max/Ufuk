@@ -8,7 +8,7 @@ const BAL={al:0,va:0,B:[],m:null,sh:null,fl:null,fs:null,yer:[],yuk:0,no:0,ses:n
 const balListe=()=>`<article class="zi"><b>Sıcak hava balonu</b><p>Kapadokya’da gün doğumu. Alevi açınca yükselirsin, kapatınca yavaşça alçalırsın. Rüzgâr her yükseklikte başka yöne eser: doğru yüksekliği bul, düz bir tarlaya in.</p><small>Balon, yaklaşık 6 dakika</small><div><button data-bl="0">Pilot uçursun</button><button data-bl="1">Ben uçuracağım</button></div></article>`;
 async function balBasla(elle){
   const a=byCode.get(BAL_YER.hv), H=PLANES.find(p=>p.id==='helikopter'); if (busy||!ready||!a) return; if (F) goHome(); closeSheets(); SES.n1=0; sesAc(); BAL.elle=elle?1:0;
-  const P={...H,id:'balon',name:'Sıcak hava balonu',bal:1,len:26,span:18,ceil:3000}, T={ad:'Sıcak hava balonu',balon2:1}, y={lat:BAL_YER.lat*D2R,lon:BAL_YER.lon*D2R}; TUR.eski={tod:opt.tod,hava:opt.hava}; opt.tod='safak'; opt.hava='0'; NIGHT.t=0; const me=F;
+  const P={...H,id:'balon',name:'Sıcak hava balonu',bal:1,len:innerWidth>innerHeight?34:26,span:18,ceil:3000}, T={ad:'Sıcak hava balonu',balon2:1}, y={lat:BAL_YER.lat*D2R,lon:BAL_YER.lon*D2R}; TUR.eski={tod:opt.tod,hava:opt.hava}; opt.tod='safak'; opt.hava='0'; NIGHT.t=0; const me=F;
   if (ELEV.on) await Promise.race([elevAsync(y).catch(()=>{}),new Promise(k=>setTimeout(k,5000))]); const z=elevAt(y,12)??1070;
   try { await startFlight(a,null,P,'hava',{...y,hdg:0,gs:z,alt:z,v:0,thr:0},T); } catch (e) { console.error(e); } if (F===me||!F) turSil();
 }

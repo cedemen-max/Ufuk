@@ -734,7 +734,7 @@ function results(){ if (field==='gez') return gezSonuc();
 }
 const SETS={sTod:'tod',tod:'tod',sImg:'img',sUnit:'unit',sLab:'lab',sTrf:'trf',sGem:'gem',sYer:'yer',sHava:'hava',sEtki:'etki',sTel:'tel',sAcil:'acil',sYak:'yak',sKaza:'kaza',sSnd:'snd',sInv:'inv',sBina:'bina',sQ:'q',sCtl:'ctl',sCanli:'canli',sReh:'reh',sGok:'gok',sRehG:'rehG'};
 const NOTE={oto:'Yüksekte bulutsuz 2025 uydu mozaiği, yere yaklaşınca en keskin hava fotoğrafı.',s2:'Her yerde bulutsuz, 2025 çekimleri. Yere yakınken bulanıklaşır, çünkü bir piksel 10 metredir.',esri:'Her yükseklikte en ayrıntılı görüntü. Çekim tarihi bölgeye göre değişir, bazı yerlerde bulut kalmış olabilir.',google:'Google Earth\'teki 3B binalar ve ağaçlar. Anahtar gerekir.'};
-function paintSet(){ hvNot(); for (const id in SETS) document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(opt[SETS[id]]))); $('imgNote').textContent=NOTE[opt.img]; $('tok').value=store.get('tok',''); $('imgBox').hidden=$('tokBox').hidden=$('binaBox').hidden=live===false; }
+function paintSet(){ hvNot(); { const q=ekOlc(); $('ekB').textContent=`Ekran: ${q.en} × ${q.boy} / ${q.tam}, kayma ${q.kay}${navigator.standalone?', uygulama':''}`; } for (const id in SETS) document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(opt[SETS[id]]))); $('imgNote').textContent=NOTE[opt.img]; $('tok').value=store.get('tok',''); $('imgBox').hidden=$('tokBox').hidden=$('binaBox').hidden=live===false; }
 
 /* ---------- olaylar ---------- */
 $('bFrom').onclick=()=>openSearch('from'); $('bTo').onclick=()=>openSearch('to');
@@ -815,9 +815,15 @@ $('bEgim').onclick=()=>{ if (EGIM.on) { egimKapat(); toast('Dokunmatik kol açı
 $('stick').addEventListener('pointerdown',()=>{ if (EGIM.on) { EGIM.r0=null; toast('Eğim ortalandı: bu tutuş düz uçuş',2200); } });
 addEventListener('orientationchange',()=>{ if (!EKR.on) EGIM.r0=null; ekKontrol(); }); if (screen.orientation&&screen.orientation.addEventListener) screen.orientation.addEventListener('change',()=>{ if (!EKR.on) EGIM.r0=null; ekKontrol(); });
 addEventListener('resize',()=>{ ekBoy(); ekKontrol(); }); addEventListener('pageshow',()=>ekBoy()); document.addEventListener('visibilitychange',()=>{ if (!document.hidden) setTimeout(ekBoy,400); });
-/* ana ekrandan açılan uygulamada iOS bazen sayfayı ekrandan kısa sanıyor, altta boş şerit kalıyordu: gövde ekranın tam boyuna uzatılır */
-const EKB=document.createElement('i'); EKB.style.cssText='position:absolute;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.body.append(EKB);
-function ekBoy(){ if (EKR.R||!(navigator.standalone||EKB.dene)) return; const H=document.documentElement, b=document.body.style, tam=EKB.offsetHeight, fark=tam-H.clientHeight, ac=fark>20&&fark<140&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''); if (H.classList.contains('tamboy')===ac&&(!ac||b.height===tam+'px')) return; H.classList.toggle('tamboy',ac); b.height=ac?tam+'px':''; H.style.height=ac?tam+'px':''; }
+const EKB={n:0,is:0,dene:0,en:0};
+/* 100vh, sayfanın yüksekliği ve kayması: iOS ikisini farklı sayarsa sayfa kısa kalır ya da aşağı kayar */
+function ekOlc(){ const i=document.createElement('i'); i.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.body.append(i); const tam=EKB.dene||i.offsetHeight; i.remove(); return {tam,boy:document.documentElement.clientHeight,en:document.documentElement.clientWidth,kay:Math.round(scrollY||(window.visualViewport?visualViewport.offsetTop:0))}; }
+/* sayfayı zorla uzatma: tuşlar ekranın dışına taşar (kullanıcının telefonunda oldu). Yalnız iOS'a yeniden ölçtürülür, yön değişimi başına en çok iki kez */
+function ekBoy(){
+  if (EKR.R||EKB.is||!(navigator.standalone||EKB.dene)||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')) return; const q=ekOlc(), fark=q.tam-q.boy; if (Math.abs(q.en-EKB.en)>100) { EKB.en=q.en; EKB.n=0; } if (q.kay) scrollTo(0,0); if (fark<=20||fark>=140||EKB.n>1) return;
+  EKB.n++; EKB.is=1; const m=document.querySelector('meta[name=viewport]'), c=m.content; m.content=c.replace('viewport-fit=cover','viewport-fit=auto'); setTimeout(()=>{ m.content=c; setTimeout(()=>{ EKB.is=0; ekBoy(); },700); },80);
+}
+addEventListener('orientationchange',()=>{ EKB.n=0; setTimeout(ekBoy,500); });
 setTimeout(ekBoy,600);
 
 /* ---------- ekran yönü kilidi: eğimle uçarken cihaz dönse de görüntü dönmez ----------

@@ -43,7 +43,7 @@ with sync_playwright() as p:
             g.wait_for_function("BAL.B.length>=(DOKUNMA?16:24)&&BAL.yer.length>8"); bak(0,.5,0); cek(9000); yur(500); bak(0,2.6,0); cek(4000); yur(900); bak(0,.2,.3,1.6); cek(4000); bak(15,.3,-.25); cek(5000); bak(15,2.5,-.6); cek(2500); E("F.bal.al=1;F.auto=false;BAL.al=1"); bak(15,1,1.25); cek(1500); bak(0,-1,-.35,.6); cek(2500); E("BAL.al=0;F.auto=true"); yur(9000,"F.alt-F.gs<30&&F.bal.inis"); bak(0,.8,.25,1.4); cek(4500); bak(3,0,0); cek(3500)
         else:
             yur(1300); bak(0,.5,0)
-            for w,h in [(393,659),(375,553),(734,343),(667,325),(1280,760)]: g.set_viewport_size({'width':w,'height':h}); cek(2500)
+            for w,h in [(393,659),(375,553),(734,343),(667,325),(867,587),(867,669),(1280,760)]: g.set_viewport_size({'width':w,'height':h}); cek(2500)
         W=Image.new('RGB',(sum(i.width+6 for i in I),620)); x=0
         for i in I: W.paste(i,(x,0)); x+=i.width+6
         W.save(f"bl_{mod}{'_masa' if M else ''}.png"); os.remove(f'gz_bl{os.getpid()}.png')

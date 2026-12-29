@@ -325,7 +325,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
   - Dokunuş koordinatları (`clientX/Y`) ve `getBoundingClientRect` gövdenin eksenine çevrilir.
   - Düzen gövde boyutuna göre `@container ek` ile çalışır.
   - Bilinen sınır: iOS önce kısa bir dönme animasyonu yapar.
-- **Boş şerit (`ekBoy`):** Ana ekrandan açılan uygulamada iOS bazen sayfayı ekrandan 20–140 px kısa sayar, altta boş şerit kalır. O zaman gövde `100vh` boyuna uzatılır (`html.tamboy`). Yalnız `navigator.standalone` iken çalışır; gerçek cihazda doğrulanmadı.
+- **Kısa sayılan sayfa (`ekBoy`, `ekOlc`):** Kullanıcının telefonu (951×669, saat ve pil sağdaki şeritte; o şerit normaldir) ana ekrandan açılınca sayfayı bazen 82 px kısa sayar, altta ya da üstte boş şerit kalır. Gövdeyi `100vh`'ye uzatma: denendi, tuşlar ekranın dışına taştı. Yalnız kayma sıfırlanır ve iOS'a `viewport-fit` değiştirilerek yeniden ölçtürülür (en çok iki kez). Ayarlar > Kaynaklar'ın sonundaki "Ekran: en × boy / 100vh, kayma" satırı teşhis içindir. Yalnız `navigator.standalone` iken çalışır; gerçek cihazda doğrulanmadı.
 - **Ekranı açık tutma (`UYAN`):** Wake Lock API kullanılır; iOS 16.4+ Safari, ana ekran uygulamasında 18.4+.
 
 ### 7.7 Diğer
@@ -648,7 +648,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t135.py akis\|inis [id,id]\|elle [id,id]\|bak` | Zor inişler: liste, kapılar, baştan alma, kart, ayarların geri gelmesi; `inis` otopilotla sekiz iniş (`GERCEK=1` gerçek arazi ve pistlerle, ağ ister), `elle` göstergeyi izleyen oyuncu; `bak` → `zi_bak.png` | akis `sorunsuz 19`, inis `8`, elle `4` |
 | `t136.py akis\|bak [masa]` | Gece gökyüzü: yıldızların yeri, ayın evresi, kutup ışığı, rehber, bulut, gündüz ve uzay geçişi; `bak` → `gk_bak.png` | akis: `sorunsuz 22` |
 | `t137.py` | Otopilottan çıkınca kol ve gaz görünür: her görünümde, okul, uzay, tur ve yolculuktan sonra | `sorunsuz 32` |
-| `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, alttaki boş şerit; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 15`; rota: her havaalanı `tamam` |
+| `t138.py kalkis\|rota [AMS,GSP]` | Eğimli pistte elle kalkış, koşuda kumandayı alma, kısa sayılan sayfa; `rota` gerçek haritalarda taksi rotasının kaplamadan çıkmaması (ağ ister, ikişer havaalanına bölüp aynı anda çalıştır) | kalkis: `sorunsuz 16`; rota: her havaalanı `tamam` |
 | `t139.py akis\|oto [yangin,kurtarma,koli]\|bak <id> [masa]` | Görevler: liste, su alma, bırakma, ıskalama, halat, kart, temizlik; `oto` otopilotla baştan sona (`GERCEK=1` gerçek araziyle, ağ ister, görevleri ayrı ayrı aynı anda çalıştır); `bak` → `go_<id>.png` | akis: `sorunsuz 26`, oto: görev başına `2` |
 | `t140.py` | Dünya turu: başlama, öneriler, etap yazımı, kendi seçtiği yer, yarım etap, iki yön, tamamlama, oyuncu ayrımı; `dt_bak.png` | `sorunsuz 22` |
 | `t141.py akis\|yol [id,id]\|bak` | Yakıt: yükleme, mola, gösterge, uyarı, bitme, süzülme, kayıt; `yol` otopilotla uzun yolda yakıtın yetmesi (uçaklara bölüp aynı anda çalıştır); `bak` → `yk_*.png` | akis: `sorunsuz 24`, yol: 13 uçak |

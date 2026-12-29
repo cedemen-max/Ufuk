@@ -43,7 +43,9 @@ with sync_playwright() as p:
         for i in (sys.argv[2].split(',') if len(sys.argv)>2 else ['dargovde','genisgovde','dev','supersonik','isjeti','turboprop','kargo','savas','egitim','akrobasi','deniz']):
             r=E(KAL,[i,0,0]); T(i,all(x[1] for x in r),r)
         r=E(KAL,['dargovde',0,1]); T('kosuda kumandayi alinca gaz kesilmez',all(x[1] for x in r),r)
-        E("EKB.dene=1;EKB.style.height='582px';ekBoy()"); r=E("['hud','globe'].map(i=>$(i).getBoundingClientRect().height)"); T('bos serit kapanir',r==[582,582],r)
-        E("EKB.style.height='100vh';ekBoy()"); r=E("[$('hud').getBoundingClientRect().height,document.body.style.height]"); T('sonra eski haline doner',r==[500,''],r)
+        # iOS sayfayı kısa sayınca: sayfa ekranın dışına uzatılmaz, en çok iki kez yeniden ölçtürülür
+        E("()=>{const m=document.querySelector('meta[name=viewport]');window.ekM=[];new MutationObserver(()=>ekM.push(m.content)).observe(m,{attributes:true});EKB.n=0;EKB.dene=innerHeight+82;ekBoy()}"); g.wait_for_function("EKB.n===2&&!EKB.is",timeout=60000); g.wait_for_timeout(1500)
+        r=E("[...['hud','globe'].map(i=>$(i).getBoundingClientRect().bottom-innerHeight),$('acts').getBoundingClientRect().bottom<=innerHeight,ekM.length,ekM.at(-1).includes('viewport-fit=cover'),EKB.is]"); T('kisa sayfada tuslar ekranda kalir',r==[0,0,True,4,True,0],r)
+        E("EKB.dene=0;EKB.n=0;ekBoy()"); g.wait_for_timeout(1200); T('duzgun sayfaya dokunulmaz',E("ekM.length===4&&EKB.n===0")); E("paintSet()"); T('ayarlarda olcu',E("/Ekran: \\d+ × \\d+ \\/ \\d+/.test($('ekB').textContent)"),E("$('ekB').textContent"))
     b.close()
 print('hata',hata); print('sorunsuz',iyi)
