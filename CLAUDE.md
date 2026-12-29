@@ -98,7 +98,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -136,6 +136,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
 | `kulgor.js` | Kule görevlisi: iniş ve kalkış iznini oyuncu verir (§7.37) |
 | `gez.js` | İstediğin yere git: adı yazılan ya da haritada dokunulan yerin üstünde başlayan uçuş (§7.38) |
+| `deniz.js`, `dzgeo.js` | Canlı deniz: gerçek gemiler, rotaları, gemiyi izleme; gemi çizimleri (§7.39) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
@@ -174,7 +175,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 **Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
 
 **Görünümler:**
-- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden','Gemi','Kaptan köşkü']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 13 ve 14 yalnız gemi izlerken vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
@@ -562,6 +563,16 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Arama önce `u/rehber.json`, sonra Wikidata (CC0, ticari kullanıma da açık): yazma durunca iki istek, aynı anda tek arama, hata olunca `retry-after` kadar bekleme. Bu sınırları gevşetme. Konum kaydedilmez ve kaynağa yazılmaz. Son beş yer oyuncuya ayrı `ufuk.yerler`'dedir.
 - `F.gez` doluyken ve varış yokken otopilot yeri solunda tutup döner (`gezPilot`), kamera yere bakar (`turYaw`). Molada en yakın uygun havaalanına iniş seçilir (`gezIn`). `F.from` en yakın havaalanıdır, yalnız rüzgâr ve kayıt için kullanılır. Uçak hızı ya da yatışı değişirse `t148.py don` çalıştır.
 
+### 7.39 Canlı deniz (`deniz.js`, `dzgeo.js`)
+- **Kaynak:** Open Waters AIS (`ais.openwaters.io`), tarayıcıdan doğrudan okunur, anahtar yoktur. Yalnız kişisel ve ticari olmayan kullanım ücretsizdir; uygulama ticari olursa ücretli plan ya da başka kaynak gerekir. Atıfları (Open Waters AIS, AISHub, ODbL 1.0; kart, liste ve Kaynaklar) kaldırma, veriyi ara sunucudan yeniden dağıtma.
+- **Sorgu:** çevre 60 sn'de bir (yer çok değişince en az 15, boş denizde 120), yalnız alçakta; izlenen gemi 20 sn'de bir; geçtiği yol dokununca bir kez. IP başına dakikada 20 liste ve 12 yol hakkı vardır, kutu 100 derece kareyi geçemez, 429'da `retry-after` beklenir. Sayfa gizliyken ve duraklatılmışken istek gitmez. Bu sınırları gevşetme.
+- **Kapsama:** yalnız kıyıdaki alıcıların gördüğü gemiler vardır; açık deniz ve Antalya çoğu zaman boştur. Gelecekteki rota yayımlanmaz: sarı çizgi geçtiği yoldur (küçük gemide 3, büyükte 24 saat), varış kaptanın yazdığıdır. Beş harfli liman kodu Wikidata'da aranır (P1937).
+- **Oyunun tekneleri:** yakında üçten çok gerçek gemi yoksa eklenir, adları `CNR` ile başlar, yeşil yazılır; gerçeklerle karıştırma.
+- **Hareket:** gemi son bildirdiği yön ve hızla en çok 300 sn (kısa gemide 150) yürütülür, yolu karaya çıkıyorsa kıyıda durur (`dzUlas`). Çevredekiler tek modeldir (`dzYap`: gövde, köpük, ışık; en çok 70, 170 ya da 380 gemi), hareketi köşe gölgelendiricisi yürütür; 70 sn'de bir ya da yer değişince yeniden kurulur, eskisi yenisi hazır olunca silinir. Su yüzeyi her yerde 0 değildir (Rotterdam limanı −5 m), yüksekliği `dzZem` verir.
+- **Çizim:** `dzCiz` 12 tipi gerçek boy ve enle kodla kurar, CinAir'in kendi tasarımıdır; şirket rengi ve logosu koyma, askerî gemi silahsız sade gemi olarak çizilir.
+- **İzleme:** "Gerçek uçuşlar" ekranının "Gemiler" bölümü ya da gemi kartındaki tuş (`dzBasla`). Helikopter geminin başında döner (`F.gez.gem`, `gezPilot`); gemi ayrı modeldir (`DNZ.T`) ve kameradan önce yürütülmelidir (`dzOnce`), yoksa görüntü titrer. Yarım uçuş kaydına yazılmaz.
+- **Kıyı dalgası:** `yer.js` su gölgelendiricisinde, su maskesinin kıyı şeridinde (`elevGrid`) yürüyen köpüktür.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -624,6 +635,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t146.py akis\|bak [ad]` | Deniz yüzeyi: dalgalar her yerde, çizgi yok; `bak` → `dz_<ad>.png` (altı yükseklik ve güneş yönü) | akis: `sorunsuz 5` |
 | `t147.py akis\|oyna [AYT,IST] [sakin,yogun]\|bak` | Kule görevlisi: komutlar, izinsiz ve dolu pist, yaklaşan uçaklar, gerçek uçaklar, temizlik; `oyna` düzgün izin veren oyuncuyla 40 dakika (`GERCEK=1` gerçek haritalarla, ağ ister; `SN` saniye); `bak` → `kg_bak.png` | akis: `sorunsuz 32`, oyna: havaalanı ve kip başına bir |
 | `t148.py akis\|don [id,id]\|bak` | İstediğin yere git: arama, istek sayısı, harita, dolanma, iniş, kayıt; `don` 13 uçakla yerin çevresinde dönme; `bak` → `gz_bak.png` (`GERCEK=1` gerçek araziyle, ağ ister) | akis: `sorunsuz 32`, don: uçak başına bir ve `hata yok` |
+| `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip` 12 gemi çizimi, `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 40` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

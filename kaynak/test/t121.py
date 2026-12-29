@@ -12,7 +12,7 @@ if os.environ.get('GERCEK'):
     import json; UR=json.loads(al('https://tiles.openfreemap.org/planet'))['tiles'][0]
     harness.sehir=lambda z,x,y:al(UR.replace('{z}',str(z)).replace('{x}',str(x)).replace('{y}',str(y)))
 mod=sys.argv[1] if len(sys.argv)>1 else 'akis'; iyi=0; hata=[]
-OPT="if(!localStorage.getItem('ufuk.opt'))localStorage.setItem('ufuk.opt',JSON.stringify({q:'%s',v2:1,v3:1,snd:'0',trf:'0',yer:'0',tod:'gece',hava:'yagmur'}));"
+OPT="if(!localStorage.getItem('ufuk.opt'))localStorage.setItem('ufuk.opt',JSON.stringify({q:'%s',v2:1,v3:1,snd:'0',trf:'0',gem:'0',yer:'0',tod:'gece',hava:'yagmur'}));"
 def T(ad,t,x=''):
     global iyi; iyi+=bool(t); print(ad,x,'tamam' if t else 'SORUN',flush=True)
 with sync_playwright() as p:

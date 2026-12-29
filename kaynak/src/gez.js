@@ -59,10 +59,10 @@ async function gezUc(){
   if (to) b.hdg=course(b,to); ucusSil(); const alt=Math.max(el,bh)+gezH(P,r)+(to?250:0); return startFlight(a,to,P,'hava',{yeni:1,gez:{ad:n.ad,lat:n.lat,lon:n.lon,el},lat:b.lat,lon:b.lon,hdg:b.hdg,gs:bh,alt,v,thr:.55,total:to?dist(b,to):0});
 }
 /* startFlight içinden */
-function gezKur(dv){ const g=dv&&dv.gez; if (!g||!Number.isFinite(g.lat)||!Number.isFinite(g.lon)) return; F.gez={ad:String(g.ad||'').slice(0,60),lat:g.lat,lon:g.lon,el:+g.el||0,code:'',z:+g.el||0,boy:0,t0:F.t}; if (!F.to) F.auto=true; $('pF').textContent=F.to?'Yer':F.gez.ad.length>18?F.gez.ad.slice(0,17)+'…':F.gez.ad; paintHud(); }
+function gezKur(dv){ const g=dv&&dv.gez; if (!g||!Number.isFinite(g.lat)||!Number.isFinite(g.lon)) return; F.gez={ad:String(g.ad||'').slice(0,60),lat:g.lat,lon:g.lon,el:+g.el||0,code:'',z:+g.el||0,boy:0,t0:F.t}; if (!F.to) F.auto=true; $('pF').textContent=F.to?'Yer':F.gez.ad.length>18?F.gez.ad.slice(0,17)+'…':F.gez.ad; paintHud(); if (g.gem) dzKur(g.gem); }
 /* otopilot: yeri solunda tutarak çevresinde döner */
 function gezPilot(dt,o){
-  const P=F.P, g=F.gez, v=Math.max(F.v,1), lim=Math.min(P.bank,28)*D2R; o.v=P.heli?24:Math.max(P.vr*1.25,Math.min(P.cruise*.75,88)); const r=gezR(P,o.v), d=dist(F,g), h=elevAt(g,9); if (h!==undefined&&Math.abs(h-g.el)>30&&!g.oy) { g.oy=1; g.el=g.z=Math.max(g.el,h); }
+  const P=F.P, g=F.gez, v=Math.max(F.v,1), lim=Math.min(P.bank,28)*D2R; o.v=P.heli?(g.gem&&DNZ.T?clamp(DNZ.T.v*1.9,24,P.cruise):24):Math.max(P.vr*1.25,Math.min(P.cruise*.75,88)); const r=gezR(P,o.v), d=dist(F,g), h=elevAt(g,9); if (h!==undefined&&Math.abs(h-g.el)>30&&!g.oy&&!g.gem) { g.oy=1; g.el=g.z=Math.max(g.el,h); }
   const trk=course(F,g)+Math.PI/2-clamp((d-r)/r*1.5,-.9,1.5), e=wrap(rzBas(trk)-F.hdg); o.roll=clamp((d<r*2.2?-Math.atan(v*v/(G*r))*(P.heli?.6:1):0)+e*1.35,-lim,lim);
   const vs=clamp((Math.max(g.el+gezH(P,r),terrainSafe(P.heli?160:230))-F.alt)*.09,-Math.min(P.climb,6),P.climb); if (P.heli) { o.gam=null; o.vs=vs; } else o.gam=Math.asin(clamp(vs/v,-.35,.3)); return o;
 }

@@ -73,6 +73,19 @@ def ger_rota(u):
         except Exception: return None
     k,d=f.split('-'); L=[(c,r) for c,r in GERCEK['rota'].items() if c.startswith(k) and (d=='all' or c[3]==d)]
     return ('\ufeffCallsign,Code,Number,AirlineCode,AirportCodes\n'+''.join(f'{c},{k},{c[3:]},{k},{r}\n' for c,r in L)).encode() if L and not (k=='BUY' and d=='all') else None
+AIS={'L':None,'istek':[],'kod':200,'ag':False}   # canlı deniz (t149): uydurma gemiler; L dört elemanlı kutudan özellik listesi döndüren işlevdir. ag=True ise gerçek kaynak
+def ais(yol):
+    from urllib.parse import urlparse,parse_qs
+    AIS['istek'].append(yol)
+    if AIS['ag']:
+        import subprocess; r=subprocess.run(['curl','-sfL','--compressed','-m','20','https://ais.openwaters.io'+yol],capture_output=True); return r.stdout or None
+    u=urlparse(yol); q={k:v[0] for k,v in parse_qs(u.query).items()}; L=AIS['L']() if AIS['L'] else []; p=u.path.split('/')[3:]
+    if len(p)>1 and p[-1]=='track': f=[x for x in L if str(x['id'])==p[0]]; c=f[0]['geometry']['coordinates'] if f else [0,0]; return json.dumps({'type':'Feature','geometry':{'type':'LineString','coordinates':[[c[0]-.002*(30-i),c[1]-.0005*(30-i)] for i in range(31)]},'properties':{}}).encode()
+    if len(p)>1: return json.dumps(next((x for x in L if str(x['id'])==p[1]),{'properties':{}})).encode()
+    if 'mmsi' in q: L=[x for x in L if str(x['id'])==q['mmsi']]
+    if 'q' in q: L=[x for x in L if x['properties']['name'].startswith(q['q'])]
+    if 'bbox' in q: b=list(map(float,q['bbox'].split(','))); L=[x for x in L if b[0]<=x['geometry']['coordinates'][1]<=b[2] and b[1]<=x['geometry']['coordinates'][0]<=b[3]]
+    return json.dumps({'type':'FeatureCollection','features':L}).encode()
 VIKI={'kapali':False,'istek':[]}; VORN=json.load(open(TEST+'/rehber_ornek.json')) if os.path.exists(TEST+'/rehber_ornek.json') else {'w':{},'e':{}}   # gerçek yanıtlardan örnek (CC BY-SA 4.0), kalanı uydurma
 def viki(u):
     from urllib.parse import urlparse,parse_qs
@@ -81,6 +94,7 @@ def viki(u):
     if 'wikidata' in u:
         if 'srsearch' in q:
             if 'hata' in q['srsearch']: return None
+            if 'P1937' in q['srsearch']: return d({'query':{'search':[{'title':'Q901'}]}})
             return d({'query':{'search':[{'title':t} for t in (('Q901','Q902','Q903') if 'cebeci' in q['srsearch'].lower() else ())]}})
         if 'claims' in q.get('props',''): return d({'entities':{i:{'id':i,'labels':{'tr':{'value':a}},'descriptions':{'tr':{'value':b}},'claims':{'P625':[{'mainsnak':{'datavalue':{'value':{'latitude':y,'longitude':x,'globe':'http://www.wikidata.org/entity/Q2'}}}}]}} for i,a,b,y,x in (('Q901','Cebeci Stadı','Ankara içinde stadyum',39.93,32.87),('Q902','Cebeci','Kandıra, Kocaeli, Türkiye\'de mahalle',41.19,30.26),('Q903','Cebeci <b>','Kastamonu Merkez, köy',41.19,34.04))}})
         if 'ids' in q: return d({'entities':{i:VORN['w'].get(i,{'id':i,'sitelinks':{l+'wiki':{'title':f'{i} {l}'} for l in('tr','en','nl')}}) for i in q['ids'].split('|')}})
@@ -127,6 +141,10 @@ class S(http.server.BaseHTTPRequestHandler):
             for r,c in((70,(222,208,151,190)),(58,(0,136,191,255)),(38,(255,197,0,255)),(20,(217,27,0,255))): dr.ellipse((330-r*1.5,190-r,330+r*1.5,190+r),fill=c)
             o=io.BytesIO(); q.save(o,'PNG'); body=o.getvalue()
         elif 'api.open-meteo.com' in u: t='application/json'; body=json.dumps({'current':{'temperature_2m':7.4,'rain':1.2,'showers':0,'snowfall':0,'weather_code':63,'cloud_cover':92,'cloud_cover_low':85,'cloud_cover_mid':60,'cloud_cover_high':20,'visibility':6000,'wind_speed_10m':24,'wind_direction_10m':210}}).encode()
+        elif 'ais.openwaters.io' in u:
+            t='application/json'
+            if AIS['kod']!=200: AIS['istek'].append(s.path); s.send_response(AIS['kod']); s.send_header('Access-Control-Allow-Origin','*'); s.send_header('Access-Control-Expose-Headers','Retry-After'); s.send_header('Retry-After','90'); s.send_header('Content-Length','0'); s.end_headers(); return
+            body=ais(s.path)
         elif 'wikidata.org' in u or 'wikipedia.org' in u: body=viki(u); t='application/json'
         elif 'avioadsb.org' in u:
             la,lo=map(float,s.path.split('/')[3:5]); t='application/json'; body=json.dumps({'ac':[{'flight':'TST%d  '%i,'lat':la+.12*math.cos(i*1.05)*(1+i*.35),'lon':lo+.15*math.sin(i*1.05)*(1+i*.35),'alt_baro':3000+i*3500,'gs':420,'track':i*50%360,'baro_rate':(i%3-1)*1200,'seen_pos':1} for i in range(9)]+[{'flight':'YER','lat':la,'lon':lo,'alt_baro':'ground'}]}).encode()
@@ -152,7 +170,7 @@ def _sertifika():   # sahte sunucular için yerel, kendinden imzalı sertifika (
 _s=T(('127.0.0.1',0),S); _c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); _sertifika(); _c.load_cert_chain(TEST+'/cert/c.pem',TEST+'/cert/k.pem'); _s.socket=_c.wrap_socket(_s.socket,server_side=True); PORT=_s.server_address[1]
 threading.Thread(target=_s.serve_forever,daemon=True).start()
 def open_page(p,w=390,h=844,block=False,url='https://site.test/ufuk/',dpr=1,touch=False,init=None,rehber=False):
-    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','ara.test','api.open-meteo.com','www.wikidata.org','tr.wikipedia.org','en.wikipedia.org','nl.wikipedia.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
+    hosts=(['tiles.openfreemap.org'] if os.environ.get('SEHIR') else [])+['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net','demo.test','sc.test','site.test','raw.githubusercontent.com','api.rainviewer.com','tilecache.rainviewer.com','avioadsb.org','ara.test','api.open-meteo.com','ais.openwaters.io','www.wikidata.org','tr.wikipedia.org','en.wikipedia.org','nl.wikipedia.org']+([] if block else ['tiles.maps.eox.at','services.arcgisonline.com','s3.amazonaws.com'])
     rules=','.join(f'MAP {q}:443 127.0.0.1:{PORT}' for q in hosts)+',MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules='+rules,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch,is_mobile=touch).new_page()
