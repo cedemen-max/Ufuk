@@ -61,7 +61,7 @@ const yakSatir=()=>F.yk?[['Kalan yakıt',`${yakSay(F.yk.k)}, %${n0(F.yk.k/F.yk.d
 function yakHud(){ const Y=F.yk, e=$('iYd'); if (e.hidden!==!Y) e.hidden=!Y; if (!Y) return; const s=Y.k/Y.h*3600; $('iY').textContent='%'+n0(Y.k/Y.d*100); $('uY').textContent=Y.bit?'yakıt bitti':yakSaat(s)+' yakıt'; e.classList.toggle('az',!F.ground&&s<(F.P.vr>60?1500:900)); }
 /* ---- ana ekran: yakıt satırı ve ekranı ---- */
 function yakEv(){
-  const b=$('bYakit'), P=sel.plane; if (!ready||P.uzay||opt.yak==='0'||!YAK[P.id]) { b.hidden=true; return; } b.hidden=false; const a=sel.from, c=sel.to&&sel.to!==a?sel.to:null, q=yakDurak(a,c,P), d=a&&c?dist(a,q&&q.a?q.a:c):0, k=yakYukle(P,d);
+  const b=$('bYakit'), P=sel.plane; if (!ready||P.uzay||GEZ.n||opt.yak==='0'||!YAK[P.id]) { b.hidden=true; return; } b.hidden=false; const a=sel.from, c=sel.to&&sel.to!==a?sel.to:null, q=yakDurak(a,c,P), d=a&&c?dist(a,q&&q.a?q.a:c):0, k=yakYukle(P,d);
   b.firstElementChild.textContent=`Yakıt ${yakSay(k)}`; b.lastElementChild.textContent=q&&q.a?`${acilAd(q.a)} durağında yakıt alınır`:q?'Bu yol için sınır yok':d&&yakMenzil(P,k)<d*.97?'Varışa yetmez':`${km(yakMenzil(P,k))} menzil`; b.classList.toggle('az',!q&&d>0&&yakMenzil(P,k)<d*.97);
 }
 function yakCiz(){

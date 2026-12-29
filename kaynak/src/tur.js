@@ -89,9 +89,9 @@ function turPilot(dt,o){
   const alt=Math.max(turNokta(T,R.s+v*5).alt,R.zem+140,F.gs+120), vs=clamp((alt-F.alt)*.12,-Math.max(P.climb*.7,v*.07),P.climb); if (P.heli) { o.gam=null; o.vs=vs; } else o.gam=Math.asin(clamp(vs/v,-.2,.3)); return o;
 }
 /* kamera sıradaki durağa döner; oyuncu kendisi çevirirse karışmaz */
-function turYaw(){ const R=F&&F.tur, d=R&&R.bak; if (!d||view.mode!==0&&view.mode!==1&&view.mode!==5) return 0; const u=dist(F,d); if (u>7000||u<150) return 0; const a=wrap(course(F,d)-view.hdg); return Math.abs(a)>1.9?0:clamp(a*.75,-1.05,1.05)*(1-smooth(4200,7000,u))*smooth(150,500,u); }
+function turYaw(){ const R=F&&F.tur, d=R?R.bak:F&&F.gez&&F.auto&&!F.to?F.gez:null; if (!d||view.mode!==0&&view.mode!==1&&view.mode!==5) return 0; const u=dist(F,d); if (u>7000||u<150) return 0; const a=wrap(course(F,d)-view.hdg); return Math.abs(a)>1.9?0:clamp(a*.75,-1.05,1.05)*(1-smooth(4200,7000,u))*smooth(150,500,u); }
 /* yüksek zirve ve kuleler kadrajın üstünde kalmasın */
-function turPit(){ const R=F&&F.tur, d=R&&R.bak; if (!d||d.z===undefined||view.mode!==0&&view.mode!==1&&view.mode!==5) return 0; const u=dist(F,d); if (u>7000||u<400) return 0; const a=clamp(Math.atan2(d.z+d.boy-F.alt,u),0,.3)*(1-smooth(4200,7000,u)); return view.mode===0?-a:a*.7; }
+function turPit(){ if (F&&F.gez&&F.auto&&!F.to&&view.mode===0) return .16; const R=F&&F.tur, d=R&&R.bak; if (!d||d.z===undefined||view.mode!==0&&view.mode!==1&&view.mode!==5) return 0; const u=dist(F,d); if (u>7000||u<400) return 0; const a=clamp(Math.atan2(d.z+d.boy-F.alt,u),0,.3)*(1-smooth(4200,7000,u)); return view.mode===0?-a:a*.7; }
 function turTick(dt){
   const R=F&&F.tur; if (!R) return; const T=R.T; if (!F.auto) turIlerle(); if (TUR.bal) for (const b of TUR.bal) b.sur(dt);
   if ((R.ht=(R.ht||0)-dt)>0) return; R.ht=.3; let sir=null, enY=null;

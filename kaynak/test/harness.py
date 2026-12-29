@@ -79,6 +79,10 @@ def viki(u):
     if VIKI['kapali']: return None
     q={k:v[0] for k,v in parse_qs(urlparse(u).query).items()}; VIKI['istek'].append((u.split('/')[2],q)); d=lambda x:json.dumps(x).encode()
     if 'wikidata' in u:
+        if 'srsearch' in q:
+            if 'hata' in q['srsearch']: return None
+            return d({'query':{'search':[{'title':t} for t in (('Q901','Q902','Q903') if 'cebeci' in q['srsearch'].lower() else ())]}})
+        if 'claims' in q.get('props',''): return d({'entities':{i:{'id':i,'labels':{'tr':{'value':a}},'descriptions':{'tr':{'value':b}},'claims':{'P625':[{'mainsnak':{'datavalue':{'value':{'latitude':y,'longitude':x,'globe':'http://www.wikidata.org/entity/Q2'}}}}]}} for i,a,b,y,x in (('Q901','Cebeci Stadı','Ankara içinde stadyum',39.93,32.87),('Q902','Cebeci','Kandıra, Kocaeli, Türkiye\'de mahalle',41.19,30.26),('Q903','Cebeci <b>','Kastamonu Merkez, köy',41.19,34.04))}})
         if 'ids' in q: return d({'entities':{i:VORN['w'].get(i,{'id':i,'sitelinks':{l+'wiki':{'title':f'{i} {l}'} for l in('tr','en','nl')}}) for i in q['ids'].split('|')}})
         return d({'entities':{'Q%d'%(9e8+n):{'id':'Q%d'%(9e8+n),'sitelinks':{l+'wiki':{'title':t} for l in('tr','en','nl')}} for n,t in enumerate(q['titles'].split('|'))}})
     l=u.split('/')[2][:2]; return d({'query':{'redirects':VORN['e'].get(l,{}).get('redirects',[]),'pages':[{'title':t,'extract':VORN['e'].get(l,{}).get('p',{}).get(t) or f'{t} (test) is bir deneme yeridir. İkinci cümle burada durur.'} for t in q['titles'].split('|')]}})
