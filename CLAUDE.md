@@ -100,7 +100,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + unlu.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + balon.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + unlu.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -148,6 +148,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `gorev.js` | Görevler: yangın söndürme, dağ kurtarma, yardım kolisi (§7.31) |
 | `gemi.js` | Uçak gemisi: mancınıkla kalkış, halata iniş (§7.35) |
 | `akrobasi.js` | Akrobasi gösterisi: dersler, renkli duman, yerden izleme (§7.36) |
+| `balon.js` | Sıcak hava balonu: alev, yükseklikle değişen rüzgâr, tarlaya iniş (§7.41) |
 | `acil.js` | Acil durumlar: arıza, kuş çarpması, hasta yolcu, kapanan havaalanı (§7.17) |
 | `okul.js`, `okders.js` | Uçuş okulu: gerçekçi eğitim uçağı ve çalışan kokpiti; dersler, öğretmen, yer dersleri (§7.18) |
 | `defter.js` | Oyuncular (şifresiz ad) ve uçuş defteri (§7.19) |
@@ -178,7 +179,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 **Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
 
 **Görünümler:**
-- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden','Gemi','Kaptan köşkü']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 13 ve 14 yalnız gemi izlerken vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden','Gemi','Kaptan köşkü','Sepet']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 13 ve 14 yalnız gemi izlerken, 15 yalnız balonda vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
@@ -548,7 +549,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - "Görevler" sekmesindedir (`gemListe`): gündüz ve gece. Uçak `savas`, yer Antalya Körfezi (`GM_YER`). Gemi, vinçler ve görevliler koddur, CinAir'in kendi tasarımıdır. Silah ve savaş ekleme (çocuklar da oynuyor).
 - `F.gemi` geminin yeri, yönü ve sallanmasıdır; `gemSur` ilerletir, uçak güvertedeyken `gemYer` `step()`in yerine geçer (`ev`: bekle, firlat, tir, ruz, son, halat, kos, dur). `gemXZ` gemiye göre yer verir; güverte ve halat ölçüleri `GM_*` sabitleridir.
 - Son yaklaşmada `gemYardim` kolu bırakan oyuncuyu süzülüşte tutar. Alçak, yandan ya da halatı kaçıran geliş pas geçer; gemiye çarpma yoktur, denize değince baştan başlatan kart çıkar.
-- `gosVar()` gemi ve akrobasi için ortaktır: acil, rehber, hayalet, defter, yakıt, kaza ve yarım uçuş kaydı bunlarda yoktur.
+- `gosVar()` gemi, akrobasi ve balon için ortaktır: acil, rehber, hayalet, defter, yakıt, kaza ve yarım uçuş kaydı bunlarda yoktur.
 
 ### 7.36 Akrobasi gösterisi (`akrobasi.js`)
 - "Görevler" sekmesindedir (`akrListe`): dersler, gösteriyi izleme, serbest uçuş. Uçak `akrobasi`, yer Selçuk Efes (`AKR_YER`, LTFB).
@@ -587,6 +588,14 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Yükleme:** 14 km (piramitler 20) yaklaşınca `u/y_<id>.bin` iner; yakın ve uzak hal birlikte gelir, bellekte biri durur. Uzaklaşınca, "Binalar" kapanınca, uzayda ve ana ekranda silinir.
 - **Modeller:** `araclar/yapi/yapi.py` (bpy, CinAir'in kendi çizimi, GPL değil; `gemi.py`'nin yardımcılarını kullanır). Üret: `cd kaynak && .bvenv/bin/python araclar/yapi/yapi.py [id,id]`, sonra `yapi.py paket [id,id]`; dörde bölüp aynı anda ≈1–2 dk. `iz.json` ayak izleri OpenStreetMap'tendir (ODbL). Doku yoktur: malzeme ve renk numarası köşededir, `UN_FS` çizer; numaralar iki dosyada aynı olmalı.
 - Big Ben'in saati Londra'nın gerçek saatini gösterir (`unSaat`). Yeni yakın zaman binalarında (Burj Khalifa gibi) ticari kullanımda görüntü izni gerekebilir.
+
+### 7.41 Sıcak hava balonu (`balon.js`)
+- "Görevler" sekmesindedir (`balListe`): pilot uçursun ya da ben uçuracağım. Yer Kapadokya (`BAL_YER`), saat gün doğumundan hemen sonra (`opt.tod` `'safak'`, ayarlarda yoktur, `TUR.eski` ile geri gelir).
+- `F.bal` doluyken `step()` yalnız `balStep`'i çağırır. `P` helikopterden türetilir ama `F.model` hiç gösterilmez; balon `BAL.m`'dir. `R.w` balonun sıcaklık fazlasıdır: alev artırır, zamanla ve "Hava boşalt" ile azalır, dikey hız onu geriden izler.
+- Yatay hareket yalnız rüzgârdır: `BAL_RUZ` her yüksekliğin estiği yönü verir, alçakta da yön değişmelidir, yoksa tarlaya dönmek 20 dakika sürer. `balPlan` hem pilotun hem üstteki ipucunun aklıdır; önce manzara için yükselir (`R.gy`), sonra `BAL_TAR` tarlalarından birine, uzakta kaldıysa düz bir yere iner. Rüzgârı, tarlaları ya da fiziği değiştirirsen `GERCEK=1 t151.py ucus 0`, `1`, `2`, `3` çalıştır (aynı anda).
+- Soldaki merdiven (`balMerdiven`) her yükseklikteki rüzgârı bakılan yöne göre gösterir; küçük haritadaki yeşil nokta şimdi alçalırsa ineceği yerdir.
+- Kaza yoktur: sert değen balon seker, fazla eğimli yerde (`balIndi`) uçuş bitmez. Puan ekleme.
+- Balonlar koddur (`balGeo`), doku yoktur; 63 numara metal, 60 kumaş gibi malzeme numaraları `BAL_FS`'tedir. Öteki balonlar (8, 16 ya da 24) aynı rüzgârla sürüklenir, oyuncuya sokulan yana kayar.
 
 ## 8. Testler
 
@@ -652,6 +661,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t148.py akis\|don [id,id]\|bak` | İstediğin yere git: arama, istek sayısı, harita, dolanma, iniş, kayıt; `don` 13 uçakla yerin çevresinde dönme; `bak` → `gz_bak.png` (`GERCEK=1` gerçek araziyle, ağ ister) | akis: `sorunsuz 32`, don: uçak başına bir ve `hata yok` |
 | `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip [i=0,1,2,3] [yw=açı] [gece]` 16 gemi çizimi (dörde bölüp aynı anda çalıştır), `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 42` |
 | `t150.py akis\|bak <id,id> [gece] [uz=2.4] [yon=30,-130]` | Ünlü yapılar: hazır liste, yaklaşınca yükleme, yakın ve uzak hal, düz zemin, gece ışığı, ayar, dosya gelmezse, Big Ben'in saati, temizlik; `bak` → `un_<id>.png` (`GERCEK=1` gerçek arazi ve şehirle, ağ ister) | akis: `sorunsuz 31` |
+| `t151.py akis\|ucus [0,1,2,3]\|bak [masa]\|ekran` | Sıcak hava balonu: düğmeler, alev, rüzgâr, öteki balonlar, sert iniş, kart, temizlik; `ucus` pilotun baştan sona uçuşu (`GERCEK=1` gerçek araziyle, ağ ister); `bak` → `bl_bak.png`, `ekran` → `bl_ekran.png` | akis: `sorunsuz 30`, ucus: uçuş başına bir |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

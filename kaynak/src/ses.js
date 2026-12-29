@@ -1,6 +1,6 @@
 /* ---------- sesler: hepsi anında sentezlenir, ses dosyası yok ---------- */
 const SES={ac:null,n:null,n1:0,t:0,bip:0,ses:null,konus:0,iz:null};
-function sesTipi(P){ return P.heli?'heli':P.id==='planor'?'elektrik':P.id==='turboprop'||P.id==='deniz'?'turbo':P.nose?'piston':P.fighter?'savas':'jet'; }
+function sesTipi(P){ return P.bal?'elektrik':P.heli?'heli':P.id==='planor'?'elektrik':P.id==='turboprop'||P.id==='deniz'?'turbo':P.nose?'piston':P.fighter?'savas':'jet'; }
 function sesAc(){   // dokunma anında çağrılır: iOS sesi ancak böyle açar
   if (opt.snd!=='1') return;
   try { if (!SES.ac) sesKur(); if (SES.ac.state!=='running') SES.ac.resume().catch(()=>{}); } catch (e) { console.warn('ses',e); SES.ac=null; SES.n=null; }

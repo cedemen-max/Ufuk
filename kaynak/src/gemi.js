@@ -3,7 +3,7 @@
    Gemi ekseni: x sol, y yukarı, z burun (metre, su hattının ortasından). İniş şeridi geminin yönünden GM_A kadar sola bakar; şerit ekseni: s kıçtan ileri, cr sağa. */
 const GEMILER=[{gemi:1,id:'gemi',ad:'Uçak gemisi',tod:'gun',alt:'Savaş jetiyle mancınıktan fırla, bir tur at, sallanan kısa güvertede halata takılarak dur.'},{gemi:1,id:'gemigece',ad:'Uçak gemisi, gece',tod:'gece',alt:'Aynı uçuş karanlıkta. Denizde yalnız güvertenin ışıkları görünür.'}];
 const GM_YER={lat:36.50,lon:30.80,hdg:292}, GM_V=8, GM_H=19.5, GM_A=8.5*Math.PI/180, GM_S0=[4,-142], GM_TEL=[44,57,70,83], GM_BOY=204, GM_EG=.061, GM_MAN=[-10,42,140], GM_DIS=[[-18,146],[-33,118],[-34,-126],[-27,-145],[24,-145],[31,-122],[48,-36],[49,64],[30,94],[21,146]];   // MAN: mancınığın x'i, başı ve sonu
-const GEM={elle:0,yuk:0,m:null,isk:null,kop:null,tel:null,kapi:null,M:null}, gemVar=()=>!!(F&&F.gemi), gosVar=()=>!!(F&&(F.gemi||F.akr));   // gosVar: gemi ya da akrobasi
+const GEM={elle:0,yuk:0,m:null,isk:null,kop:null,tel:null,kapi:null,M:null}, gemVar=()=>!!(F&&F.gemi), gosVar=()=>!!(F&&(F.gemi||F.akr||F.bal));   // gosVar: gemi, akrobasi ya da balon
 const gemListe=()=>GEMILER.map(T=>`<article class="zi"><b>${esc(T.ad)}</b><p>${esc(T.alt)}</p><small>Savaş jeti</small><div><button data-gm="${T.id}" data-e="0">Otopilot göstersin</button><button data-gm="${T.id}" data-e="1">Ben uçacağım</button></div></article>`).join('');
 async function gemBasla(id,elle){
   const T=GEMILER.find(t=>t.id===id), a=T&&byCode.get('LTAI'), P=PLANES.find(p=>p.id==='savas'); if (busy||!ready||!a) return; if (F) goHome();

@@ -104,6 +104,7 @@ function nightTick(dt,p,agl){
   if ((NIGHT.t-=dt)>0) return; NIGHT.t=.5; const m=opt.tod, eq=Date.UTC(2027,2,20); let ms, d;
   if (m==='simdi') { if (F&&(F.ms0===undefined||gzAcik())) F.ms0=Date.now()-F.t*1e3; ms=F?F.ms0+F.t*1e3:Date.now(); const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=1-smooth(-8*D2R,5*D2R,s.al); }
   else if (m==='aksam') { ms=eq+(18-1.8/Math.max(.35,Math.cos(p.lat))/15-p.lon*R2D/15)*36e5; const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=.42; }
+  else if (m==='safak') { ms=eq+(6+.52/Math.max(.35,Math.cos(p.lat))-p.lon*R2D/15)*36e5; const s=sunAt(p,ms); NIGHT.alt=s.al; NIGHT.az=s.az; d=.3; }   // gün doğumundan hemen sonra (balon)
   else if (m==='gece') { ms=eq+(24.2-p.lon*R2D/15)*36e5; NIGHT.alt=-.8; NIGHT.az=0; d=1; } else { d=0; NIGHT.alt=1; NIGHT.az=3.6; }
   { let en=20; if (F&&agl<8000) try { en=scene.globe._surface._tilesToRender.reduce((a,t)=>Math.max(a,t.level),0); } catch {} NIGHT.ac+=((en<11?.1:1)-NIGHT.ac)*.6; }   // ayrıntı gelene kadar kaba ışık lekesi gösterme
   NIGHT.d=d; const gl=scene.globe; if (d>.02) { W.clock.currentTime=C.JulianDate.fromDate(new Date(ms)); scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.SUNLIGHT; } else scene.atmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.NONE;
@@ -122,7 +123,7 @@ function sunLight(x){ const d=NIGHT.d, al=Math.max(NIGHT.alt,.12), v=d<.05?x.mix
 /* seyrüsefer, çakar ve iniş ışıkları */
 let nav=null; function navLights(x){
   if (!nav) { nav=scene.primitives.add(new C.PointPrimitiveCollection()); const s=new C.NearFarScalar(12,1.5,4000,.55); for (const [c,p] of [['kirmizi',7],['yesil',7],['ak',6],['kirmizi',9],['ak',12],['ak',12],['ak',11],['ak',11]]) nav.add({color:lc(c),pixelSize:p,scaleByDistance:s,outlineColor:lc(c).withAlpha(.25),outlineWidth:5}); }
-  const on=NIGHT.d>.2&&view.mode!==1&&view.mode!==3, b=F.b, T=b.tip, t=performance.now()/1000, fl=t%1.3<.06||(t%1.3>.14&&t%1.3<.2), bc=t%1<.12, gr=(F.ground&&F.phase!=='stand')||F.alt-F.gs<700; nav.show=on; if (!on) return;
+  const on=NIGHT.d>.2&&!F.bal&&view.mode!==1&&view.mode!==3, b=F.b, T=b.tip, t=performance.now()/1000, fl=t%1.3<.06||(t%1.3>.14&&t%1.3<.2), bc=t%1<.12, gr=(F.ground&&F.phase!=='stand')||F.alt-F.gs<700; nav.show=on; if (!on) return;
   const o=[F.pos.x,F.pos.y,F.pos.z], P=(q)=>c3(x.mix(x.mix(o,1,x.r,-q[0],x.u,q[1]),1,x.f,q[2])); const L=[[T[0],T[1],T[2]],[-T[0],T[1],T[2]],b.tail,b.top_,[T[0]*1.01,T[1],T[2]-.3],[-T[0]*1.01,T[1],T[2]-.3],[b.root[0],b.root[1],b.root[2]],[-b.root[0],b.root[1],b.root[2]]], S=F.ok?okIsik(bc,fl):[1,1,1,bc,fl,fl,gr,gr], ic=kbAcik();   // kabindeyken gövdedeki lambalar içeride parlamasın
   L.forEach((q,i)=>{ const n=nav.get(i); n.show=!!S[i]&&!(ic&&Math.abs(q[0])<(kbM()?.icz?1.5:3)); if (n.show) n.position=P(q); });
 }

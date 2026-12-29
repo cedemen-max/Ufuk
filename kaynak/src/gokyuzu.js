@@ -20,7 +20,7 @@ function gokCisim(ms){
 function gokDon(ms){ const T=(ms/864e5-10957.5)/36525, S=D2R/3600, z=(2306.2181*T+.30188*T*T)*S, Z=(2306.2181*T+1.09468*T*T)*S, t=(2004.3109*T-.42665*T*T)*S, g=gmst(ms), f=v=>{ v=gokZ(v,z); v=[Math.cos(t)*v[0]-Math.sin(t)*v[2],v[1],Math.sin(t)*v[0]+Math.cos(t)*v[2]]; return gokZ(v,Z-g); }; return [...f([1,0,0]),...f([0,1,0]),...f([0,0,1])]; }
 const gokUy=(m,v)=>[0,1,2].map(i=>m[i]*v[0]+m[i+3]*v[1]+m[i+6]*v[2]);
 /* gökyüzünün saati: "Şu an" gerçek an; akşam ve gecede bugünün o yerdeki akşamı ve gece yarısı */
-function gokMs(p){ const m=opt.tod; if (m==='simdi') return F?(F.ms0===undefined?Date.now():F.ms0+F.t*1e3):Date.now(); const g=Math.floor(Date.now()/864e5)*864e5; return g+((m==='aksam'?18:24.2)-p.lon*R2D/15)*36e5; }
+function gokMs(p){ const m=opt.tod; if (m==='simdi') return F?(F.ms0===undefined?Date.now():F.ms0+F.t*1e3):Date.now(); const g=Math.floor(Date.now()/864e5)*864e5; return g+((m==='aksam'?18:m==='safak'?6.5:24.2)-p.lon*R2D/15)*36e5; }
 
 const GOK_VS=`
 in vec3 a_d; in vec4 a_k; in vec3 a_c;
