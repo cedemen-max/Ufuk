@@ -27,3 +27,5 @@ Bu klasördeki `.glb` dosyaları aşağıdaki özgür modellerden türetildi ve 
 `i_*.glb` (yolcu kabinleri) CinAir'in kendi çizimidir; `kaynak/araclar/kabin/` ile üretilir, dışarıdan model ya da doku içermez ve GPL kapsamında değildir.
 
 `t_*.glb` (hava trafiğindeki uçaklar) aynı adlı `<id>.glb` modellerinin `kaynak/araclar/ucak/trafik.mjs` ile sadeleştirilmiş halidir; aynı kaynaklara ve GPLv2'ye tabidir.
+
+`gemiler.bin` ve `g_*.bin` (gemiler) CinAir'in kendi çizimidir; `kaynak/araclar/gemi/gemi.py` üretir, dışarıdan model ya da doku içermez ve GPL kapsamında değildir.

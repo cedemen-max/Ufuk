@@ -39,7 +39,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
 ├─ wrangler.jsonc          ← ara sunucunun Cloudflare ayarı (kökte kalmalı, §7.23)
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), gemiler (gemiler.bin, g_<id>.bin), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -53,6 +53,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ modeller/            ← ucak_meta.json (uçak ölçüleri/kamera), kokpit/k_<id>.json (kokpit meta), kabin/i_<id>.json (kabin meta)
    ├─ araclar/kabin/       ← Blender yolcu kabini üreticisi (kabin.py, kabin_paket.py, bak.py)
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
+   ├─ araclar/gemi/        ← Blender gemi modeli üreticisi (gemi.py, §7.39)
    ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
    ├─ araclar/gokyuzu/     ← yıldız verisi üreticisi (yaz.py → veri/gok.json)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
@@ -136,7 +137,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kule.js` | Kuleden canlı izleme: bir havaalanında o an inen, kalkan ve taksi yapan gerçek uçaklar (§7.25) |
 | `kulgor.js` | Kule görevlisi: iniş ve kalkış iznini oyuncu verir (§7.37) |
 | `gez.js` | İstediğin yere git: adı yazılan ya da haritada dokunulan yerin üstünde başlayan uçuş (§7.38) |
-| `deniz.js`, `dzgeo.js` | Canlı deniz: gerçek gemiler, rotaları, gemiyi izleme; gemi çizimleri (§7.39) |
+| `deniz.js`, `dzgeo.js` | Canlı deniz: gerçek gemiler, rotaları, gemiyi izleme; gemi modelleri ve boyası (§7.39) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
 | `yolcu.js` | Yolcu olarak uçma: koltuk seçimi, uçağa binme, kemer ışığı, ikram (§7.27) |
@@ -569,7 +570,9 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Kapsama:** yalnız kıyıdaki alıcıların gördüğü gemiler vardır; açık deniz ve Antalya çoğu zaman boştur. Gelecekteki rota yayımlanmaz: sarı çizgi geçtiği yoldur (küçük gemide 3, büyükte 24 saat), varış kaptanın yazdığıdır. Beş harfli liman kodu Wikidata'da aranır (P1937).
 - **Oyunun tekneleri:** yakında üçten çok gerçek gemi yoksa eklenir, adları `CNR` ile başlar, yeşil yazılır; gerçeklerle karıştırma.
 - **Hareket:** gemi son bildirdiği yön ve hızla en çok 300 sn (kısa gemide 150) yürütülür, yolu karaya çıkıyorsa kıyıda durur (`dzUlas`). Çevredekiler tek modeldir (`dzYap`: gövde, köpük, ışık; en çok 70, 170 ya da 380 gemi), hareketi köşe gölgelendiricisi yürütür; 70 sn'de bir ya da yer değişince yeniden kurulur, eskisi yenisi hazır olunca silinir. Su yüzeyi her yerde 0 değildir (Rotterdam limanı −5 m), yüksekliği `dzZem` verir.
-- **Çizim:** `dzCiz` 12 tipi gerçek boy ve enle kodla kurar, CinAir'in kendi tasarımıdır; şirket rengi ve logosu koyma, askerî gemi silahsız sade gemi olarak çizilir.
+- **Modeller:** `araclar/gemi/gemi.py` (bpy, CinAir'in kendi çizimi, GPL değil) 16 gemiyi üç ayrıntıda kurar ve gölgeyi köşelere pişirir. Üret: `cd araclar/gemi && ../../.bvenv/bin/python gemi.py [id,id]`, sonra `python gemi.py paket` (toplam ≈15 sn). Çıktı: `u/gemiler.bin` (çevredekiler, 340 KB) ve yalnız izlenen gemi için inen `u/g_<id>.bin`. Sıkıştırılmıştır, `DecompressionStream` ile açılır. Doku yoktur: malzemenin numarası köşededir, boyasını `DZ_FS` çizer; numaralar `gemi.py` ile `DZ_FS`'te aynı olmalı. `dzCiz` modeli geminin gerçek boy ve enine uydurur. Şirket rengi ve logosu koyma, askerî gemi silahsız sade gemi olarak çizilir.
+- **Rota:** sarı çizgi kendiliğinden çıkmaz (kullanıcı istedi). Gemiye dokununca çıkar, yeniden dokununca kapanır; `dzSefer` yalnız son seferi bırakır, yoksa gidip gelen vapurda üst üste çizgiler olur.
+- **Tuzak:** genel `F` uçuş nesnesidir; bir işlevde bildirmeden `F=` yazarsan uçuş bozulur.
 - **İzleme:** "Gerçek uçuşlar" ekranının "Gemiler" bölümü ya da gemi kartındaki tuş (`dzBasla`). Helikopter geminin başında döner (`F.gez.gem`, `gezPilot`); gemi ayrı modeldir (`DNZ.T`) ve kameradan önce yürütülmelidir (`dzOnce`), yoksa görüntü titrer. Yarım uçuş kaydına yazılmaz.
 - **Kıyı dalgası:** `yer.js` su gölgelendiricisinde, su maskesinin kıyı şeridinde (`elevGrid`) yürüyen köpüktür.
 
@@ -635,7 +638,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t146.py akis\|bak [ad]` | Deniz yüzeyi: dalgalar her yerde, çizgi yok; `bak` → `dz_<ad>.png` (altı yükseklik ve güneş yönü) | akis: `sorunsuz 5` |
 | `t147.py akis\|oyna [AYT,IST] [sakin,yogun]\|bak` | Kule görevlisi: komutlar, izinsiz ve dolu pist, yaklaşan uçaklar, gerçek uçaklar, temizlik; `oyna` düzgün izin veren oyuncuyla 40 dakika (`GERCEK=1` gerçek haritalarla, ağ ister; `SN` saniye); `bak` → `kg_bak.png` | akis: `sorunsuz 32`, oyna: havaalanı ve kip başına bir |
 | `t148.py akis\|don [id,id]\|bak` | İstediğin yere git: arama, istek sayısı, harita, dolanma, iniş, kayıt; `don` 13 uçakla yerin çevresinde dönme; `bak` → `gz_bak.png` (`GERCEK=1` gerçek araziyle, ağ ister) | akis: `sorunsuz 32`, don: uçak başına bir ve `hata yok` |
-| `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip` 12 gemi çizimi, `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 40` |
+| `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip [i=0,1,2,3] [yw=açı] [gece]` 16 gemi çizimi (dörde bölüp aynı anda çalıştır), `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 42` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.
