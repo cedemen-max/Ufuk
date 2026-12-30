@@ -90,4 +90,11 @@ with sync_playwright() as p:
     # uçarken
     E("RAY.t=-1e9;RAY.dn=0;0"); E("""()=>{ const q=[RG.D.get(%d),RG.D.get(%d)], la=rgLat(q[0].y), lo=rgLon(q[0].x); startFlight(byCode.get('AMS'),null,PLANES.find(p=>p.id==='helikopter'),'hava',{yeni:1,gez:{ad:'Deneme',lat:la,lon:lo,el:0},lat:la,lon:lo,hdg:5.8,gs:0,alt:400,v:30,thr:.5}); }"""%(ID['t'][0],ID['t'][1])); BEK("F&&!F.uzay&&RAY.uL&&RAY.uL.length&&TG.L.length>0",60000); T_('ucarken yerde gorunur',E("RAY.uL.some(q=>q.id==='m2002')"),E("RAY.uL.map(q=>q.id)"))
     E("opt.ray='0'"); g.wait_for_timeout(700); T_('ayar kapatir',E("!TG.prim")); E("opt.ray='1';F.lat=41*D2R;F.lon=29*D2R"); n=len(RAYV['istek']); E("RAY.t=-1e9;0"); g.wait_for_timeout(900); T_('hollanda disinda sorulmaz',len(RAYV['istek'])==n and E("!TG.prim"))
+    # her giriş yolu, oyuncunun bastığı düğmelerle; ses, gerçek saat ve hava açıkken
+    E("goHome();opt.snd='1';opt.gerS='1';opt.gerH='1';opt.trf='2';opt.tel='tr'")
+    for ad,dg,kos in (('harita','[data-rh]','view.mode===20&&TG.H&&TG.H.gor&&RAY.lab.length>0'),('peron','[data-rs]','view.mode===19&&TG.S&&F.ray.is&&F.ray.is.p'),('kalkan tren','[data-rt]','view.mode===16&&TG.S')):
+        E("openSheet('gercekS');kulSekme('ray');rayListe('Utrecht Centraal')"); g.wait_for_selector('#gercekL '+dg,timeout=30000); g.wait_for_timeout(600); g.click('#gercekL '+dg); ok=True
+        try: BEK("F&&F.ray&&F.ray.ht===0&&"+kos,30000); g.wait_for_timeout(500); g.click('#bSkip'); BEK("raySecili()||view.mode===19",15000); g.wait_for_timeout(700); ok=E("F.ray.ht===0&&/tren,/.test($('near').textContent)&&C.Cartographic.fromCartesian(scene.camera.positionWC).latitude>.86")
+        except Exception as e: ok=False
+        T_('dugmeyle giris: '+ad,ok,E("[view.mode,F&&F.ray&&F.ray.ht,$('near').textContent]")); E("goHome()")
     hata[:]=[h for h in hata if '404' not in h]; T_('hata yok',not hata,hata[:5]); print('sorunsuz',sum(SON) if all(SON) else 'DEGIL %d/%d'%(sum(SON),len(SON))); b.close()

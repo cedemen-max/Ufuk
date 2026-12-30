@@ -609,6 +609,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Çevre:** `rayKur` 520–900 m yarıçapı tek ağa çizer (yaklaşık 260 m'de bir yenilenir): balast, ray, direk, peron, saçak, kemer (`rayKubbe`), bekleyenler. Tünel yerle aynı düzlemdedir, yalnız içindeyken çizilir; o sırada binalar ve yeryüzündeki setler gizlenir (`RAY.alt`, `TG.S.alt`). Yeraltı istasyonunun salonu `rayHol`'dur.
 - **Modeller:** `araclar/tren/tren.py` (bpy, CinAir'in kendi çizimi, GPL değil). Üret: `cd kaynak && .bvenv/bin/python araclar/tren/tren.py [id,id]`, sonra `tren.py paket`. `s[0]` yakın, `s[1]` uzak haldir; karıştırılırsa yakında kaba model görünür. Doku yoktur: malzeme numaralarını `TG_FS` çizer, iki dosyada aynı olmalı. İşletici rengi ve logosu koyma; metro ve tramvayda hat rengi yalnız şerittir.
 - **Uçarken:** Hollanda üstünde 2600 m'nin altında aynı trenler yerde görünür (`rayUcus`, ayar `opt.ray`), dokununca nereye gittiğini söyler.
+- **Hata koruması:** `rayKare` hatayı yakalar (yakalanmazsa Cesium çizimi tümden durur, ekran donar). Yeni giriş yolu eklersen `t152.py`'deki düğmeyle giriş denemesine de ekle; doğrudan işlev çağıran test, haritanın donmasını kaçırmıştı.
 - Claude sayfasında yoktur. Yeni ülke eklemek için ray ağı, durak listesi ve ara sunucuda saat kaynağı gerekir.
 
 ## 8. Testler
@@ -676,7 +677,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip [i=0,1,2,3] [yw=açı] [gece]` 16 gemi çizimi (dörde bölüp aynı anda çalıştır), `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 42` |
 | `t150.py akis\|bak <id,id> [gece] [uz=2.4] [yon=30,-130]` | Ünlü yapılar: hazır liste, yaklaşınca yükleme, yakın ve uzak hal, düz zemin, gece ışığı, ayar, dosya gelmezse, Big Ben'in saati, temizlik; `bak` → `un_<id>.png` (`GERCEK=1` gerçek arazi ve şehirle, ağ ister) | akis: `sorunsuz 31` |
 | `t151.py akis\|ucus [0,1,2,3]\|bak [masa]\|ekran` | Sıcak hava balonu: düğmeler, alev, rüzgâr, öteki balonlar, sert iniş, kart, temizlik; `ucus` pilotun baştan sona uçuşu (`GERCEK=1` gerçek araziyle, ağ ister); `bak` → `bl_bak.png`, `ekran` → `bl_ekran.png` | akis: `sorunsuz 30`, ucus: uçuş başına bir |
-| `t152.py akis\|bak [süzgeç] [ist=Utrecht Centraal] [g=16,17] [gece] [masa]` | Canlı trenler: liste, arama, saate uyan hareket, rayda kalma, içine binme, istasyon, yeraltı, harita, saat gelmemesi, uçarken görünme, temizlik; `bak` → `ry_<ad>.png` (gerçek saatler, arazi ve şehir, ağ ister) | akis: `sorunsuz 31` |
+| `t152.py akis\|bak [süzgeç] [ist=Utrecht Centraal] [g=16,17] [gece] [masa]` | Canlı trenler: liste, arama, saate uyan hareket, rayda kalma, içine binme, istasyon, yeraltı, harita, saat gelmemesi, uçarken görünme, temizlik; `bak` → `ry_<ad>.png` (gerçek saatler, arazi ve şehir, ağ ister) | akis: `sorunsuz 34` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

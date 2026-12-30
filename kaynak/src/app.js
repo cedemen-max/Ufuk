@@ -513,7 +513,7 @@ function tick(){
   const now=performance.now(), ham=Math.min(.1,(now-last)/1000||.016); last=now; KAL.ak+=(ham-KAL.ak)*(Math.abs(ham-KAL.ak)>.012?.6:.2); const dt=KAL.ak;   // ölçüm titremesini yumuşat
   if (!F) { homeTick(dt); nightTick(dt,{lat:home.lat,lon:home.lon},2e4); binaTick(dt); if (nav) nav.show=false; return; }
   if (!F.paused) kaliteTick(ham); durTus();
-  if (F.uzay) { (F.ray?rayTick:F.kule?kulTick:uzTick)(dt); return; }
+  if (F.uzay) { (F.ray?rayKare:F.kule?kulTick:uzTick)(dt); return; }
   rzTick(dt);
   if (!F.paused&&!F.over) {
     gT-=dt; if (gT<=0||F.ground||F.alt-F.gs<400) { gT=isG()?.25:.1; F.gNow=F.gemi?F.gs:groundAt(F); }
