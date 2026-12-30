@@ -10,3 +10,4 @@ __pycache__/
 kaynak/modeller/kabin/*.glb
 kaynak/modeller/kabin/*.jpg
 .wrangler/
+kaynak/sunucu/node_modules/
