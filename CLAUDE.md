@@ -39,7 +39,7 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
 ├─ index.html              ← DERLEME ÇIKTISI (elle düzenleme! kaynak/src'den üretilir)
 ├─ manifest.webmanifest, ikon-*.png
 ├─ wrangler.jsonc          ← ara sunucunun Cloudflare ayarı (kökte kalmalı, §7.23)
-├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), gemiler (gemiler.bin, g_<id>.bin), ünlü yapılar (y_<id>.bin), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
+├─ u/                      ← uçak modelleri (<id>.glb), kokpitler (k_<id>.glb), yolcu kabinleri (i_<id>.glb), uzay istasyonu (iss.glb), gemiler (gemiler.bin, g_<id>.bin), ünlü yapılar (y_<id>.bin), Hollanda'nın rayları (ray.bin), trenler ve vagon içleri (tren.bin, tren_ic.bin), rehberin yer listesi (rehber.json), KAYNAK.md, lisans
 ├─ README.md               ← kullanıcıya yönelik kısa tanıtım (Türkçe)
 ├─ CLAUDE.md               ← bu belge
 └─ kaynak/
@@ -55,6 +55,8 @@ Bu belge, CinAir uçuş uygulamasını claude.ai sohbetlerinden Claude Code'a ta
    ├─ araclar/kokpit/      ← Blender kokpit üreticisi (k3d_*.py, k3d_paket.sh, glb2json.py, olc_teker.py)
    ├─ araclar/gemi/        ← Blender gemi modeli üreticisi (gemi.py, §7.39)
    ├─ araclar/yapi/        ← Blender ünlü yapı üreticisi (yapi.py, iz.json, §7.40)
+   ├─ araclar/ray/         ← ray ağı ve durak listesi üreticisi (ag.py, yaz.py, §7.42)
+   ├─ araclar/tren/        ← Blender tren, vagon içi ve istasyon modelleri (tren.py, §7.42)
    ├─ araclar/rehber/      ← pencere rehberinin yer listesi üreticisi (yaz.py, irmak.txt)
    ├─ araclar/gokyuzu/     ← yıldız verisi üreticisi (yaz.py → veri/gok.json)
    ├─ araclar/ucak/        ← uçak dış modeli üreticisi (FlightGear/FR24 → GLB)
@@ -100,7 +102,7 @@ bash kaynak/dagit.sh "kısa açıklama"     # derler, commit, push; gh varsa Pag
   | `/*BOYA*/` | boya.js + `modeller/ucak_meta.json` |
   | `/*MVT*/`, `/*AIRPORT*/` | vektör karo okuyucu, havaalanı geometrisi |
   | `/*SCENERY*/` | işçi kodu + harita/gece/yer/bina/yapı/manzara modülleri |
-  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + balon.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + unlu.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
+  | `/*APP*/` | ses.js + kokpit.js + radar.js + trafik.js + meydan.js + tur.js + inis.js + gorev.js + gemi.js + akrobasi.js + balon.js + acil.js + hava.js + ruzgar.js + telsiz.js + rehber.js + gercek.js + izle.js + kule.js + kulgor.js + gez.js + dzgeo.js + deniz.js + raygeo.js + trengpu.js + tren.js + unlu.js + kayitli.js + ustum.js + okul.js + okders.js + defter.js + dunya.js + hayalet.js + yakit.js + kaza.js + kabin.js + yolcu.js + efekt.js + gokyuzu.js + uzay.js + app.js (+ studyo.js) |
   | `/*KOKMETA*/` | yalnız `SITE=1` iken `modeller/kokpit/k_*.json` |
   | `/*KABMETA*/` | yalnız `SITE=1` iken `modeller/kabin/i_*.json` |
 
@@ -139,6 +141,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 | `kulgor.js` | Kule görevlisi: iniş ve kalkış iznini oyuncu verir (§7.37) |
 | `gez.js` | İstediğin yere git: adı yazılan ya da haritada dokunulan yerin üstünde başlayan uçuş (§7.38) |
 | `deniz.js`, `dzgeo.js` | Canlı deniz: gerçek gemiler, rotaları, gemiyi izleme; gemi modelleri ve boyası (§7.39) |
+| `tren.js`, `raygeo.js`, `trengpu.js` | Canlı trenler: Hollanda'nın bütün trenleri, metroları ve tramvayları gerçek saatleriyle; ray ağı ve yol bulma; çizim (§7.42) |
 | `unlu.js` | Ünlü yapılar: Ayasofya, Galata Kulesi, piramitler, Big Ben ve ötekiler (§7.40) |
 | `kayitli.js` | Uçuşlarım: adıyla saklanan uçuş numaraları (§7.26) |
 | `ustum.js` | Üstümden geçen uçak: telefonu gökyüzüne tutup hangi uçak olduğunu görme (§7.28) |
@@ -179,7 +182,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 **Uçak kimlikleri:** `dargovde`, `genisgovde`, `dev` (A380 tarzı), `supersonik`, `isjeti`, `turboprop`, `kargo`, `savas`, `egitim`, `akrobasi` (çift kanatlı), `deniz`, `planor`, `helikopter`.
 
 **Görünümler:**
-- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden','Gemi','Kaptan köşkü','Sepet']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 13 ve 14 yalnız gemi izlerken, 15 yalnız balonda vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
+- `VIEWS = ['Takip','Kokpit','Pencere','Kuşbakışı','Teker kamerası','Kokpit geniş','Kubbe','Kiriş kamerası','Kabin','Kule','Pist kenarı','Uçağın yanı','Yerden','Gemi','Kaptan köşkü','Sepet','Yanından','Koltuk','Makinist','İstasyon','Harita']`; menü sırası `VSIRA = [0,1,5,4,2,3]`. 6 ve 7 uzay istasyonunundur, 9–11 kulenindir; 12 yalnız akrobaside ("Yerden") ve gemide ("Köprüden") vardır; 13 ve 14 yalnız gemi izlerken, 15 yalnız balonda, 16–20 yalnız trende vardır; 8 yalnız kabini hazır uçaklarda menüye girer (`gorSira`).
 - Kokpit 1 ve 5: 3B kokpit modeli + canlı gösterge katmanı.
 - Kuşbakışı 3: gerçek 3B uçak modeli.
 
@@ -465,7 +468,7 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - **Durum (27 Aralık 2026): çalışıyor ve oyuna bağlı** (`radar.js`, `ARA`). Kaynak adsb.lol'un başvuruyla alınan ücretsiz anahtarıdır; adresi değişirse ya da yanıt 403/429 olursa oyun kendiliğinden AvioADSB'ye döner. adsb.fi Cloudflare'den gelen isteği reddeder. Bu engelleri başka adres ya da kılıkla dolanma.
 - **Hak bütün oyuncularındır:** 30 saniyede 20, dakikada 120, saatte 300, günde 1000 istek; sınırı sık aşan anahtar iptal edilir. `Kapi` sayacı kalıcı tutar ve `GUN` 950, `SAAT` 285'te durur (503, `Retry-After`). `ARALIK` 1700 ms'dir, küçültme. Oyun kalanı `UCK.gk` ve `UCK.sk`'den okur, `gzAra` aralıkları ona göre uzatır: düzde 20, dönüş ve alçalmada 9, son 60 km'de 5 sn; radar 60 sn. Oyuncu artarsa bu değerler yetmez.
 - Kullanıcının ücretsiz Cloudflare hesabındaki `ufuk` programı (`https://ufuk.edemen-claude.workers.dev`) adsb.lol'a sorar (ODbL, atıf), yanıtı sadeleştirip oyuna verir. Anahtar Cloudflare'de gizli `LOL_ANAHTAR` değişkenindedir, depoya yazılmaz. Yanıttaki `kalan` günlük, `saat` saatlik haktan kalan, `kaynak` hata yazısıdır. Uygulamadaki adsb.lol (ODbL 1.0) atfını (`#ksFi`) kaldırma: başvuruda söz verildi.
-- Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer. Yalnız `SITE` listesindeki siteye ve üç yola (`point`, `hex`, `callsign`) yanıt verir.
+- Bütün oyuncular tek kapıdan (`Kapi`, Durable Object) geçer. Yalnız `SITE` listesindeki siteye ve şu yollara (`point`, `hex`, `callsign`, `ray/nl`) yanıt verir.
 - Bütün uçak istekleri `uckIste` ile gider (`radar.js`). Ara sunucu üç kez susarsa 5 dakika AvioADSB'ye dönülür. Site ya da alan adı değişirse `SITE`'yi de değiştir.
 - Yayın: Cloudflare'deki `ufuk` programı bu depoyu izler; `main`'e her gönderimde kökteki `wrangler.jsonc` ile kendiliğinden yenilenir. O dosyayı silme ya da taşıma: bulamazsa bütün siteyi yayınlar, ara sunucu durur. Yerel deneme: `cd kaynak/sunucu && npm i && npx wrangler dev`.
 - Evde alıcı çalıştırıp AvioADSB üye anahtarı almak da bir yoldur (ayda 10.000). Anahtarı depoya koyma; hesap ya da adres çoğaltarak sınır aşma.
@@ -597,6 +600,17 @@ Kodun hepsi düz JavaScript; modül sistemi yok, birleştirilip tek `<script>` o
 - Kaza yoktur: sert değen balon seker, fazla eğimli yerde (`balIndi`) uçuş bitmez. Puan ekleme.
 - Balonlar koddur (`balGeo`), doku yoktur; 63 numara metal, 60 kumaş gibi malzeme numaraları `BAL_FS`'tedir. Öteki balonlar (8, 16 ya da 24) aynı rüzgârla sürüklenir, oyuncuya sokulan yana kayar.
 
+### 7.42 Canlı trenler (`tren.js`, `raygeo.js`, `trengpu.js`)
+- **Giriş:** "Gerçek uçuşlar" ekranının "Trenler" bölümü (`kulSekme('ray')`, `rayListe`). `F.uzay` ve `F.ray` birlikte doludur; `tick()` yalnız `rayTick`'i çağırır. Şimdilik yalnız Hollanda vardır. Görünümler 16–20 (`RAY_G`), geçişler `rayGor`, seçim `raySec`.
+- **Kaynak:** ara sunucunun `/v1/ray/nl` yolu (`sunucu/src/ray.js`), OpenOV'un canlı tarifesi (CC0). Dakikada birden sık sorma; gizliyken ve duraklatılmışken istek gitmez. Saat gelmezse trenler son bilinen saatleriyle yürür ve söylenir. Atıfları (OpenOV, OpenStreetMap) kaldırma.
+- **Yer hesaplanır:** trenler yerini yayımlamaz. İki durak arasındaki yer gerçek kalkış ve varış saatinden bulunur (`rayDurum`, `rayProfil`); ekrandaki "saatlerden hesaplanır" sözünü kaldırma. Yeni saat gelince fark `ds` yavaşça kapanır. Araya çok uzun süre yazılmışsa araç durakta bekler (`rayKalkis`).
+- **Raylar:** `u/ray.bin` (OSM, ODbL; `araclar/ray/yaz.py`). `rgYol` iki durağın yolunu bulur, ilk ihtiyaçta hesaplanır (`RAY.sira`). `rgKalk` köprüleri yükseltir, `rgAcik` kısa tünelleri (gar çatısı altı) açık sayar. Birim ≈0,37 m, y güneye. Ağ ya da yol bulma değişirse `node test/ray_yol.mjs <ikililer.json>` çalıştır.
+- **Zemin:** `RAY.duz` açıkken arazi, binalar ve raylar aynı yumuşatılmış yüksekliği kullanır (`rayGrid`, `rayYuk`), rayın geçtiği harita binaları kalkar (`rayBos`). Kapanınca hepsi yeniden kurulur (`rayBitir`).
+- **Çevre:** `rayKur` 520–900 m yarıçapı tek ağa çizer (yaklaşık 260 m'de bir yenilenir): balast, ray, direk, peron, saçak, kemer (`rayKubbe`), bekleyenler. Tünel yerle aynı düzlemdedir, yalnız içindeyken çizilir; o sırada binalar ve yeryüzündeki setler gizlenir (`RAY.alt`, `TG.S.alt`). Yeraltı istasyonunun salonu `rayHol`'dur.
+- **Modeller:** `araclar/tren/tren.py` (bpy, CinAir'in kendi çizimi, GPL değil). Üret: `cd kaynak && .bvenv/bin/python araclar/tren/tren.py [id,id]`, sonra `tren.py paket`. `s[0]` yakın, `s[1]` uzak haldir; karıştırılırsa yakında kaba model görünür. Doku yoktur: malzeme numaralarını `TG_FS` çizer, iki dosyada aynı olmalı. İşletici rengi ve logosu koyma; metro ve tramvayda hat rengi yalnız şerittir.
+- **Uçarken:** Hollanda üstünde 2600 m'nin altında aynı trenler yerde görünür (`rayUcus`, ayar `opt.ray`), dokununca nereye gittiğini söyler.
+- Claude sayfasında yoktur. Yeni ülke eklemek için ray ağı, durak listesi ve ara sunucuda saat kaynağı gerekir.
+
 ## 8. Testler
 
 Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`. Her değişiklikten sonra en azından ilgili testleri, yayın öncesi aşağıdaki seti çalıştır.
@@ -662,6 +676,7 @@ Testleri `kaynak/test` içinden çalıştır: `cd kaynak/test && python3 t28.py`
 | `t149.py akis\|bak <yer> [gece] [masa]\|tip\|kosk\|kiyi <enlem,boylam> <yön>` | Canlı deniz: gelen gemiler, kart, yol, izleme, arama, hak dolması, oyun tekneleri, temizlik; `bak` → `dz_<yer>.png` (gerçek gemi ve arazi, ağ ister), `tip [i=0,1,2,3] [yw=açı] [gece]` 16 gemi çizimi (dörde bölüp aynı anda çalıştır), `kosk` kaptan köşkü, `kiyi` kıyı dalgası | akis: `sorunsuz 42` |
 | `t150.py akis\|bak <id,id> [gece] [uz=2.4] [yon=30,-130]` | Ünlü yapılar: hazır liste, yaklaşınca yükleme, yakın ve uzak hal, düz zemin, gece ışığı, ayar, dosya gelmezse, Big Ben'in saati, temizlik; `bak` → `un_<id>.png` (`GERCEK=1` gerçek arazi ve şehirle, ağ ister) | akis: `sorunsuz 31` |
 | `t151.py akis\|ucus [0,1,2,3]\|bak [masa]\|ekran` | Sıcak hava balonu: düğmeler, alev, rüzgâr, öteki balonlar, sert iniş, kart, temizlik; `ucus` pilotun baştan sona uçuşu (`GERCEK=1` gerçek araziyle, ağ ister); `bak` → `bl_bak.png`, `ekran` → `bl_ekran.png` | akis: `sorunsuz 30`, ucus: uçuş başına bir |
+| `t152.py akis\|bak [süzgeç] [ist=Utrecht Centraal] [g=16,17] [gece] [masa]` | Canlı trenler: liste, arama, saate uyan hareket, rayda kalma, içine binme, istasyon, yeraltı, harita, saat gelmemesi, uçarken görünme, temizlik; `bak` → `ry_<ad>.png` (gerçek saatler, arazi ve şehir, ağ ister) | akis: `sorunsuz 31` |
 | `t53.py` | Claude sayfası derlemesi, katı CSP altında | `[False, 'roll', True]`. Yalnız claude.ai ortamında çalışır: yerel Cesium dosyası, `havaalanlari.csv`, `u/*.json` ve `t/` karoları depoda yok. Claude Code'da bu testi atla |
 
 - Testler sahte karolarla çalışır (`mock.js`, `harness.py`). Gerçek ağa çıkmaz.

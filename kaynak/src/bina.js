@@ -29,7 +29,7 @@ function binaKur(ab,o,mvtLayer,earcut){
     if (o.bos&&o.bos.length) { let cak=false; for (const p of o.bos) if (p[0]>=b.b[0]&&p[0]<=b.b[2]&&p[1]>=b.b[1]&&p[1]<=b.b[3]&&(b.a<p[2])&&ic(p,b.r)) { cak=true; break; } if (cak) continue; }
     if (kest) { const a=b.a; if (a<22) h=2.6; else if (a>4500) h=y>.3?15+u*5:o.hava?16+u*4:10+u*3; else if (a>1200) h=y>.3?12+u*8:8+u*3; else if (y<.1) h=5.6+u*2.6; else if (y<.24) h=6.4+u*4.4; else if (y<.36) h=9+u*6; else h=12.5+u*7.5; if (a<60&&h>8) h=3+u*5; if (orta&&a>60) h=h*.55+orta*(.8+u*.4)*.45; }
     /* havaalanı yapısı: taksi yoluna ya da park yerine 130 m'den (büyükse 350 m'den) yakın geniş bina. Haritadaki yükseklik en yüksek çatınındır, bütün binaya uygulanınca apartman gibi durur */
-    const ter=!b.mn&&b.a>1500&&h<60&&o.bos&&o.bos.length&&b.r.some(p=>o.bos.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])*kx<(b.a>4000?350:130))); if (ter&&h>14) h=14+(h-14)*.4;
+    const ter=!b.mn&&b.a>1500&&h<60&&o.bos&&o.bos.length&&b.r.some(p=>o.bos.some(q=>!q[3]&&Math.hypot(p[0]-q[0],p[1]-q[1])*kx<(b.a>4000?350:130))); if (ter&&h>14) h=14+(h-14)*.4;
     if (h-b.mn<1.6&&!b.mn) continue; if (h<=b.mn) continue; b.h=h; b.u=u;
     let t=1, c=renk(b.col), ust=null; if (rgb) { let s=[0,0,0]; const P=[b.c,...[0,1,2,3].map(i=>{ const p=b.r[i*b.r.length>>2]; return [(p[0]+b.c[0])/2,(p[1]+b.c[1])/2]; })]; for (const p of P) { const q=pik(p[0],p[1]); s=s.map((v,i)=>v+q[i]/5); } ust=s; } b.ust=ust;
     const buyuk=b.a>3500&&h<26; if (h>78||(h>36&&u2<.45)) t=2; if (buyuk&&!(y>.34)) t=o.hava&&b.a>6000?2:3; if (h<4.2&&b.a<60) t=3; if (h-b.mn>28&&b.a<(h-b.mn)*4.2&&!(h>160)) t=4; if (ter) t=6;

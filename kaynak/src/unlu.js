@@ -49,7 +49,7 @@ const unSil=y=>{ dzAt(y.M); y.M=null; y.D=null; y.kd=-1; y.s=0; };
 /* yerin gerçek saati (Londra yaz saati dahil); "Akşam" ve "Gece"de oyunun saati */
 function unSaat(y){ const t=opt.tod; if (t==='gun') return 10.15; if (t==='aksam') return 6.4; if (t==='gece') return 11.8; try { const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date(gokMs(y))), g=k=>+p.find(q=>q.type===k).value; return (g('hour')+g('minute')/60)%12; } catch { return 10.15; } }
 function unluTick(dt,ac,agl){
-  if ((UNLU.t-=dt)>0) return; UNLU.t=.5; if (!UNLU.L.length) unKur(); const v=F&&ac&&agl<9000&&!window.LOCAL_TILES&&(!F.uzay||F.kule), n=NIGHT.d;
+  if ((UNLU.t-=dt)>0) return; UNLU.t=.5; if (!UNLU.L.length) unKur(); const v=F&&ac&&agl<9000&&!window.LOCAL_TILES&&(!F.uzay||F.kule||F.ray), n=NIGHT.d;
   for (const y of UNLU.L) {
     const g=(y.is[5]||(y.id==='piramit'?20:14))*1e3, d=v?dist(y,F):1e9; if (d>g*1.5) { if (y.s===2&&!y.yuk) unSil(y); else if (y.s===2) y.sil=1; continue; } y.sil=0;
     if (!y.s&&performance.now()>y.dur) { y.s=1; dzOku('y_'+y.id).then(L=>{ y.D=L[0]; y.s=2; }).catch(e=>{ console.warn('yapı',y.id,e.message); y.s=0; y.dur=performance.now()+2e4; }); }

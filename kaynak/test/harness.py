@@ -86,6 +86,7 @@ def ais(yol):
     if 'q' in q: L=[x for x in L if x['properties']['name'].startswith(q['q'])]
     if 'bbox' in q: b=list(map(float,q['bbox'].split(','))); L=[x for x in L if b[0]<=x['geometry']['coordinates'][1]<=b[2] and b[1]<=x['geometry']['coordinates'][0]<=b[3]]
     return json.dumps({'type':'FeatureCollection','features':L}).encode()
+RAYV={'j':None,'istek':[]}   # canlı trenler (t152): ara sunucunun yanıtını döndüren işlev
 VIKI={'kapali':False,'istek':[]}; VORN=json.load(open(TEST+'/rehber_ornek.json')) if os.path.exists(TEST+'/rehber_ornek.json') else {'w':{},'e':{}}   # gerçek yanıtlardan örnek (CC BY-SA 4.0), kalanı uydurma
 def viki(u):
     from urllib.parse import urlparse,parse_qs
@@ -116,6 +117,7 @@ class S(http.server.BaseHTTPRequestHandler):
         elif 'sc.test' in u: body=open(K+'/cikti/sc/standalone.html','rb').read() if os.path.exists(K+'/cikti/sc/standalone.html') else None; t='text/html'
         elif 'airlines.csv' in u: body='Code,Name,ICAO,IATA,PositioningFlightPattern,CharterFlightPattern\r\nDEN,Deneme,DEN,D9,,\r\nDEX,Eski,,D9,,\r\nBUY,Buyuk,BUY,B9,9\\d\\d,\r\n'.encode(); t='text/plain'
         elif 'vradarserver' in u: body=ger_rota(u); t='text/plain'
+        elif '/v1/ray/nl' in u: RAYV['istek'].append(u); t='application/json'; body=(json.dumps(RAYV['j']()) if callable(RAYV['j']) else None); body=body and body.encode()
         elif 'ara.test' in u and GERCEK.get('arabozuk'): GERCEK['istek'].append(u); body=None
         elif ('avioadsb.org' in u or 'ara.test' in u) and GERCEK['uc'] is not None:
             GERCEK['istek'].append(u); t='application/json'
