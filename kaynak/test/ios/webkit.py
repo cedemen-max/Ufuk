@@ -30,5 +30,14 @@ with sync_playwright() as p:
         for v,ad in [(1,'jet_kokpit'),(8,'kabin')]: g.evaluate("v=>setView(v)",v); g.wait_for_timeout(15000); olc(ad); foto(ad)
         hatalar('normal'); g.evaluate("goHome()")
     def yan(): g.set_viewport_size({'width':734,'height':343}); g.wait_for_timeout(2000); foto('yan_ana'); ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); olc('yan'); kart(); foto('yan_inis'); hatalar('yan')
-    for a,f in [('acilis',acilis),('okul',okul),('inis',inis),('normal',normal),('yan',yan)]: adim(a,f)
+    def tren():   # canlı trenler: gerçek saatler, oyuncunun bastığı düğmelerle
+        import urllib.request
+        def ray(r):
+            q=urllib.request.Request('https://ufuk.edemen-claude.workers.dev/v1/ray/nl',headers={'Origin':'https://cedemen-max.github.io','User-Agent':'ray-deneme/1.0'}); r.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=urllib.request.urlopen(q,timeout=30).read())
+        g.route('**/v1/ray/nl',ray); hz="F&&F.ray&&F.ray.ht===0&&"
+        def gir(d): g.evaluate("openSheet('gercekS');kulSekme('ray')"); g.wait_for_selector('#gercekL '+d); g.wait_for_timeout(700); g.tap('#gercekL '+d)
+        gir('[data-rh]'); g.wait_for_function(hz+"TG.H"); g.wait_for_timeout(5000); foto('tren_harita'); T('harita',g.evaluate("/tren,/.test($('near').textContent)"),g.evaluate("$('near').textContent"))
+        g.tap('#bSkip'); g.wait_for_function(hz+"view.mode===16&&TG.S"); g.wait_for_timeout(9000); foto('tren_yan'); g.tap('#kulG'); g.wait_for_function(hz+"view.mode===17&&TG.IC"); g.wait_for_timeout(6000); foto('tren_ic'); g.tap('#kulG'); g.wait_for_timeout(5000); foto('tren_makinist'); T('icine binme',g.evaluate(hz+"view.mode===18")); g.evaluate("goHome()")
+        gir('[data-rs]'); g.wait_for_function(hz+"view.mode===19&&TG.S"); g.wait_for_timeout(9000); foto('tren_gar'); T('istasyon',g.evaluate("!$('rayB2').hidden")); hatalar('tren'); g.evaluate("goHome()")
+    for a,f in [('acilis',acilis),('okul',okul),('tren',tren),('inis',inis),('normal',normal),('yan',yan)]: adim(a,f)
     yaz('sorun sayisi',kotu); b.close()
