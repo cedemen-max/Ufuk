@@ -25,7 +25,7 @@ export class Kapi extends DurableObject {
   /* bu saatte ve bugün (UTC) kalan istek; yuva: hakkın yenileneceği an */
   hak() { const n = Date.now(), g = Math.floor(n / 864e5), s = Math.floor(n / 36e5), y = this.say; if (y.g !== g) { y.g = g; y.gn = 0; } if (y.s !== s) { y.s = s; y.sn = 0; } const gk = GUN - y.gn, sk = SAAT - y.sn; return { gk, sk, yuva: gk <= 0 ? (g + 1) * 864e5 : sk <= 0 ? (s + 1) * 36e5 : 0 }; }
   /* canlı trenler: 'ray' adlı ayrı nesnede çalışır, uçakların hakkına dokunmaz */
-  async ray() { return (this.rk ||= new RayKutu(this.env.RAY_KAYNAK)).iste(); }
+  async ray() { return (this.rk ||= new RayKutu(this.env.RAY_KAYNAK, this.ctx.storage)).iste(); }
   async iste(yol) {
     const n = Date.now(); for (const [k, v] of this.bellek) if (v.t && n - v.t > SAKLA) this.bellek.delete(k);
     let e = this.bellek.get(yol);
@@ -55,7 +55,7 @@ export default {
     if (u.pathname === '/') return new Response('CinAir ara sunucusu çalışıyor. Uçak verisi: adsb.lol (ODbL). Tren verisi: OpenOV (CC0)', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     if (!SITE.includes(site)) return new Response('Yalnız CinAir için', { status: 403 });
     const b = { 'Access-Control-Allow-Origin': site, 'Access-Control-Expose-Headers': 'Retry-After', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
-    if (istek.method === 'GET' && u.pathname === '/v1/ray/nl') { const s = await env.KAPI.get(env.KAPI.idFromName('ray'), { locationHint: 'weur' }).ray(); return typeof s === 'string' ? new Response(s, { headers: b }) : new Response(JSON.stringify(s), { status: 503, headers: { ...b, 'Retry-After': '120' } }); }
+    if (istek.method === 'GET' && u.pathname === '/v1/ray/nl') { const s = await env.KAPI.get(env.KAPI.idFromName('ray'), { locationHint: 'weur' }).ray(); return typeof s === 'string' ? new Response(s, { headers: b }) : new Response(JSON.stringify(s), { status: 503, headers: { ...b, 'Retry-After': String(s.bekle || 120) } }); }
     const yol = istek.method === 'GET' ? cevir(u.pathname) : null; if (!yol) return new Response('{}', { status: 400, headers: b });
     const s = await env.KAPI.get(env.KAPI.idFromName('tek'), { locationHint: 'weur' }).iste(yol);
     return s.ac ? new Response(JSON.stringify(s), { headers: b }) : new Response(JSON.stringify({ kaynak: s.kaynak }), { status: s.kod, headers: { ...b, 'Retry-After': String(s.bekle) } });

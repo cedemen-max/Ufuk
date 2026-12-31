@@ -32,8 +32,11 @@ with sync_playwright() as p:
     def yan(): g.set_viewport_size({'width':734,'height':343}); g.wait_for_timeout(2000); foto('yan_ana'); ders('inis'); g.evaluate("okAdim(1)"); g.wait_for_timeout(6000); olc('yan'); kart(); foto('yan_inis'); hatalar('yan')
     def tren():   # canlı trenler: gerçek saatler, oyuncunun bastığı düğmelerle
         import urllib.request
-        def ray(r):
-            q=urllib.request.Request('https://ufuk.edemen-claude.workers.dev/v1/ray/nl',headers={'Origin':'https://cedemen-max.github.io','User-Agent':'ray-deneme/1.0'}); r.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=urllib.request.urlopen(q,timeout=30).read())
+        q=urllib.request.Request('https://ufuk.edemen-claude.workers.dev/v1/ray/nl',headers={'Origin':'https://cedemen-max.github.io','User-Agent':'ray-deneme/1.0'}); veri=b''
+        for k in range(4):
+            try: veri=urllib.request.urlopen(q,timeout=30).read(); break
+            except Exception as e: yaz('  saatler',e); time.sleep(40)
+        def ray(r): r.fulfill(status=200 if veri else 503,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=veri)
         g.route('**/v1/ray/nl',ray); hz="F&&F.ray&&F.ray.ht===0&&"
         def gir(d): g.evaluate("openSheet('gercekS');kulSekme('ray')"); g.wait_for_selector('#gercekL '+d); g.wait_for_timeout(700); g.tap('#gercekL '+d)
         gir('[data-rh]'); g.wait_for_function(hz+"TG.H"); g.wait_for_timeout(5000); foto('tren_harita'); T('harita',g.evaluate("/tren,/.test($('near').textContent)"),g.evaluate("$('near').textContent"))

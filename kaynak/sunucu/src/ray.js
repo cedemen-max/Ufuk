@@ -29,13 +29,31 @@ export function ayikla(b, simdi, hepsi, HATLAR = HAT) {
   }
   return { an, L };
 }
-/* tek kapı nesnesinde çalışır: dakikada en çok bir kez iki dosyayı alır, bütün oyunculara aynı yanıtı verir */
+/* tek kapı nesnesinde çalışır: her dosyayı dakikada en çok bir kez alır, bütün oyunculara aynı yanıtı verir.
+   Nesne 10 saniye boş kalınca bellekten silinir; bu yüzden son saatler, son sorma anı ve bekleme kalıcı saklanır. Yoksa her uyanışta yeniden sorulur ve kaynak 429 verir. */
+const DOSYA = [['trainUpdates', true], ['tripUpdates', false]], ARA = 60e3, ESKI = 10 * 60e3;
 export class RayKutu {
-  e = {}; son = 0; ist = null; dur = 0; hz = '';
-  constructor(kok) { this.kok = kok || 'https://gtfs.openov.nl/gtfs-rt/'; }
-  async al(ad, hepsi) { const q = this.e[ad] || (this.e[ad] = {}), r = await fetch(this.kok + ad + '.pb', { headers: { 'User-Agent': 'ray-ara-sunucu/1.0', 'Accept-Encoding': 'gzip', ...(q.lm ? { 'If-Modified-Since': q.lm } : {}) }, signal: AbortSignal.timeout(15000) }); if (r.status === 304) return; if (!r.ok) { await r.body?.cancel(); throw new Error(String(r.status)); } q.lm = r.headers.get('last-modified') || ''; const s = ayikla(new Uint8Array(await r.arrayBuffer()), Date.now() / 1e3, hepsi); q.L = s.L; q.an = s.an; }
+  e = null; ist = null; hz = ''; hzt = 0;
+  constructor(kok, depo) { this.kok = kok || 'https://gtfs.openov.nl/gtfs-rt/'; this.depo = depo; }
+  async ac() { if (this.e) return; const e = {}; for (const [ad] of DOSYA) e[ad] = await this.depo?.get('ray:' + ad) || { son: 0, dur: 0, t: 0, an: 0, L: null, lm: '', hata: '' }; this.e ||= e; }
+  yaz(ad) { return this.depo?.put('ray:' + ad, this.e[ad]); }
+  async al(ad, hepsi) {
+    const q = this.e[ad]; q.son = Date.now(); await this.yaz(ad);
+    try {
+      const r = await fetch(this.kok + ad + '.pb', { headers: { 'User-Agent': 'ray-ara-sunucu/1.0', 'Accept-Encoding': 'gzip', ...(q.lm ? { 'If-Modified-Since': q.lm } : {}) }, signal: AbortSignal.timeout(15000) });
+      if (r.status !== 304) {
+        if (!r.ok) { const b = +r.headers.get('retry-after') || 0; await r.body?.cancel(); q.dur = Date.now() + Math.min(3600, Math.max(120, b)) * 1e3; throw new Error(String(r.status)); }
+        const lm = r.headers.get('last-modified') || '', s = ayikla(new Uint8Array(await r.arrayBuffer()), Date.now() / 1e3, hepsi); q.lm = lm; q.L = s.L; q.an = s.an;
+      }
+      q.t = Date.now(); q.hata = '';
+    } catch (h) { q.hata = String(h?.message || h).slice(0, 80); }
+    await this.yaz(ad);
+  }
   async iste() {
-    const n = Date.now(); if (n - this.son > 55e3 && n > this.dur) { this.ist ||= (async () => { const s = await Promise.allSettled([this.al('trainUpdates', true), this.al('tripUpdates', false)]); this.son = Date.now(); if (s.every(x => x.status === 'rejected')) this.dur = Date.now() + 120e3; this.hata = s.filter(x => x.status === 'rejected').map(x => String(x.reason?.message || x.reason).slice(0, 80)).join(','); this.hz = JSON.stringify({ an: Math.max(this.e.trainUpdates?.an || 0, this.e.tripUpdates?.an || 0), T: this.e.trainUpdates?.L || [], M: this.e.tripUpdates?.L || [], ...(this.hata ? { hata: this.hata } : {}) }); })().finally(() => { this.ist = null; }); await this.ist; }
-    if (!(this.e.trainUpdates?.L || this.e.tripUpdates?.L) || n - this.son > 10 * 60e3) return { hata: this.hata || '' }; return this.hz;
+    await this.ac(); const n = Date.now(), gerek = DOSYA.filter(([ad]) => n - this.e[ad].son >= ARA && n >= this.e[ad].dur);
+    if (gerek.length || this.ist) { this.ist ||= Promise.all(gerek.map(([ad, h]) => this.al(ad, h))).finally(() => { this.ist = null; this.hz = ''; }); await this.ist; }
+    const [T, M] = DOSYA.map(([ad]) => this.e[ad]), taze = q => q.L && Date.now() - q.t < ESKI, hata = [T, M].map(q => q.hata).filter(Boolean).join(',');
+    if (!taze(T) && !taze(M)) return { hata, bekle: Math.max(5, Math.ceil((Math.min(...[T, M].map(q => Math.max(q.dur, q.son + ARA))) - Date.now()) / 1e3)) };
+    if (n - this.hzt > ARA) this.hz = ''; if (!this.hz) this.hzt = n; return this.hz ||= JSON.stringify({ an: Math.max(taze(T) ? T.an : 0, taze(M) ? M.an : 0), T: taze(T) ? T.L : [], M: taze(M) ? M.L : [], ...(hata ? { hata } : {}) });
   }
 }
